@@ -1,0 +1,46 @@
+/* اقرأ's door and its reading path, خُطْوَةً خُطْوَةً (path.html). */
+.path-art text{font-family:"Noto Naskh Arabic",serif}
+
+.lesson-dots{justify-content:center;flex-wrap:wrap;padding:0 16px}
+
+/* the map of stages */
+.stage-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(76px,22vw,112px),1fr));gap:clamp(10px,2vw,16px);width:100%;max-width:640px;direction:rtl}
+.stage-tile{position:relative;aspect-ratio:1;border:3px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;padding:0}
+.stage-sign{font-weight:700;font-size:clamp(2rem,8vw,2.8rem);line-height:1;color:var(--ink);padding-bottom:.15em}
+.stage-tile.passed{border-color:var(--gold)}
+.stage-tile.current{border-color:var(--deep);background:#fff6ea;animation:breathe 1.8s ease-in-out infinite}
+.stage-tile.later{opacity:.55;box-shadow:none}
+.stage-star{position:absolute;top:4px;left:8px;color:var(--gold);font-size:1.1rem}
+
+/* tiles of sounds and words */
+.sound-tiles{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(12px,3vw,24px);flex:1;align-content:center;max-width:900px}
+.sound-tile{min-width:2.2em;border:3px solid transparent;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);font:inherit;font-weight:700;font-size:clamp(2.8rem,min(13vw,10vh),5rem);line-height:1.5;color:var(--ink);padding:.05em .45em .15em;cursor:pointer;transition:background .2s ease,color .2s ease,opacity .2s ease}
+.sound-tile.word,.words .sound-tile{font-size:clamp(2.2rem,min(10vw,8vh),4rem)}
+.sound-tile.heard{border-color:var(--line)}
+.sound-tile.lit,.sound-tile.right{background:var(--gold);color:#fff}
+.sound-tile.faded{opacity:.3;cursor:default}
+
+.next-round{flex:none;width:72px;height:72px;border:0;border-radius:50%;background:#e9e1d4;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.next-round svg{width:58%;height:58%}
+.next-round.ready{background:#3f8f5a;animation:breathe 1.4s ease-in-out infinite}
+
+/* blend: the word and the circle under it */
+.blend{flex:1;width:100%;max-width:980px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px)}
+.blend canvas{display:block;cursor:pointer}
+.blend-track{position:relative;height:64px;max-width:100%;border-radius:999px;background:#efe6d8;touch-action:none}
+.blend-track::before{content:"";position:absolute;inset:28px 24px;border-radius:4px;background:repeating-linear-gradient(to left,#cdbfae 0 8px,transparent 8px 16px)}
+.blend-knob{position:absolute;top:4px;width:56px;height:56px;border-radius:50%;background:#3f8f5a;box-shadow:0 0 0 5px rgba(63,143,90,.22),var(--shadow);touch-action:none;cursor:grab;animation:pen-call 1.4s ease-in-out infinite}
+.blend-knob.held{cursor:grabbing;animation:none}
+
+/* read alone */
+.read-card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.read-pic{width:min(46vw,26svh);aspect-ratio:1;object-fit:cover;border-radius:20px;box-shadow:var(--shadow);animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+.read-pic[hidden]{display:none}
+.read-word{font-weight:700;font-size:clamp(4rem,min(20vw,17vh),8.5rem);line-height:1.6;color:var(--ink)}
+.read-row{display:flex;align-items:center;justify-content:center;gap:28px}
+.parent-marks{display:flex;gap:12px;align-self:flex-end;opacity:.75}
+.parent-mark{width:44px;height:44px;border:2px solid var(--line);border-radius:50%;background:var(--surface);color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.parent-mark svg{width:60%;height:60%}
+.parent-mark.chosen{border-color:#3f8f5a;color:#3f8f5a}
+
+#view-meet,#view-tap,#view-blend,#view-read{gap:clamp(10px,2.2vh,22px)}

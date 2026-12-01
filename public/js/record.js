@@ -66,23 +66,61 @@ function collectSlots() {
 /* The reading game's build and trace steps: their two prompts, and every
    letter sound the six words' pieces say (word-pieces.js names them), which
    record.html loads first. Fusha only: the reading game has no Egyptian. */
+/* How to say a letter sound (snd-*), for its card. */
+function soundHow(clip, word) {
+  const as = word ? ` (as in ${word})` : '';
+  const tail = clip.split('-').pop();
+  if (clip === 'snd-tam-0') return `ة at the end of a word that stands alone, said as a soft h${as}`;
+  if (clip === 'snd-hamza-aa') return `آ: the hamza and a long a together${as}`;
+  if (/^sh/.test(tail)) return `The letter doubled (shadda), with ${tail === 'sh0' ? 'no vowel after it' : 'its vowel'}${as}: the letter held a moment`;
+  if (tail === '0') return `The letter with no vowel after it, as a word ends when it stands alone or as a sukoon reads${as}: just its sound, short`;
+  if (tail === 'aa' || tail === 'ii' || tail === 'uu') return `The letter with its long vowel${as}: the two together, held`;
+  if (tail === 'ay' || tail === 'aw') return `The letter with the ${tail === 'ay' ? 'y' : 'w'} that follows it${as}`;
+  return `The letter with its vowel${as}: just this sound, short and clear`;
+}
+
 function readingSlots() {
   if (typeof wordPieces === 'undefined' || typeof READING_WORDS === 'undefined') return [];
   const group = 'Reading game: build and trace';
-  const how = (s) => {
-    const tail = s.clip.split('-').pop();
-    if (s.clip === 'snd-tam-0') return `ة at the end of a word that stands alone, said as a soft h (as in ${s.word})`;
-    if (tail === '0') return `The letter with no vowel after it, as a word ends when it stands alone (as in ${s.word}): just its sound, short`;
-    if (tail === 'aa') return `The long a the alif makes after the letter before it (as in ${s.word}): the two together, held`;
-    if (tail === 'ay') return `The letter with the y that follows it (as in ${s.word})`;
-    return `The letter with its vowel (as in ${s.word}): just this sound, short and clear`;
-  };
+  const how = (s) => soundHow(s.clip, s.word);
   return [
     { group, file: 'build-word', text: 'رَكِّبِ الْكَلِمَةَ', note: 'Build step: put the word together from its pieces. Said with the first word (Fusha)' },
     { group, file: 'trace-word', text: 'اُكْتُبِ الْكَلِمَةَ', note: 'Write step: write the word (with a finger or a stylus). Said with the first word (Fusha)' },
     ...wordPieces.sounds(READING_WORDS.map((w) => w.word)).map((s) => ({ group, file: s.clip, text: s.text, note: `A letter sound, said as each piece lands and as each letter is written. ${how(s)}` })),
   ];
 }
+/* The reading path (path-words.js, which record.html loads first): its
+   three prompts, then stage by stage the words not recorded for another
+   game and every letter sound not on an earlier card. Fusha only. */
+function pathSlots() {
+  if (typeof wordPieces === 'undefined' || typeof PATH_STAGES === 'undefined') return [];
+  const group = 'Reading path: prompts';
+  const out = [
+    { group, file: 'path-meet', text: 'اِسْمَعْ وَكَرِّرْ', note: 'The new sounds of a stage: listen and say them after me (Fusha)' },
+    { group, file: 'path-tap', text: 'اِضْغَطْ عَلَى مَا تَسْمَعُ', note: 'A sound or a word is said: tap the one you hear (Fusha)' },
+    { group, file: 'path-blend', text: 'اِسْحَبِ الدَّائِرَةَ تَحْتَ الْكَلِمَةِ', note: 'Draw the circle under the word, from right to left: each piece is said as it passes (Fusha)' },
+  ];
+  const seen = new Set(readingSlots().map((x) => x.file));
+  const tile = (text) => { const list = wordPieces.pieces(text); const last = list[list.length - 1]; return { clip: last.clip, said: last.said }; };
+  PATH_STAGES.forEach((stage, n) => {
+    const g = `Reading path ${n + 1}: ${stage.sign}`;
+    for (const [clip, word] of stage.words) {
+      if (seen.has(clip) || !clip.startsWith('w-')) continue;
+      seen.add(clip);
+      out.push({ group: g, file: clip, text: word, note: 'A word of the reading path, said as a word that stands alone (its last letter with no vowel, except a long one)' });
+    }
+    const sounds = [];
+    for (const [, word] of stage.words) for (const p of wordPieces.pieces(word)) sounds.push({ clip: p.clip, said: p.said, word });
+    for (const t of [...stage.meet, ...stage.drill.flat()]) if (!stage.words.some(([c]) => c === t)) sounds.push({ ...tile(t), word: '' });
+    for (const s of sounds) {
+      if (seen.has(s.clip)) continue;
+      seen.add(s.clip);
+      out.push({ group: g, file: s.clip, text: s.said, note: `A letter sound. ${soundHow(s.clip, s.word)}` });
+    }
+  });
+  return out;
+}
+
 const STATIC_SLOTS = [
   { group: 'Reciter prompts', file: 'read-it', text: 'الْآنَ اقْرَأْهَا أَنْتَ', note: 'After an ayah: now you read it (Fusha)' },
   { group: 'Reciter prompts', file: 'read-it-masri', text: 'دلوقتي اقراها أنت', note: 'After an ayah: now you read it (Egyptian: shown and said exactly as written here)' },
@@ -315,6 +353,7 @@ const STATIC_SLOTS = [
     { group: 'Numbers: صِلْ كُلَّ رَقْمٍ', file: `en-${i + 1}`, text: word, note: `The 1 2 3 batch: the number ${i + 1} said in English (spoken only, never shown)` }
   )),
   ...readingSlots(),
+  ...pathSlots(),
   ...whereSlots(),
   { group: 'Thinking: رَتِّبِ الدَّوَائِرَ', file: 'circles-line', text: 'رَتِّبِ الدَّوَائِرَ كَمَا فِي الصُّورَةِ', note: 'The color board, said when it opens and when the line is tapped: arrange the circles as in the picture (Fusha; the words the father gave)' },
   { group: 'Thinking: رَتِّبِ الدَّوَائِرَ', file: 'circles-line-masri', text: 'رتب الدوائر زي الصورة', note: 'Arrange the circles like the picture (Egyptian, the words the father gave: shown and said exactly as written here)' },

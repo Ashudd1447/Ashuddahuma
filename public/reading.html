@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>معلم القراءة</title>
+<title>صُوَرٌ وَكَلِمَاتٌ</title>
 <link rel="icon" href="images/logo.webp">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -14,7 +14,7 @@
 </head>
 <body>
 <div class="game">
-  <header class="top"><a href="arabic.html" aria-label="اللُّغَةُ الْعَرَبِيَّةُ"><img class="logo" src="images/logo.webp" alt=""></a></header>
+  <header class="top"><a href="read.html" aria-label="اقرأ"><img class="logo" src="images/logo.webp" alt=""></a></header>
 
   <section class="view" id="view-grid">
     <div class="grid" id="grid"></div>
@@ -48,6 +48,7 @@
     <button class="prompt prompt-button" id="build-prompt" type="button">رَكِّبِ الْكَلِمَةَ</button>
     <div class="build">
       <img class="build-pic" id="build-pic" src="" alt="">
+      <button class="listen-big" id="build-listen" type="button" aria-label="اِسْتَمِعْ" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <div class="build-work">
         <div class="letter-slots" id="slots"></div>
         <div class="letter-tray" id="tray"></div>
@@ -60,6 +61,7 @@
     <button class="prompt prompt-button" id="trace-prompt" type="button">اُكْتُبِ الْكَلِمَةَ</button>
     <div class="trace">
       <img class="trace-pic" id="trace-pic" src="" alt="">
+      <button class="listen-big" id="trace-listen" type="button" aria-label="اِسْتَمِعْ" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <div class="trace-board" id="trace-board">
         <canvas id="trace-paint"></canvas>
         <canvas id="trace-guide"></canvas>

@@ -36,17 +36,17 @@ Each stage lists the words he can read by its end, from the word bank first ("hi
 | A2 | kasra (ـِ) | نَمِر | مَلِك · لَعِبَ · شَرِبَ · رَكِبَ · لَبِسَ · سَمِعَ |
 | A3 | damma (ـُ) | | كُتُب · مُدُن · سُفُن |
 | — | the drill he most needs: بَ بِ بُ heard and told apart | | |
-| B | the long vowels: ـَا ـِي ـُو | بَاب · كِتَاب · فِيل · حُوت · كَبِير · صَغِير · طَوِيل · سَرِير · هِلَال · كُوب | نَار · دَار · مَال · نُور · تُوت |
+| B | the long vowels: ـَا ـِي ـُو | أَبِي · بَاب · كِتَاب · فِيل · حُوت · كَبِير · صَغِير · طَوِيل · سَرِير · هِلَال · كُوب | نَار · دَار · مَال · نُور · تُوت |
 | J | ج, the book sound | | جَمَل · جَبَل |
 | C | sukoon in the middle, and ـَيْ ـَوْ | أَرْنَب · كَلْب · لَحْم · شَمْس · بَحْر · أَرْض · أُخْت · مَسْجِد · بَيْت · مَوْز · عَيْن · خُبْز · تَمْر · عُصْفُور · مِفْتَاح · فُرْن · أَحْمَر · أَخْضَر · أَصْفَر · أَسْوَد · أَبْيَض | |
 | Q | ق, the book sound | قِرْش · مَوْقِد · أَزْرَق · قَمَر · قَلَم | |
 | D | ة at the end | سَمَكَة · شَجَرَة · زَرَافَة · نَعَامَة · طَاوِلَة · دَجَاجَة · نَجْمَة · وَرْدَة · نَمْلَة · كَعْبَة · وَرَقَة · بَقَرَة · حَقِيبَة · أَرِيكَة · خَمْسَة · سَبْعَة · تِسْعَة · عَشَرَة · أَرْبَعَة | كُرَة |
 | TH | ث ذ ظ, the book sounds | ثُعْبَان · أُذُن · نَافِذَة · ظَلَام | |
-| E | shadda (ـّ) | أُمّ · دُبّ · جَدّ · جَدَّة · قِطَّة · بَطَّة · سُلَّم · أَرُزّ · تُفَّاح · ثَلَّاجَة · سَيَّارَة · دَرَّاجَة · سَجَّادَة · كُرْسِيّ · قَوِيّ · سِتَّة | |
+| E | shadda (ـّ) | أُمّ · أُمِّي · دُبّ · جَدّ · جَدَّة · قِطَّة · بَطَّة · سُلَّم · أَرُزّ · تُفَّاح · ثَلَّاجَة · سَيَّارَة · دَرَّاجَة · سَجَّادَة · كُرْسِيّ · قَوِيّ · سِتَّة | |
 | H | the hamza's seats and آ | سَمَاء · مَاء · رَأْس · قُرْآن · وُضُوء · طَائِرَة | |
 | G | ال (moon letters, then sun letters), then two words together | الْبَاب · الْقَمَر · الشَّمْس · بَابُ الْبَيْتِ | |
 
-بَابَا and مَامَا are his home words in the bank (beside أَب and أُمّ). They would be the easiest first words of stage B. Use them or not?
+أَبِي and أُمِّي, not بَابَا and مَامَا (the father, 2026-12-01): أَبِي in stage B, أُمِّي with the shadda in stage E.
 
 The six words of `معلم القراءة` come back as he can read them: أَسَد in A1, بَاب in B, بَيْت, أَرْنَب and مَسْجِد in C, كَعْبَة in D.
 
@@ -74,9 +74,10 @@ The six words of `معلم القراءة` come back as he can read them: أَس
 - **Prompts:** about 10 lines (hear and tap, slide, read it yourself).
 - The Record page will list them by stage.
 
-## Open questions
+## His decisions (2026-12-01)
 
-1. Is the order of the stages right for him? It starts with the marks, because he knows the letters.
-2. Should بَابَا and مَامَا be used?
-3. Should the path be a new card on the Arabic door (Claude's suggestion: `اِقْرَأْ خُطْوَةً خُطْوَةً`, a draft), with `معلم القراءة` kept for its six words?
-4. The word list: delete or add words, and check the voweling.
+He read this plan and said to build it: the stages in this order, the word list as drafted (he reviews the words and their voweling as they come), أَبِي and أُمِّي in place of بَابَا and مَامَا, and every reading activity in one place: `معلم القراءة` is renamed `اقرأ` and becomes a door of its own (`read.html`), holding the path (`خُطْوَةً خُطْوَةً`, `path.html`) and the six picture words (`صُوَرٌ وَكَلِمَاتٌ`, `reading.html`).
+
+## Built (2026-12-01)
+
+The stages A1 to H, their words and drills, are `public/js/path-words.js`; the engine is `public/js/path-engine.js` (no page in it; `node tools/test-path-engine.js` checks every word against its stage and plays learners through it); the page is `path.html` with `js/path.js`. Stage G (ال) is still to come: the alif of ال is not said at the start of a sentence only, and the sun letters swallow the ل, which the pieces of `word-pieces.js` do not handle yet.

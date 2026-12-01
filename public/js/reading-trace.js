@@ -39,9 +39,15 @@ const readingTrace = (() => {
     return data;
   }
 
-  async function start(list, done) {
+  /* `list` as for the build step: { id, word }, or with `clip` and `pic` of
+     their own. `opts.prompt`: say the line with the first word (true). */
+  let options = {};
+  const clipOf = (entry) => entry.clip || entry.id;
+  const picOf = (entry) => ('pic' in entry ? entry.pic : entry.id);
+  async function start(list, done, opts = {}) {
     words = list;
     finished = done;
+    options = { prompt: true, ...opts };
     at = 0;
     run += 1;
     await load();
@@ -57,12 +63,16 @@ const readingTrace = (() => {
     const mine = run;
     const entry = words[at];
     $('trace-dots').innerHTML = words.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('');
-    $('trace-pic').src = `images/reading/${entry.id}.webp`;
-    $('trace-pic').onclick = () => sound.play(entry.id);
+    $('trace-dots').hidden = words.length < 2;
+    const pic = picOf(entry);
+    $('trace-pic').hidden = !pic;
+    $('trace-listen').hidden = Boolean(pic);
+    if (pic) $('trace-pic').src = `images/reading/${pic}.webp`;
+    $('trace-pic').onclick = $('trace-listen').onclick = () => sound.play(clipOf(entry));
     await document.fonts.load(`700 100px "${tracePaint.FONT}"`, entry.word);
     if (mine !== run) return;
     build(entry);
-    if (first) await sound.play('trace-word');
+    if (first && options.prompt) await sound.play('trace-word');
     if (mine !== run) return;
     await demo(mine);
     if (mine !== run || !board) return;
@@ -155,7 +165,7 @@ const readingTrace = (() => {
     if (gone()) return;
     b.shown.fill(2);
     b.painter.paint(b.shown, INK);
-    if (!cut) await Promise.all([sound.play(b.entry.id), delay(700)]);
+    if (!cut) await Promise.all([sound.play(clipOf(b.entry)), delay(700)]);
     else sound.stop();
     if (gone()) return;
     b.shown.fill(-1);
@@ -280,7 +290,7 @@ const readingTrace = (() => {
     await delay(500);
     if (mine !== run) return;
     sound.chime();
-    await Promise.all([sound.play(b.entry.id), delay(1100)]);
+    await Promise.all([sound.play(clipOf(b.entry)), delay(1100)]);
     await delay(400);
     if (mine !== run) return;
     at += 1;
@@ -314,5 +324,11 @@ const readingTrace = (() => {
     }, 200);
   });
 
-  return { start, stop, get board() { return board; } };
+  /* Whether a word has its tracing strokes (the reading path asks). */
+  async function has(word) {
+    await load();
+    return Boolean(data.words[word]);
+  }
+
+  return { start, stop, has, get board() { return board; } };
 })();

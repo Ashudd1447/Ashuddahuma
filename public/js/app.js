@@ -221,7 +221,7 @@ function buildExit() {
     build: 'making.html', factory: 'making.html', light: 'lab.html', balance: 'lab.html', archery: 'sports.html', qibla: 'salah.html', wudu: 'salah.html', pray: 'salah.html', prayers: 'salah.html',
     /* A worksheet game belongs to one of two doors; sheets.js points this at the right one once it knows the game. */
     sheet: 'numbers.html', match: 'numbers.html',
-    reading: 'arabic.html', where: 'arabic.html',
+    read: 'arabic.html', reading: 'read.html', path: 'read.html', where: 'arabic.html',
     story: 'stories.html',
   }[page] || '/';
   link.setAttribute('aria-label', 'خُرُوجٌ');

@@ -25,7 +25,7 @@ window.deriveWordStrokes = async function deriveWordStrokes(word, spec) {
   const ZWJ = '‍';
   const POINTS = 40;
   const DOTS = { 'ب': 1, 'ت': 2, 'ث': 3, 'ن': 1, 'ي': 2, 'ج': 1, 'خ': 1, 'ذ': 1, 'ز': 1, 'ش': 3, 'ض': 1, 'ظ': 1, 'غ': 1, 'ف': 1, 'ق': 2, 'ة': 2 };
-  const HAMZA_ON = new Set(['أ', 'إ', 'ؤ', 'ئ']);
+  const HAMZA_ON = new Set(['أ', 'إ', 'ؤ', 'ئ', 'آ']);
   await document.fonts.load(`700 ${PX}px "${FONT}"`, word);
 
   const units = wordPieces.pieces(word);

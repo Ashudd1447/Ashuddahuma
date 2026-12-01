@@ -1,0 +1,112 @@
+/* The reading path, خُطْوَةً خُطْوَةً: its stages in order (docs/reading-path.md,
+   the father's go-ahead of 2026-12-01). Each stage adds what it teaches
+   (`adds`, the features of path-engine.js), shows its new sounds first
+   (`meet`: sounds, or the clips of its words), drills them in sets that
+   differ in just that (`drill`: one is heard, he taps it among the others;
+   a stage with none, the shadda, is drilled on its words, since a doubled
+   letter cannot be heard on its own), and brings words that need nothing
+   it has not taught (`node tools/test-path-engine.js` checks every word).
+
+   A word is [clip, word]: the clip is its recording, an existing one where
+   the site already has the word (the reading game's six, the unit 1 words,
+   the counting, the colors, the mazes' pictures), otherwise w-<its sound>.
+   A word that stands alone keeps its last letter bare (the father,
+   2026-11-30). Every word and its voweling are Claude's drafts from the
+   word bank of the curriculum outline, for the parents to review. Loaded by
+   path.html, the Record page and the tools. */
+const PATH_STAGES = [
+  {
+    id: 'a1', sign: 'بَ', adds: ['fatha', 'bare'],
+    meet: ['أَ', 'بَ', 'مَ', 'لَ', 'سَ'],
+    drill: [['بَ', 'مَ', 'لَ'], ['سَ', 'دَ', 'رَ'], ['كَ', 'تَ', 'نَ']],
+    words: [
+      ['father', 'أَب'], ['brother', 'أَخ'], ['lion', 'أَسَد'], ['w-matar', 'مَطَر'], ['w-balad', 'بَلَد'], ['w-walad', 'وَلَد'],
+      ['w-alam', 'عَلَم'], ['w-faras', 'فَرَس'], ['w-samak', 'سَمَك'], ['w-kataba', 'كَتَبَ'], ['w-rasama', 'رَسَمَ'], ['w-akala', 'أَكَلَ'],
+    ],
+  },
+  {
+    id: 'a2', sign: 'بِ', adds: ['kasra'],
+    meet: ['بِ', 'مِ', 'لِ', 'سِ'],
+    drill: [['بَ', 'بِ'], ['مَ', 'مِ'], ['لَ', 'لِ'], ['سَ', 'سِ']],
+    words: [
+      ['w-namir', 'نَمِر'], ['w-malik', 'مَلِك'], ['w-laiba', 'لَعِبَ'], ['w-shariba', 'شَرِبَ'], ['w-rakiba', 'رَكِبَ'], ['w-labisa', 'لَبِسَ'], ['w-samia', 'سَمِعَ'],
+    ],
+  },
+  {
+    id: 'a3', sign: 'بُ', adds: ['damma'],
+    meet: ['بُ', 'مُ', 'لُ', 'سُ'],
+    drill: [['بَ', 'بِ', 'بُ'], ['مَ', 'مِ', 'مُ'], ['لَ', 'لِ', 'لُ'], ['سَ', 'سِ', 'سُ']],
+    words: [
+      ['w-kutub', 'كُتُب'], ['w-mudun', 'مُدُن'], ['w-sufun', 'سُفُن'], ['w-rusul', 'رُسُل'], ['w-kabura', 'كَبُرَ'], ['w-saghura', 'صَغُرَ'],
+    ],
+  },
+  {
+    id: 'b', sign: 'بَا', adds: ['long'],
+    meet: ['بَا', 'بِي', 'بُو', 'مَا', 'مِي', 'مُو'],
+    drill: [['بَ', 'بَا'], ['بِ', 'بِي'], ['بُ', 'بُو'], ['مَا', 'مِي', 'مُو']],
+    words: [
+      ['w-abi', 'أَبِي'], ['door', 'بَاب'], ['w-kitab', 'كِتَاب'], ['w-fil', 'فِيل'], ['w-hut', 'حُوت'], ['w-kabir', 'كَبِير'],
+      ['w-saghir', 'صَغِير'], ['w-tawil', 'طَوِيل'], ['w-sarir', 'سَرِير'], ['maze-crescent', 'هِلَال'], ['maze-cup', 'كُوب'],
+      ['w-nar', 'نَار'], ['w-dar', 'دَار'], ['w-mal', 'مَال'], ['w-nur', 'نُور'], ['w-tut', 'تُوت'],
+    ],
+  },
+  {
+    id: 'j', sign: 'جَ', adds: ['jim'],
+    meet: ['جَ', 'جِ', 'جُ', 'جَا'],
+    drill: [['جَ', 'جِ', 'جُ'], ['جَ', 'جَا'], ['جَ', 'حَ', 'خَ']],
+    words: [['w-jamal', 'جَمَل'], ['w-jabal', 'جَبَل'], ['w-jadid', 'جَدِيد']],
+  },
+  {
+    id: 'c', sign: 'بْ', adds: ['sukoon', 'leen'],
+    meet: ['بْ', 'مْ', 'سْ', 'لْ', 'بَيْ', 'مَوْ'],
+    drill: [['بَ', 'بْ'], ['مَ', 'مْ'], ['سَ', 'سْ'], ['بَيْ', 'بِي'], ['مَوْ', 'مُو']],
+    words: [
+      ['rabbit', 'أَرْنَب'], ['w-kalb', 'كَلْب'], ['w-lahm', 'لَحْم'], ['w-shams', 'شَمْس'], ['w-bahr', 'بَحْر'], ['w-ard', 'أَرْض'],
+      ['w-ukht', 'أُخْت'], ['mosque', 'مَسْجِد'], ['house', 'بَيْت'], ['w-mawz', 'مَوْز'], ['w-ayn', 'عَيْن'], ['w-khubz', 'خُبْز'],
+      ['w-tamr', 'تَمْر'], ['w-usfur', 'عُصْفُور'], ['w-miftah', 'مِفْتَاح'], ['w-furn', 'فُرْن'], ['color-red', 'أَحْمَر'],
+      ['color-green', 'أَخْضَر'], ['color-yellow', 'أَصْفَر'], ['w-aswad', 'أَسْوَد'], ['w-abyad', 'أَبْيَض'],
+    ],
+  },
+  {
+    id: 'q', sign: 'قَ', adds: ['qaf'],
+    meet: ['قَ', 'قِ', 'قُ', 'قَا'],
+    drill: [['قَ', 'كَ'], ['قَ', 'أَ'], ['قَ', 'قِ', 'قُ']],
+    words: [['w-qirsh', 'قِرْش'], ['w-mawqid', 'مَوْقِد'], ['color-blue', 'أَزْرَق'], ['w-qamar', 'قَمَر'], ['w-qalam', 'قَلَم']],
+  },
+  {
+    id: 'd', sign: 'ـة', adds: ['tam'],
+    meet: ['ـةْ', 'w-samaka', 'maze-tree'],
+    drill: [['ـةْ', 'ـتْ']],
+    words: [
+      ['w-samaka', 'سَمَكَة'], ['maze-tree', 'شَجَرَة'], ['w-zarafa', 'زَرَافَة'], ['w-naama', 'نَعَامَة'], ['w-tawila', 'طَاوِلَة'],
+      ['w-dajaja', 'دَجَاجَة'], ['w-najma', 'نَجْمَة'], ['w-warda', 'وَرْدَة'], ['w-namla', 'نَمْلَة'], ['kaaba', 'كَعْبَة'],
+      ['w-waraqa', 'وَرَقَة'], ['w-baqara', 'بَقَرَة'], ['w-haqiba', 'حَقِيبَة'], ['w-arika', 'أَرِيكَة'], ['count-5', 'خَمْسَة'],
+      ['count-7', 'سَبْعَة'], ['count-9', 'تِسْعَة'], ['count-10', 'عَشَرَة'], ['count-4', 'أَرْبَعَة'], ['w-kura', 'كُرَة'],
+    ],
+  },
+  {
+    id: 'th', sign: 'ثَ', adds: ['th'],
+    meet: ['ثَ', 'ذَ', 'ظَ'],
+    drill: [['ثَ', 'تَ', 'سَ'], ['ذَ', 'دَ', 'زَ'], ['ظَ', 'ضَ', 'زَ']],
+    words: [['w-thuban', 'ثُعْبَان'], ['w-udhun', 'أُذُن'], ['w-nafidha', 'نَافِذَة'], ['w-zalam', 'ظَلَام']],
+  },
+  {
+    id: 'e', sign: 'بّ', adds: ['shadda'],
+    meet: ['mother', 'w-ummi', 'w-dubb'],
+    drill: [],
+    words: [
+      ['mother', 'أُمّ'], ['w-ummi', 'أُمِّي'], ['w-dubb', 'دُبّ'], ['w-jadd', 'جَدّ'], ['w-jadda', 'جَدَّة'], ['w-qitta', 'قِطَّة'],
+      ['w-batta', 'بَطَّة'], ['w-sullam', 'سُلَّم'], ['w-aruzz', 'أَرُزّ'], ['w-tuffah', 'تُفَّاح'], ['w-thallaja', 'ثَلَّاجَة'],
+      ['maze-car', 'سَيَّارَة'], ['w-darraja', 'دَرَّاجَة'], ['w-sajjada', 'سَجَّادَة'], ['w-kursi', 'كُرْسِيّ'], ['w-qawi', 'قَوِيّ'], ['count-6', 'سِتَّة'],
+    ],
+  },
+  {
+    id: 'h', sign: 'ءَ', adds: ['hamza'],
+    meet: ['أَ', 'ئِ', 'ؤُ', 'w-maa', 'w-samaa'],
+    drill: [['أَ', 'إِ', 'أُ'], ['ئِ', 'ؤُ', 'أَ']],
+    words: [['w-samaa', 'سَمَاء'], ['w-maa', 'مَاء'], ['w-ras', 'رَأْس'], ['w-quran', 'قُرْآن'], ['w-wudu', 'وُضُوء'], ['maze-plane', 'طَائِرَة']],
+  },
+];
+/* The six words of صُوَرٌ وَكَلِمَاتٌ that have a picture. */
+const PATH_PICTURES = { lion: 'lion', rabbit: 'rabbit', door: 'door', house: 'house', mosque: 'mosque', kaaba: 'kaaba' };
+if (typeof module !== 'undefined') module.exports = { PATH_STAGES, PATH_PICTURES };

@@ -14,11 +14,13 @@
    costs a quick question per file rather than the whole site again.
    A page asked for with a query (story.html?s=<id>) is found offline even if
    it was never opened online: the saved page without the query is used. */
-const CACHE = 'ashudd-2026-12-01T05:42Z'; // the version: the time of the deploy, stamped by tools/prepare-deploy.py; the home page shows it as a date
+const CACHE = 'ashudd-2026-12-01T06:24Z'; // the version: the time of the deploy, stamped by tools/prepare-deploy.py; the home page shows it as a date
 const FILES = [
   '/',
   '/arabic.html',
+  '/read.html',
   '/reading.html',
+  '/path.html',
   '/where.html',
   '/js/where.js',
   '/js/where-words.js',
@@ -48,6 +50,10 @@ const FILES = [
   '/js/trace-paint.js',
   '/css/reading.css',
   '/tracing/words.json',
+  '/js/path-words.js',
+  '/js/path-engine.js',
+  '/js/path.js',
+  '/css/path.css',
   '/js/recite.js',
   '/js/timing.js',
   '/js/account.js',

@@ -47,13 +47,36 @@ const readingBuild = (() => {
     return { ...p, form, decoy: true, text: (right ? TATWEEL : '') + p.letter + p.marks + (left ? TATWEEL : '') };
   }
 
-  function start(list, done) {
+  /* A piece with another short vowel (كُـ beside كَـ), for the reading
+     path, whose stages are about the marks: one of `vowels`, the marks he
+     knows. */
+  function markDecoy(list, vowels) {
+    const able = list.filter((p) => /^[َ-ِ]$/.test(p.marks));
+    if (!able.length || vowels.length < 2) return null;
+    const p = able[Math.floor(Math.random() * able.length)];
+    const other = vowels.filter((v) => v !== p.marks);
+    const mark = other[Math.floor(Math.random() * other.length)];
+    const text = (p.right ? TATWEEL : '') + p.letter + mark + (p.left ? TATWEEL : '');
+    return list.some((q) => q.text === text) ? null : { ...p, marks: mark, decoy: true, text };
+  }
+
+  /* `list`: words as { id, word } (the picture images/reading/<id>.webp and
+     the recording <id>), or with `clip` and `pic` of their own (`pic` null:
+     no picture, a button to hear the word instead). `opts`: `prompt` (say
+     the line with the first word; true), `decoy` ('form' from the fourth
+     word, the default; 'mark' with `vowels`; or none). */
+  let options = {};
+  function start(list, done, opts = {}) {
     words = list;
     finished = done;
+    options = { prompt: true, decoy: 'form', vowels: [], ...opts };
     at = 0;
     run += 1;
-    show(true);
+    show(options.prompt);
   }
+
+  const clipOf = (entry) => entry.clip || entry.id;
+  const picOf = (entry) => ('pic' in entry ? entry.pic : entry.id);
 
   function stop() {
     run += 1;
@@ -67,13 +90,18 @@ const readingBuild = (() => {
     filled = 0;
     busy = false;
     $('build-dots').innerHTML = words.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('');
-    $('build-pic').src = `images/reading/${entry.id}.webp`;
-    $('build-pic').onclick = () => sound.play(entry.id);
+    $('build-dots').hidden = words.length < 2;
+    const pic = picOf(entry);
+    $('build-pic').hidden = !pic;
+    $('build-listen').hidden = Boolean(pic);
+    if (pic) $('build-pic').src = `images/reading/${pic}.webp`;
+    $('build-pic').onclick = $('build-listen').onclick = () => sound.play(clipOf(entry));
 
     const slots = $('slots');
     slots.className = 'letter-slots';
     slots.innerHTML = pieces.map((_, i) => `<div class="letter-slot${i === 0 ? ' next' : ''}" data-i="${i}"></div>`).join('');
-    const extra = at >= DECOY_FROM ? decoy(pieces) : null;
+    const extra = options.decoy === 'mark' ? markDecoy(pieces, options.vowels)
+      : options.decoy === 'form' && at >= DECOY_FROM ? decoy(pieces) : null;
     const tray = $('tray');
     tray.innerHTML = '';
     for (const p of shuffle(extra ? [...pieces, extra] : pieces)) {
@@ -86,7 +114,7 @@ const readingBuild = (() => {
     }
     fitSlots();
     if (first) await sound.play('build-word');
-    if (mine === run) sound.play(entry.id);
+    if (mine === run) sound.play(clipOf(entry));
   }
 
   /* Every slot as wide as the widest piece, so a slot's shape gives nothing away. */
@@ -224,7 +252,7 @@ const readingBuild = (() => {
     row.classList.add('joined');
     row.innerHTML = `<span class="built">${entry.word}</span>`;
     sound.chime();
-    await Promise.all([sound.play(entry.id), delay(900)]);
+    await Promise.all([sound.play(clipOf(entry)), delay(900)]);
     await delay(500);
     if (mine !== run) return;
     at += 1;

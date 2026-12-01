@@ -77,6 +77,8 @@ const wordPieces = (() => {
       const shown = prev.letter + prev.marks + letter + (tail === 'aw' || tail === 'ay' ? SUKOON : '');
       return { clip: `snd-${NAMES[prev.letter]}-${tail}`, said: shown };
     }
+    /* آ is a hamza and a long a in one letter */
+    if (letter === 'آ') return { clip: 'snd-hamza-aa', said: 'آ' };
     const vowel = vowelOf(marks);
     const doubled = marks.includes(SHADDA) ? 'sh' : '';
     const name = letter === 'ة' && vowel !== '0' ? 'ta' : NAMES[letter] || 'x';
