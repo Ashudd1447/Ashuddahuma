@@ -61,8 +61,9 @@ const readingBuild = (() => {
   }
 
   /* `list`: words as { id, word } (the picture images/reading/<id>.webp and
-     the recording <id>), or with `clip` and `pic` of their own (`pic` null:
-     no picture, a button to hear the word instead). `opts`: `prompt` (say
+     the recording <id>), or with `clip` and `pic` of their own (a `pic`
+     with a folder, 'path/w-bab', is images/<pic>.webp; `pic` null: no
+     picture, a button to hear the word instead). `opts`: `prompt` (say
      the line with the first word; true), `decoy` ('form' from the fourth
      word, the default; 'mark' with `vowels`; or none). */
   let options = {};
@@ -94,7 +95,7 @@ const readingBuild = (() => {
     const pic = picOf(entry);
     $('build-pic').hidden = !pic;
     $('build-listen').hidden = Boolean(pic);
-    if (pic) $('build-pic').src = `images/reading/${pic}.webp`;
+    if (pic) $('build-pic').src = `images/${pic.includes('/') ? pic : `reading/${pic}`}.webp`;
     $('build-pic').onclick = $('build-listen').onclick = () => sound.play(clipOf(entry));
 
     const slots = $('slots');

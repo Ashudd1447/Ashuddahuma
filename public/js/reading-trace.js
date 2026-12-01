@@ -67,7 +67,7 @@ const readingTrace = (() => {
     const pic = picOf(entry);
     $('trace-pic').hidden = !pic;
     $('trace-listen').hidden = Boolean(pic);
-    if (pic) $('trace-pic').src = `images/reading/${pic}.webp`;
+    if (pic) $('trace-pic').src = `images/${pic.includes('/') ? pic : `reading/${pic}`}.webp`;
     $('trace-pic').onclick = $('trace-listen').onclick = () => sound.play(clipOf(entry));
     await document.fonts.load(`700 100px "${tracePaint.FONT}"`, entry.word);
     if (mine !== run) return;

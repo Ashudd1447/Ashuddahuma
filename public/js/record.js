@@ -96,7 +96,7 @@ function pathSlots() {
   if (typeof wordPieces === 'undefined' || typeof PATH_STAGES === 'undefined') return [];
   const group = 'Reading path: prompts';
   const out = [
-    { group, file: 'path-meet', text: 'اِسْمَعْ وَكَرِّرْ', note: 'The new sounds of a stage: listen and say them after me (Fusha)' },
+    { group, file: 'path-meet', text: 'اِسْمَعْ وَرَدِّدْ', note: 'The new sounds of a stage: listen and say them after me (Fusha)' },
     { group, file: 'path-tap', text: 'اِضْغَطْ عَلَى مَا تَسْمَعُ', note: 'A sound or a word is said: tap the one you hear (Fusha)' },
     { group, file: 'path-blend', text: 'اِسْحَبِ الدَّائِرَةَ تَحْتَ الْكَلِمَةِ', note: 'Draw the circle under the word, from right to left: each piece is said as it passes (Fusha)' },
   ];

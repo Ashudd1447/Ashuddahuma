@@ -1,13 +1,15 @@
 /* خُطْوَةً خُطْوَةً, the reading path's page (docs/reading-path.md). The engine
    (path-engine.js) decides what comes; this page draws it and listens.
 
-   The map: a tile per stage with its sign (بَ, بِ, بُ, بَا, ...), the stage
-   reached glowing, those passed with a star; اِبْدَأْ plays a lesson of the
-   stage reached, and a tile plays a lesson of its own stage (any stage, as
+   The map: a card per stage with its number, its sign (بَ, بِ, بُ, بَا, ...),
+   one of its words with its picture, the name of what it teaches and a bar
+   of how far he has got; the stage reached glowing, those passed with a
+   star; اِبْدَأْ plays a lesson of the stage reached, and a card plays a
+   lesson of its own stage (any stage, as
    the other games' bars go back and forth freely; only the stage reached
    moves the path on). A lesson is a run of rounds, its dots at the top:
 
-   - meet (اِسْمَعْ وَكَرِّرْ): the stage's new sounds, each said when tapped;
+   - meet (اِسْمَعْ وَرَدِّدْ): the stage's new sounds, each said when tapped;
    - tap (اِضْغَطْ عَلَى مَا تَسْمَعُ): a sound is said and he taps it among its
      look-alikes; a word is said and he taps it among two others. A wrong
      tap buzzes and fades; the first tap of a round is what counts, with the
@@ -24,6 +26,12 @@
      2026-11-30);
    - write: the reading game's write step, when the word has its strokes.
 
+   Every word has its picture (images/path, the father's request of
+   2026-12-01: "picture cards next to every word, everywhere"): beside the
+   word where the word is given (meet, blend, build, write), and where he
+   must read it himself (a word tapped, a word read alone) only once he has
+   answered, so the picture never reads it for him.
+
    Fusha only, text and voice. The progress is kept as `path` in
    localStorage. On localhost, window.pathGame. */
 (() => {
@@ -33,6 +41,16 @@
   const E = pathEngine;
   const VOWELS = { fatha: 'َ', kasra: 'ِ', damma: 'ُ' };
   const PROMPTS = ['path-meet', 'path-tap', 'path-blend', 'read', 'build-word', 'trace-word', 'well-done'];
+  /* a word's picture: 'path/w-bab' or 'reading/lion', under images/ */
+  const picSrc = (pic) => `images/${pic}.webp`;
+  function picture(pic, className) {
+    const img = document.createElement('img');
+    img.className = className;
+    img.src = picSrc(pic);
+    img.alt = '';
+    img.draggable = false;
+    return img;
+  }
 
   let state = load();
   let rounds = [];
@@ -65,19 +83,49 @@
     scrollTo(0, 0);
   }
 
-  /* the map */
+  /* the map: a card per stage, in order from the right, saying what is
+     inside (the father, 2026-12-01): its number, its sign, one of its words
+     with its picture, the name of what it teaches, and how far he has got
+     (the share of its sounds mastered, or of its lessons, whichever is
+     nearer passing; full with a star once passed) */
+  const DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  const arabic = (n) => String(n).replace(/\d/g, (d) => DIGITS[d]);
+  function progress(i) {
+    if (i < state.stage) return 1;
+    const s = E.stages[i];
+    const list = s.items.length ? s.items : s.wordList.map((w) => w.clip);
+    const goal = s.items.length ? Math.ceil(list.length * E.CONSTANTS.SHARE) : Math.min(6, list.length);
+    const mastered = list.filter((c) => E.solid(state, c)).length / goal;
+    const lessons = (state.lessons[s.id] || 0) / E.CONSTANTS.MAX_LESSONS;
+    return Math.min(1, Math.max(mastered, lessons));
+  }
   function drawMap() {
     const map = $('stage-map');
     map.innerHTML = '';
     E.stages.forEach((s, i) => {
-      const tile = document.createElement('button');
-      tile.type = 'button';
-      tile.className = `stage-tile${i < state.stage ? ' passed' : ''}${i === state.stage ? ' current' : ''}${i > state.stage ? ' later' : ''}`;
-      tile.innerHTML = `<span class="stage-sign">${s.sign}</span>${i < state.stage ? '<span class="stage-star" aria-hidden="true">★</span>' : ''}`;
-      tile.addEventListener('click', () => begin(i));
-      map.append(tile);
+      const word = E.byClip.get(s.show) || s.wordList[0];
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `stage-card${i < state.stage ? ' passed' : ''}${i === state.stage ? ' current' : ''}${i > state.stage ? ' later' : ''}`;
+      const head = document.createElement('span');
+      head.className = 'stage-head';
+      head.innerHTML = `<span class="stage-num">${arabic(i + 1)}</span>${i < state.stage ? '<span class="stage-star" aria-hidden="true">★</span>' : ''}<span class="stage-sign">${s.sign}</span>`;
+      const name = document.createElement('span');
+      name.className = 'stage-name';
+      name.textContent = s.name;
+      const text = document.createElement('span');
+      text.className = 'stage-word';
+      text.textContent = word.word;
+      const bar = document.createElement('span');
+      bar.className = 'stage-bar';
+      bar.innerHTML = `<i style="width:${Math.round(progress(i) * 100)}%"></i>`;
+      card.append(head, picture(word.pic, 'stage-pic'), text, name, bar);
+      card.addEventListener('click', () => begin(i));
+      map.append(card);
     });
     show('view-map');
+    const here = map.children[state.stage];
+    if (here && here.getBoundingClientRect().bottom > innerHeight) here.scrollIntoView({ block: 'center' });
   }
 
   $('start').addEventListener('click', () => begin(state.stage));
@@ -153,8 +201,14 @@
     for (const t of r.tiles) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = `sound-tile${t.word ? ' word' : ''}`;
-      b.textContent = t.text;
+      b.className = `sound-tile${t.word ? ' word' : ''}${t.pic ? ' with-pic' : ''}`;
+      if (t.pic) {
+        b.append(picture(t.pic, 'tile-pic'));
+        const span = document.createElement('span');
+        span.textContent = t.text;
+        b.append(span);
+      }
+      else b.textContent = t.text;
       b.addEventListener('click', () => {
         sound.unlock();
         heard.add(t.clip);
@@ -211,9 +265,17 @@
         }
         over = true;
         b.classList.add('right');
+        /* the word is read: now its picture */
+        if (r.kind === 'tapword' && c.pic) {
+          const span = document.createElement('span');
+          span.textContent = c.word;
+          b.textContent = '';
+          b.classList.add('with-pic');
+          b.append(picture(c.pic, 'tile-pic'), span);
+        }
         sound.chime();
         await delay(250);
-        await Promise.all([sound.play(answerClip), delay(600)]);
+        await Promise.all([sound.play(answerClip), delay(r.kind === 'tapword' ? 1400 : 600)]);
         done();
       });
       box.append(b);
@@ -235,10 +297,15 @@
     save();
     const word = r.word.word;
     const parts = wordPieces.pieces(word);
+    const pic = $('blend-pic');
+    pic.hidden = !r.word.pic;
+    if (r.word.pic) pic.src = picSrc(r.word.pic);
+    pic.onclick = () => sound.play(r.word.clip);
     const canvas = $('blend-word');
     const box = $('blend');
     const w = box.clientWidth;
-    const h = Math.min(320, Math.max(190, w * 0.5));
+    /* the word's line, shorter on a low screen so the picture fits above it */
+    const h = Math.min(320, Math.max(150, Math.min(w * 0.5, window.innerHeight * (r.word.pic ? 0.26 : 0.4))));
     const scale = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(w * scale);
     canvas.height = Math.round(h * scale);
@@ -367,7 +434,7 @@
     $('read-listen').onclick = async () => {
       sound.unlock();
       if (r.word.pic) {
-        $('read-pic').src = `images/reading/${r.word.pic}.webp`;
+        $('read-pic').src = picSrc(r.word.pic);
         $('read-pic').hidden = false;
       }
       await sound.play(r.word.clip);

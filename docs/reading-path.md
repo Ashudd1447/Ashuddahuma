@@ -81,3 +81,20 @@ He read this plan and said to build it: the stages in this order, the word list 
 ## Built (2026-12-01)
 
 The stages A1 to H, their words and drills, are `public/js/path-words.js`; the engine is `public/js/path-engine.js` (no page in it; `node tools/test-path-engine.js` checks every word against its stage and plays learners through it); the page is `path.html` with `js/path.js`. Stage G (ال) is still to come: the alif of ال is not said at the start of a sentence only, and the sun letters swallow the ل, which the pieces of `word-pieces.js` do not handle yet.
+
+## Pictures (2026-12-01)
+
+His request after trying the path: "picture cards next to every word, everywhere", to tie each written word to the thing it names, made with the family's Recraft plan, simple and Islamic, like the word cards already on the site. Every one of the 117 words now has one, `images/<pic>.webp` from `pathPicture()` in `path-words.js`:
+
+- the six of `صُوَرٌ وَكَلِمَاتٌ` keep their approved painted pictures (his choice); أَبِي and أُمِّي share the pictures of أَب and أُمّ; وُضُوء is the salah door's washing of the hands;
+- the counting words are the number game's approved hands, laid out as that game shows them (`recraft/path-raw/compose-hands.js`);
+- the color words are paint splashes, one color each (yellow redone, the first was olive);
+- every other word is its own picture in `images/path/`, in a modern picture-book look, each thing where it really is (a bed in a bedroom, food on a dining table, a beach for the sea, the crescent at dusk), Musa (black hair with a tuft, navy sweater, red scarf) for the boy in every scene of a person, and every face plain. The animals are side views (a giraffe from the front), sized against each other (an elephant, a whale or a cow fills its square, a hen, a cat or a duck is small in hers, the ant tiny on a leaf), their eyes, noses and mouths erased after they were drawn.
+
+Where they show: beside the word wherever the word is given (meet, blend, build, write); where he must read the word himself (a word tapped among others, a word read alone) only after he has answered, so the picture never reads it for him. His to change if he wants them always shown.
+
+Six words were changed so that each could have a picture within the rules: رُسُل became رُطَب (no prophet is drawn), عَيْن became طَيْر and أُذُن became ذُرَة (no face part), رَأْس became كَأْس, and the abstract كَبُرَ and صَغُرَ became لُعَب and صُوَر. Each needs only what its stage teaches.
+
+The first set, in the stories' painted style, he sent back the same day point by point: modern things in the open desert, bananas neither yellow nor curved like bananas, a rose on a lone stem, a crescent in daylight, a star filling the horizon, a globe untrue to geography, a cut-off foot, a cane held below its handle, hair under a veil, a tight dress. How the second set was made, and the checks each picture passed, are in `docs/recraft-images.md`.
+
+His second review (2026-12-01, from the contact sheets): every eating and drinking picture with the right hand (both redone seen from the front, the cup and the bread in the hand on the left of the picture); the green flag of عَلَم read as a national flag, so it is now a plain orange pennant on a sandcastle; the bike's foot on the pedal; a kufi with hair through it (the one in the app was already the good one); a globe with a ring of white cloud; a flame not from the burner; a pen too large; a table with no leg on one side; a Mushaf wider than tall with its spine on the left; trees too small beside the elephant and the giraffe. All redone. He also had `اِسْمَعْ وَكَرِّرْ` changed to `اِسْمَعْ وَرَدِّدْ` (`كَرِّرْ` is Egyptian usage) and the map of bare signs redone so it says what each step holds: each card now shows its number, sign, a word with its picture, the name of what it teaches and a progress bar. The names and the line under the title are Claude's drafts.

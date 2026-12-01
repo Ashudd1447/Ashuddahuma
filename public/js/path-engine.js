@@ -18,7 +18,7 @@
    only from the stages reached, half or more from the newest. */
 const pathEngine = (() => {
   const pieces = typeof wordPieces !== 'undefined' ? wordPieces : require('./word-pieces.js');
-  const data = typeof PATH_STAGES !== 'undefined' ? { PATH_STAGES, PATH_PICTURES } : require('./path-words.js');
+  const data = typeof PATH_STAGES !== 'undefined' ? { PATH_STAGES, pathPicture } : require('./path-words.js');
 
   const CONSTANTS = {
     KEEP: 6,           // answers kept per item
@@ -71,7 +71,7 @@ const pathEngine = (() => {
   }
   const allWords = [];
   for (const s of stages) {
-    s.wordList = s.words.map(([clip, word]) => ({ clip, word, stage: s.index, pic: data.PATH_PICTURES[clip] || null }));
+    s.wordList = s.words.map(([clip, word]) => ({ clip, word, stage: s.index, pic: data.pathPicture(clip) }));
     allWords.push(...s.wordList);
   }
   const byClip = new Map(allWords.map((w) => [w.clip, w]));
@@ -83,7 +83,7 @@ const pathEngine = (() => {
     return { text, clip: list[list.length - 1].clip };
   }
   for (const s of stages) {
-    s.meetList = s.meet.map((m) => (byClip.has(m) ? { text: byClip.get(m).word, clip: m, word: true } : tile(m)));
+    s.meetList = s.meet.map((m) => (byClip.has(m) ? { text: byClip.get(m).word, clip: m, word: true, pic: byClip.get(m).pic } : tile(m)));
     s.drillSets = s.drill.map((set) => set.map(tile));
     const items = new Map();
     for (const set of s.drillSets) for (const t of set) items.set(t.clip, t);

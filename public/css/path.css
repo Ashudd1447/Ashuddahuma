@@ -3,14 +3,27 @@
 
 .lesson-dots{justify-content:center;flex-wrap:wrap;padding:0 16px}
 
-/* the map of stages */
-.stage-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(76px,22vw,112px),1fr));gap:clamp(10px,2vw,16px);width:100%;max-width:640px;direction:rtl}
-.stage-tile{position:relative;aspect-ratio:1;border:3px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;padding:0}
-.stage-sign{font-weight:700;font-size:clamp(2rem,8vw,2.8rem);line-height:1;color:var(--ink);padding-bottom:.15em}
-.stage-tile.passed{border-color:var(--gold)}
-.stage-tile.current{border-color:var(--deep);background:#fff6ea;animation:breathe 1.8s ease-in-out infinite}
-.stage-tile.later{opacity:.55;box-shadow:none}
-.stage-star{position:absolute;top:4px;left:8px;color:var(--gold);font-size:1.1rem}
+/* the map of stages: a card per stage saying what is inside */
+.map-title{line-height:1.4}
+.map-lead{margin:-.4em 0 0;text-align:center;color:var(--muted);font-size:clamp(1.05rem,2.6vw,1.35rem);line-height:1.7;max-width:34em}
+.stage-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(112px,29vw,168px),1fr));gap:clamp(10px,1.8vw,18px);width:100%;max-width:1120px;direction:rtl;padding-bottom:8px}
+.stage-card{position:relative;display:flex;flex-direction:column;align-items:center;border:3px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;font:inherit;color:var(--ink);padding:8px 8px 10px;text-align:center}
+.stage-head{display:flex;justify-content:space-between;align-items:center;gap:4px;width:100%;padding:0 4px 4px;direction:rtl}
+.stage-head .stage-star{margin-inline-end:auto}
+.stage-num{width:1.8em;height:1.8em;border-radius:50%;background:var(--line);color:var(--ink);font-weight:700;font-size:clamp(.9rem,2.4vw,1.05rem);line-height:1.8}
+.stage-sign{font-weight:700;font-size:clamp(1.6rem,4.6vw,2.1rem);line-height:1.2;color:var(--deep)}
+.stage-pic{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;pointer-events:none;-webkit-user-drag:none}
+.stage-word{font-weight:700;font-size:clamp(1.5rem,4.4vw,2rem);line-height:1.6}
+.stage-name{color:var(--deep);font-weight:700;font-size:clamp(1.05rem,2.9vw,1.3rem);line-height:1.5}
+.stage-bar{display:block;width:84%;height:8px;margin-top:6px;border-radius:999px;background:#efe6d8;overflow:hidden;direction:rtl}
+.stage-bar i{display:block;height:100%;border-radius:inherit;background:#3f8f5a}
+.stage-card.passed{border-color:var(--gold)}
+.stage-card.passed .stage-num{background:var(--gold);color:#fff}
+.stage-card.passed .stage-bar i{background:var(--gold)}
+.stage-card.current{border-color:var(--deep);background:#fff6ea;animation:breathe 1.8s ease-in-out infinite}
+.stage-card.current .stage-num{background:var(--deep);color:#fff}
+.stage-card.later{opacity:.6;box-shadow:none}
+.stage-star{color:var(--gold);font-size:1.25rem;line-height:1}
 
 /* tiles of sounds and words */
 .sound-tiles{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(12px,3vw,24px);flex:1;align-content:center;max-width:900px}
@@ -19,6 +32,11 @@
 .sound-tile.heard{border-color:var(--line)}
 .sound-tile.lit,.sound-tile.right{background:var(--gold);color:#fff}
 .sound-tile.faded{opacity:.3;cursor:default}
+/* a word with its picture above it, like the reading game's picture cards */
+.sound-tile.with-pic{display:flex;flex-direction:column;align-items:center;gap:.05em;padding:.3em .3em .1em;line-height:1.5}
+.tile-pic{display:block;width:clamp(96px,min(22vw,20vh),170px);aspect-ratio:1;object-fit:cover;border-radius:16px;pointer-events:none;-webkit-user-drag:none;animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+.blend-pic{width:min(40vw,22svh);aspect-ratio:1;object-fit:cover;border-radius:20px;box-shadow:var(--shadow);cursor:pointer;-webkit-user-drag:none;flex:none}
+.blend-pic[hidden]{display:none}
 
 .next-round{flex:none;width:72px;height:72px;border:0;border-radius:50%;background:#e9e1d4;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .next-round svg{width:58%;height:58%}

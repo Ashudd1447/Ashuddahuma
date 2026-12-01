@@ -19,12 +19,14 @@
   <div class="dots lesson-dots" id="lesson-dots" aria-hidden="true" hidden></div>
 
   <section class="view" id="view-map">
-    <div class="stage-map" id="stage-map"></div>
+    <h1 class="hub-title map-title">خُطْوَةً خُطْوَةً</h1>
+    <p class="map-lead">كُلُّ خُطْوَةٍ حَرَكَةٌ أَوْ حَرْفٌ جَدِيدٌ، ثُمَّ كَلِمَاتٌ تَقْرَؤُهَا</p>
     <button class="button" id="start" type="button">اِبْدَأْ</button>
+    <div class="stage-map" id="stage-map"></div>
   </section>
 
   <section class="view" id="view-meet" hidden>
-    <button class="prompt prompt-button" id="meet-prompt" type="button">اِسْمَعْ وَكَرِّرْ</button>
+    <button class="prompt prompt-button" id="meet-prompt" type="button">اِسْمَعْ وَرَدِّدْ</button>
     <div class="sound-tiles" id="meet-tiles"></div>
     <button class="next-round" id="meet-next" type="button" aria-label="التَّالِي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </section>
@@ -38,6 +40,7 @@
   <section class="view" id="view-blend" hidden>
     <button class="prompt prompt-button" id="blend-prompt" type="button">اِسْحَبِ الدَّائِرَةَ تَحْتَ الْكَلِمَةِ</button>
     <div class="blend" id="blend">
+      <img class="blend-pic" id="blend-pic" src="" alt="" hidden>
       <canvas id="blend-word"></canvas>
       <div class="blend-track" id="blend-track"><div class="blend-knob" id="blend-knob"></div></div>
     </div>
