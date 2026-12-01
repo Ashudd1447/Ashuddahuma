@@ -1,11 +1,5 @@
-const WORDS = [
-  { id: 'lion', word: 'أَسَد' },
-  { id: 'rabbit', word: 'أَرْنَب' },
-  { id: 'door', word: 'بَاب' },
-  { id: 'house', word: 'بَيْت' },
-  { id: 'mosque', word: 'مَسْجِد' },
-  { id: 'kaaba', word: 'كَعْبَة' },
-];
+/* The words are in reading-words.js. */
+const WORDS = READING_WORDS;
 
 const $ = (id) => document.getElementById(id);
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -27,7 +21,47 @@ function show(viewId) {
 /* Sound lives in sound.js. The recordings are decoded now so the first tap
    plays at once. */
 const play = (name) => sound.play(name);
-sound.preload([...WORDS.map((entry) => entry.id), 'read', 'match', 'well-done']);
+sound.preload([
+  ...WORDS.map((entry) => entry.id), 'read', 'match', 'well-done', 'build-word', 'trace-word',
+  ...wordPieces.sounds(WORDS.map((entry) => entry.word)).map((s) => s.clip),
+]);
+
+/* The steps, in order: read, match, build, trace. The buttons under the
+   pictures open any one of them; each leads on to the next, and the last
+   ends with the praise. */
+function goStep(step) {
+  readingBuild.stop();
+  readingTrace.stop();
+  shrinkCard();
+  if (step === 'practice') {
+    practiceIndex = 0;
+    show('view-practice');
+    showPicture();
+  }
+  else if (step === 'match') startMatching();
+  else if (step === 'build') {
+    show('view-build');
+    readingBuild.start(WORDS, () => goStep('trace'));
+  }
+  else if (step === 'trace') {
+    show('view-trace');
+    readingTrace.start(WORDS, () => goStep('done'));
+  }
+  else {
+    show('view-done');
+    sound.chime();
+    play('well-done');
+  }
+}
+
+for (const button of document.querySelectorAll('.step')) {
+  button.addEventListener('click', () => {
+    sound.unlock();
+    goStep(button.dataset.step);
+  });
+}
+$('build-prompt').addEventListener('click', () => play('build-word'));
+$('trace-prompt').addEventListener('click', () => play('trace-word'));
 
 /* Step 1: picture grid */
 let bigCard = null;
@@ -78,12 +112,7 @@ function showPicture() {
   play(entry.id);
 }
 
-$('practice').addEventListener('click', () => {
-  shrinkCard();
-  practiceIndex = 0;
-  show('view-practice');
-  showPicture();
-});
+$('practice').addEventListener('click', () => goStep('practice'));
 
 $('next').addEventListener('click', () => {
   if (!reading) {
@@ -95,7 +124,7 @@ $('next').addEventListener('click', () => {
   }
   practiceIndex += 1;
   if (practiceIndex < WORDS.length) showPicture();
-  else startMatching();
+  else goStep('match');
 });
 
 /* Step 3: drag each name to its picture, or each picture to its name */
@@ -221,9 +250,9 @@ async function lockPair(first, second) {
   await delay(220);
   await Promise.all([play(name.dataset.id), delay(finished ? 1000 : 0)]);
   if (finished) {
-    show('view-done');
     sound.chime();
-    play('well-done');
+    await delay(600);
+    goStep('build');
   }
 }
 

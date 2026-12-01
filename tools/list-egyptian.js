@@ -39,6 +39,8 @@ for (let i = text.indexOf('[', start); i < text.length; i++) {
 global.window = global.window || {};
 require(path.join(here, 'public', 'js', 'where-words.js'));
 require(path.join(here, 'public', 'js', 'collect-words.js'));
+global.READING_WORDS = require(path.join(here, 'public', 'js', 'reading-words.js'));
+global.wordPieces = require(path.join(here, 'public', 'js', 'word-pieces.js'));
 const slots = new Function(`${text.slice(from, end)}; return STATIC_SLOTS;`)();
 const byFile = new Map(slots.map((slot) => [slot.file, slot]));
 

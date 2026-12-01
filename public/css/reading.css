@@ -1,0 +1,46 @@
+/* The reading game's build and trace steps, and the step buttons under its pictures. */
+.steps{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 12px}
+.step{display:inline-flex;align-items:center;gap:.4em;border:2px solid var(--line);border-radius:999px;background:var(--surface);padding:.4em 1em;font:inherit;font-weight:700;font-size:clamp(1.15rem,2.8vh,1.45rem);line-height:1.6;color:var(--deep);cursor:pointer}
+.step svg{width:1.6em;height:1.1em;fill:none;stroke:var(--deep);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+.step:active{transform:scale(.96)}
+
+.prompt-button{background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
+
+/* build: the picture, the slots in reading order, the tray of pieces */
+#view-build{gap:clamp(8px,1.6vh,16px)}
+.build{flex:1;width:100%;max-width:980px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vh,28px)}
+.build-pic{width:min(62vw,30svh);aspect-ratio:1;object-fit:cover;border-radius:22px;box-shadow:var(--shadow);cursor:pointer;-webkit-user-drag:none}
+.build-work{display:flex;flex-direction:column;align-items:center;gap:clamp(16px,3.4vh,36px);width:100%}
+.letter-slots{display:flex;justify-content:center;gap:clamp(6px,1.4vw,12px);min-height:var(--slot-h,80px);padding:6px;border-radius:22px;transition:background .15s ease}
+.letter-slots.over{background:rgba(201,138,69,.12)}
+.letter-slot{width:var(--slot-w,70px);height:var(--slot-h,80px);border:3px dashed var(--line);border-radius:18px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.letter-slot.next{border-color:var(--gold);animation:breathe 1.6s ease-in-out infinite}
+.letter-slot.full{border-style:solid;border-color:transparent}
+.letter-slot.lit .letter-piece{background:var(--gold);color:#fff}
+.letter-slots.joined{gap:0}
+.built{font-weight:700;font-size:clamp(3rem,min(13vw,12vh),6.2rem);line-height:1.5;color:var(--deep);animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+.letter-tray{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,18px);width:100%}
+.letter-piece{display:flex;align-items:center;justify-content:center;min-width:1.5em;box-sizing:border-box;padding:0 .3em;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);font-weight:700;font-size:clamp(2.4rem,min(11vw,8.5vh),4.6rem);line-height:1.55;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;transition:background .2s ease,color .2s ease}
+.letter-piece.lifted{opacity:.3}
+.letter-piece.in-slot{box-shadow:none;cursor:default;width:100%;height:100%}
+.letter-piece.ghost{position:fixed;z-index:30;pointer-events:none}
+
+/* trace: the picture, and the board the word is written on */
+#view-trace{gap:clamp(8px,1.6vh,16px)}
+.trace{flex:1;width:100%;max-width:1100px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,20px)}
+.trace-pic{width:min(44vw,19svh);aspect-ratio:1;object-fit:cover;border-radius:20px;box-shadow:var(--shadow);cursor:pointer;-webkit-user-drag:none;flex:none}
+.trace-board{position:relative;flex:1;width:100%;min-height:180px;background:var(--surface);border-radius:24px;box-shadow:var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.trace-board canvas{position:absolute;left:0;top:0;pointer-events:none}
+.trace-pen{position:absolute;left:0;top:0;border-radius:50%;background:#3f8f5a;box-shadow:0 0 0 4px rgba(63,143,90,.25);pointer-events:none}
+.trace-pen::after{content:"";position:absolute;inset:0;border-radius:50%;animation:pen-call 1.4s ease-in-out infinite}
+.trace-pen.tap{background:rgba(63,143,90,.15);box-shadow:none;border:4px solid #3f8f5a;box-sizing:border-box}
+@keyframes pen-call{0%{box-shadow:0 0 0 0 rgba(63,143,90,.45)}70%{box-shadow:0 0 0 14px rgba(63,143,90,0)}100%{box-shadow:0 0 0 0 rgba(63,143,90,0)}}
+
+/* a screen wider than tall: the picture beside the work */
+@media (min-aspect-ratio:5/4){
+  .build{flex-direction:row;gap:clamp(20px,4vw,56px)}
+  .build-pic{width:min(30vw,46svh)}
+  .build-work{width:auto;flex:1}
+  .trace{flex-direction:row;align-items:stretch}
+  .trace-pic{width:min(22vw,32svh);align-self:center}
+}

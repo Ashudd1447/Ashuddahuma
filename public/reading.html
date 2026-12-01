@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="أَشُدَّهُمَا">
 <meta name="theme-color" content="#FEF9EF">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/reading.css">
 </head>
 <body>
 <div class="game">
@@ -17,7 +18,12 @@
 
   <section class="view" id="view-grid">
     <div class="grid" id="grid"></div>
-    <button class="button" id="practice" type="button">تَدَرَّبْ عَلَى الْقِرَاءَةِ</button>
+    <div class="steps">
+      <button class="button" id="practice" type="button">تَدَرَّبْ عَلَى الْقِرَاءَةِ</button>
+      <button class="step" type="button" data-step="match"><svg viewBox="0 0 48 32" aria-hidden="true"><rect x="2" y="6" width="16" height="20" rx="4"/><rect x="30" y="6" width="16" height="20" rx="4"/><path d="M18 16h12"/></svg>صِلْ</button>
+      <button class="step" type="button" data-step="build"><svg viewBox="0 0 48 32" aria-hidden="true"><rect x="2" y="8" width="12" height="16" rx="3"/><rect x="18" y="8" width="12" height="16" rx="3"/><rect x="34" y="8" width="12" height="16" rx="3"/></svg>رَكِّبْ</button>
+      <button class="step" type="button" data-step="trace"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M10 26l4-10 18-14 6 7-18 14z"/><path d="M14 16l6 7"/><path d="M4 30h40"/></svg>اُكْتُبْ</button>
+    </div>
   </section>
 
   <section class="view" id="view-practice" hidden>
@@ -37,6 +43,31 @@
     <div class="board" id="board"></div>
   </section>
 
+  <section class="view" id="view-build" hidden>
+    <div class="dots" id="build-dots" aria-hidden="true"></div>
+    <button class="prompt prompt-button" id="build-prompt" type="button">رَكِّبِ الْكَلِمَةَ</button>
+    <div class="build">
+      <img class="build-pic" id="build-pic" src="" alt="">
+      <div class="build-work">
+        <div class="letter-slots" id="slots"></div>
+        <div class="letter-tray" id="tray"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-trace" hidden>
+    <div class="dots" id="trace-dots" aria-hidden="true"></div>
+    <button class="prompt prompt-button" id="trace-prompt" type="button">اُكْتُبِ الْكَلِمَةَ</button>
+    <div class="trace">
+      <img class="trace-pic" id="trace-pic" src="" alt="">
+      <div class="trace-board" id="trace-board">
+        <canvas id="trace-paint"></canvas>
+        <canvas id="trace-guide"></canvas>
+        <div class="trace-pen" id="trace-pen" hidden></div>
+      </div>
+    </div>
+  </section>
+
   <section class="view" id="view-done" hidden>
     <p class="praise">أحسنت</p>
   </section>
@@ -44,6 +75,12 @@
 <div class="scrim" id="scrim"></div>
 <script src="js/app.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/reading-words.js"></script>
+<script src="js/word-pieces.js"></script>
+<script src="js/trace-rule.js"></script>
+<script src="js/trace-paint.js"></script>
+<script src="js/reading-build.js"></script>
+<script src="js/reading-trace.js"></script>
 <script src="js/reading.js"></script>
 </body>
 </html>

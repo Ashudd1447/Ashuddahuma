@@ -1,0 +1,236 @@
+/* The reading game's build step, رَكِّبِ الْكَلِمَةَ: the child hears a word
+   and puts it together from its pieces, each letter with its marks in the
+   shape it has in that word (أَ · سَـ · ـد), filling the slots in reading
+   order, from the right. The slot to fill next glows; only the piece that
+   belongs there stays in it, dragged or tapped, and every piece says its
+   sound as it lands (word-pieces.js names the clips), so putting the word
+   together is also sounding it out. When the last piece is in, each piece
+   lights and sounds again in turn, the pieces close up into the word as it
+   is written, and the word is said. From the fourth word on, the tray also
+   holds one piece too many: a letter of the word in another of its shapes
+   (ـسَ beside سَـ), which buzzes and goes back. Nothing is lost. */
+const readingBuild = (() => {
+  const $ = (id) => document.getElementById(id);
+  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  /* The word (0-based) from which a decoy joins the tray. */
+  const DECOY_FROM = 3;
+  /* A shape that looks clearly different from each shape. */
+  const OTHER = { init: 'fina', fina: 'init', medi: 'isol', isol: 'medi' };
+  const TATWEEL = 'ـ';
+
+  let words = [];
+  let at = 0;
+  let pieces = [];
+  let filled = 0;
+  let busy = false;
+  let finished = null;
+  let run = 0;
+
+  function shuffle(list) {
+    const out = [...list];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  /* A piece of the word in another shape, or null when no letter of the
+     word has one that looks different (د ر و ا ة have two shapes only). */
+  function decoy(list) {
+    const able = list.filter((p) => wordPieces.BOTH.has(p.letter));
+    if (!able.length) return null;
+    const p = able[Math.floor(Math.random() * able.length)];
+    const form = OTHER[p.form];
+    const right = form === 'fina' || form === 'medi';
+    const left = form === 'init' || form === 'medi';
+    return { ...p, form, decoy: true, text: (right ? TATWEEL : '') + p.letter + p.marks + (left ? TATWEEL : '') };
+  }
+
+  function start(list, done) {
+    words = list;
+    finished = done;
+    at = 0;
+    run += 1;
+    show(true);
+  }
+
+  function stop() {
+    run += 1;
+    document.querySelector('.ghost')?.remove();
+  }
+
+  async function show(first) {
+    const mine = run;
+    const entry = words[at];
+    pieces = wordPieces.pieces(entry.word);
+    filled = 0;
+    busy = false;
+    $('build-dots').innerHTML = words.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('');
+    $('build-pic').src = `images/reading/${entry.id}.webp`;
+    $('build-pic').onclick = () => sound.play(entry.id);
+
+    const slots = $('slots');
+    slots.className = 'letter-slots';
+    slots.innerHTML = pieces.map((_, i) => `<div class="letter-slot${i === 0 ? ' next' : ''}" data-i="${i}"></div>`).join('');
+    const extra = at >= DECOY_FROM ? decoy(pieces) : null;
+    const tray = $('tray');
+    tray.innerHTML = '';
+    for (const p of shuffle(extra ? [...pieces, extra] : pieces)) {
+      const tile = document.createElement('div');
+      tile.className = 'letter-piece';
+      tile.textContent = p.text;
+      tile.dataset.text = p.text;
+      tile.addEventListener('pointerdown', (event) => grab(event, tile));
+      tray.append(tile);
+    }
+    fitSlots();
+    if (first) await sound.play('build-word');
+    if (mine === run) sound.play(entry.id);
+  }
+
+  /* Every slot as wide as the widest piece, so a slot's shape gives nothing away. */
+  function fitSlots() {
+    const tiles = [...$('tray').children];
+    const w = Math.max(...tiles.map((t) => t.offsetWidth));
+    const h = Math.max(...tiles.map((t) => t.offsetHeight));
+    $('slots').style.setProperty('--slot-w', `${w}px`);
+    $('slots').style.setProperty('--slot-h', `${h}px`);
+  }
+
+  function overSlots(x, y) {
+    const r = $('slots').getBoundingClientRect();
+    const pad = 28;
+    return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+  }
+
+  function grab(event, tile) {
+    if (busy || tile.classList.contains('placed') || document.querySelector('.ghost')) return;
+    event.preventDefault();
+    sound.unlock();
+    const rect = tile.getBoundingClientRect();
+    const fromX = event.clientX, fromY = event.clientY;
+    /* On glass the piece rides above the finger, so the finger does not hide it. */
+    const lift = event.pointerType === 'touch' ? rect.height * 0.6 : 0;
+    const offsetX = event.clientX - rect.left;
+    const offsetY = event.clientY - rect.top;
+    let ghost = null;
+    let moved = false;
+    try { tile.setPointerCapture(event.pointerId); } catch { /* a pointer the page did not see begin */ }
+
+    const place = (x, y) => {
+      ghost.style.transform = `translate(${x - offsetX}px, ${y - offsetY - lift}px)`;
+    };
+    const onMove = (e) => {
+      if (!moved && Math.hypot(e.clientX - fromX, e.clientY - fromY) < 8) return;
+      if (!moved) {
+        moved = true;
+        ghost = tile.cloneNode(true);
+        ghost.classList.add('ghost');
+        ghost.style.cssText = `left:0;top:0;width:${rect.width}px;height:${rect.height}px`;
+        document.body.append(ghost);
+        tile.classList.add('lifted');
+      }
+      place(e.clientX, e.clientY);
+      $('slots').classList.toggle('over', overSlots(e.clientX, e.clientY - lift));
+    };
+    const onEnd = async (e) => {
+      tile.removeEventListener('pointermove', onMove);
+      tile.removeEventListener('pointerup', onEnd);
+      tile.removeEventListener('pointercancel', onEnd);
+      $('slots').classList.remove('over');
+      if (!moved) {
+        if (e.type === 'pointerup') attempt(tile, rect);
+        return;
+      }
+      const dropped = e.type === 'pointerup' && overSlots(e.clientX, e.clientY - lift);
+      const from = ghost.getBoundingClientRect();
+      ghost.remove();
+      tile.classList.remove('lifted');
+      if (dropped) attempt(tile, from);
+      else flyBack(tile, from);
+    };
+    tile.addEventListener('pointermove', onMove);
+    tile.addEventListener('pointerup', onEnd);
+    tile.addEventListener('pointercancel', onEnd);
+  }
+
+  /* The piece is offered for the next slot, from where it is seen now. */
+  async function attempt(tile, from) {
+    const want = pieces[filled];
+    if (!want || tile.dataset.text !== want.text) {
+      sound.wrong();
+      flyBack(tile, from);
+      wobble(tile);
+      return;
+    }
+    const slot = $('slots').children[filled];
+    const piece = want;
+    filled += 1;
+    tile.classList.add('placed');
+    slot.classList.remove('next');
+    const landed = tile.cloneNode(true);
+    landed.className = 'letter-piece in-slot';
+    slot.append(landed);
+    const to = landed.getBoundingClientRect();
+    landed.animate(
+      [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: 'none' }],
+      { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' },
+    );
+    tile.style.visibility = 'hidden';
+    slot.classList.add('full');
+    if (filled < pieces.length) $('slots').children[filled].classList.add('next');
+    sound.tick();
+    await delay(240);
+    if (filled < pieces.length) {
+      sound.play(piece.clip);
+      return;
+    }
+    await sound.play(piece.clip);
+    complete();
+  }
+
+  function flyBack(tile, from) {
+    const to = tile.getBoundingClientRect();
+    tile.animate(
+      [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: 'none' }],
+      { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' },
+    );
+  }
+
+  function wobble(tile) {
+    tile.animate(
+      [0, -7, 7, -5, 5, 0].map((x) => ({ translate: `${x}px 0` })),
+      { duration: 360, easing: 'ease-in-out' },
+    );
+  }
+
+  /* The word is whole: each piece sounds once more, slowly, then the pieces
+     close up into the word as it is written, and the word is said. */
+  async function complete() {
+    const mine = run;
+    busy = true;
+    await delay(350);
+    const slots = [...$('slots').children];
+    for (let i = 0; i < slots.length; i++) {
+      if (mine !== run) return;
+      slots[i].classList.add('lit');
+      await Promise.all([sound.play(pieces[i].clip), delay(420)]);
+      slots[i].classList.remove('lit');
+    }
+    if (mine !== run) return;
+    const entry = words[at];
+    const row = $('slots');
+    row.classList.add('joined');
+    row.innerHTML = `<span class="built">${entry.word}</span>`;
+    sound.chime();
+    await Promise.all([sound.play(entry.id), delay(900)]);
+    await delay(500);
+    if (mine !== run) return;
+    at += 1;
+    if (at < words.length) show(false);
+    else finished?.();
+  }
+
+  return { start, stop };
+})();

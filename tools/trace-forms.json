@@ -1,0 +1,16 @@
+{
+  "_": "The writing order of each letter shape for tools/make-word-strokes.js: per shape (letter.isol, letter.init, letter.medi, letter.fina, or a bare letter for all its shapes), a list of strokes, each a list of the points the pen passes in order: [x, y] in the frame of the letter's own ink box in the word (x 0 at the left to 1 at the right, y 0 at the top to 1 at the bottom), or \"in\" (where the letter before joins it), \"out\" (where the letter after joins it), \"top\" (the highest point of its line), \"start\" (\"in\", or the top right end of its line) and \"end\" (\"out\", or the point of its line farthest from the start). A shape not listed is one stroke from \"start\" to \"end\". Dots and the hamza are found by themselves. A pen going up a tooth and back down passes the same line twice, which the tracing allows. Written by Claude on 2026-11-30 from IQRA's orders where they exist (د from its top, ج's head from its left end), for the parents to correct; م is the father's (2026-11-30): from the top angle of its head, right and down, back along the line and up to close the loop. A mark is listed as mark.<name> (fatha, kasra, damma, sukoon, shadda, fathatan, kasratan, dammatan), its points in the frame of the mark's own box.",
+  "ا.fina": [["in", "top"]],
+  "د": [[[0.55, 0.1], [0.73, 0.8], [0.07, 0.83]]],
+  "س.init": [[[0.93, 0.02], [0.92, 0.75], [0.65, 0.33], [0.27, 0.5], "out"]],
+  "س.medi": [["in", [0.87, 0.08], [0.6, 0.08], [0.25, 0.35], "out"]],
+  "ب.medi": [["in", "top", "out"]],
+  "ت.medi": [["in", "top", "out"]],
+  "ث.medi": [["in", "top", "out"]],
+  "ن.medi": [["in", "top", "out"]],
+  "ي.medi": [["in", "top", "out"]],
+  "م.init": [[[0.72, 0.15], [0.92, 0.6], [0.6, 0.85], [0.32, 0.74], [0.5, 0.3], [0.68, 0.16]]],
+  "ج.medi": [["in", [0.78, 0.82], [0.65, 0.5], [0.9, 0.43]], [[0.15, 0.25], [0.3, 0.12], [0.55, 0.35], [0.65, 0.5], [0.35, 0.78], "out"]],
+  "ع.medi": [["in", [0.78, 0.4], [0.5, 0.12], [0.2, 0.27], [0.45, 0.6], "out"]],
+  "ة.fina": [["in", [0.73, 0.03], [0.45, 0.28], [0.1, 0.55], [0.4, 0.8], [0.62, 0.74]]]
+}

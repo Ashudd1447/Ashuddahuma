@@ -63,6 +63,26 @@ function collectSlots() {
     ];
   });
 }
+/* The reading game's build and trace steps: their two prompts, and every
+   letter sound the six words' pieces say (word-pieces.js names them), which
+   record.html loads first. Fusha only: the reading game has no Egyptian. */
+function readingSlots() {
+  if (typeof wordPieces === 'undefined' || typeof READING_WORDS === 'undefined') return [];
+  const group = 'Reading game: build and trace';
+  const how = (s) => {
+    const tail = s.clip.split('-').pop();
+    if (s.clip === 'snd-tam-0') return `ة at the end of a word that stands alone, said as a soft h (as in ${s.word})`;
+    if (tail === '0') return `The letter with no vowel after it, as a word ends when it stands alone (as in ${s.word}): just its sound, short`;
+    if (tail === 'aa') return `The long a the alif makes after the letter before it (as in ${s.word}): the two together, held`;
+    if (tail === 'ay') return `The letter with the y that follows it (as in ${s.word})`;
+    return `The letter with its vowel (as in ${s.word}): just this sound, short and clear`;
+  };
+  return [
+    { group, file: 'build-word', text: 'رَكِّبِ الْكَلِمَةَ', note: 'Build step: put the word together from its pieces. Said with the first word (Fusha)' },
+    { group, file: 'trace-word', text: 'اُكْتُبِ الْكَلِمَةَ', note: 'Write step: write the word (with a finger or a stylus). Said with the first word (Fusha)' },
+    ...wordPieces.sounds(READING_WORDS.map((w) => w.word)).map((s) => ({ group, file: s.clip, text: s.text, note: `A letter sound, said as each piece lands and as each letter is written. ${how(s)}` })),
+  ];
+}
 const STATIC_SLOTS = [
   { group: 'Reciter prompts', file: 'read-it', text: 'الْآنَ اقْرَأْهَا أَنْتَ', note: 'After an ayah: now you read it (Fusha)' },
   { group: 'Reciter prompts', file: 'read-it-masri', text: 'دلوقتي اقراها أنت', note: 'After an ayah: now you read it (Egyptian: shown and said exactly as written here)' },
@@ -294,6 +314,7 @@ const STATIC_SLOTS = [
   ...['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].map((word, i) => (
     { group: 'Numbers: صِلْ كُلَّ رَقْمٍ', file: `en-${i + 1}`, text: word, note: `The 1 2 3 batch: the number ${i + 1} said in English (spoken only, never shown)` }
   )),
+  ...readingSlots(),
   ...whereSlots(),
   { group: 'Thinking: رَتِّبِ الدَّوَائِرَ', file: 'circles-line', text: 'رَتِّبِ الدَّوَائِرَ كَمَا فِي الصُّورَةِ', note: 'The color board, said when it opens and when the line is tapped: arrange the circles as in the picture (Fusha; the words the father gave)' },
   { group: 'Thinking: رَتِّبِ الدَّوَائِرَ', file: 'circles-line-masri', text: 'رتب الدوائر زي الصورة', note: 'Arrange the circles like the picture (Egyptian, the words the father gave: shown and said exactly as written here)' },
