@@ -978,12 +978,16 @@ async function listMicrophones() {
 /* Which clips already have a recording on the site, so the page can show
    only what is still to be recorded. Asked once, when the page opens. */
 async function markRecorded() {
-  await Promise.all(slots.map(async (slot) => {
+  /* In batches: 771 cards asked at once left some unanswered on the local
+     server, and the page counted 67 recorded clips as still to record
+     (2026-12-02). */
+  const ask = async (slot) => {
     const found = await Promise.all(['m4a', 'wav'].map((ext) => fetch(`audio/${slot.file}.${ext}`, { method: 'HEAD' })
       .then((response) => response.ok && (response.headers.get('content-type') || '').startsWith('audio/'))
       .catch(() => false)));
     slot.have = found.some(Boolean);
-  }));
+  };
+  for (let i = 0; i < slots.length; i += 24) await Promise.all(slots.slice(i, i + 24).map(ask));
   const left = slots.filter((slot) => !slot.have).length;
   $('todo-count').textContent = `${left} of ${slots.length} clips are still to record`;
   render();

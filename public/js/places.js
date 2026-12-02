@@ -3,11 +3,12 @@
    الصَّوْتُ؟ (soundsLearned()) that have one true place (SOUNDS[].place)
    come one at a time: the picture shows and its sound plays, and he drags it
    to the place where that sound is heard, or taps the place. Right: it goes
-   into the place's corner with a chime, and the place's name is said. Wrong:
-   the place wobbles with the buzzer and the picture stays. Two places a
-   round, three from the third round when there is room; a round holds every
-   sound of its places, six at most; then أحسنت and the next round. Fusha
-   only. On localhost, window.placesGame. */
+   into the place's corner with a chime, and the place's name is said the
+   first time it takes a sound in a round. Wrong: the place wobbles with the
+   buzzer and the picture stays. A pass shows each sound once, in rounds of at
+   most four over two places (three from the third round when there is room),
+   a dot per round; then أحسنت and a button to play again. Fusha only. On
+   localhost, window.placesGame. */
 (() => {
   const $ = (id) => document.getElementById(id);
   const picture = (path) => `images/${path}.webp`;
@@ -25,40 +26,93 @@
     return out;
   }
 
+  /* One pass, the father's word (2026-12-02: "excessive and unnecessary
+     repetition"): every sound he has met that has one true place comes once,
+     in short rounds of at most four, and then the pass ends with أحسنت and a
+     button to play again. Before, rounds were drawn at random without end,
+     so the house's seven sounds came back round after round, each round of six
+     ended with أحسنت and the question was said again every time. Now the
+     question is said once, at the start, and a place's name only the first
+     time it takes a sound in a round. */
+  const PER_ROUND = 4;
+  const PER_PLACE = 2;
+  let rounds = [];
   let roundNo = 0;
   let items = [];
   let places = [];
+  let named = new Set();
   let current = null;
   let busy = false;
   let token = 0;
-  let lastPlaces = [];
+
+  /* A sound may stand in a round only when none of the round's other places
+     is one where it is also heard (SOUND_ALSO): the Quran never against the
+     house. */
+  const fits = (s, set) => set.includes(s.place) && !(SOUND_ALSO[s.id] || []).some((k) => set.includes(k));
+
+  function planPass() {
+    const deck = shuffle(soundsLearned().filter((s) => s.place));
+    const roomy = innerWidth >= 700;
+    const out = [];
+    let last = [];
+    while (deck.length) {
+      const first = deck[0];
+      const set = [first.place];
+      const want = roomy && out.length >= 2 ? 3 : 2;
+      /* The other places: first those of sounds still to come, not the last
+         round's, that keep the round true; then, so there is always a choice,
+         a distant place with nothing of its own this round. */
+      const ok = (k) => !set.includes(k) && fits(first, [...set, k]);
+      const fromDeck = shuffle([...new Set(deck.map((x) => x.place))]).filter(ok)
+        .sort((a, b) => last.includes(a) - last.includes(b));
+      for (const k of fromDeck) {
+        if (set.length >= want) break;
+        if (deck.some((x) => x.place === k && fits(x, [...set, k]))) set.push(k);
+      }
+      for (const k of shuffle(Object.keys(SOUND_PLACES)).sort((a, b) => last.includes(a) - last.includes(b))) {
+        if (set.length >= 2) break;
+        if (ok(k)) set.push(k);
+      }
+      const chosen = [];
+      for (const x of deck) {
+        if (chosen.length >= PER_ROUND) break;
+        if (fits(x, set) && chosen.filter((y) => y.place === x.place).length < PER_PLACE) chosen.push(x);
+      }
+      for (const x of chosen) deck.splice(deck.indexOf(x), 1);
+      out.push({ places: set, items: shuffle(chosen) });
+      last = set;
+    }
+    return out;
+  }
+
+  function newPass() {
+    rounds = planPass();
+    roundNo = 0;
+    $('again').hidden = true;
+    const mine = ++token;
+    ready.then(() => sound.play(SOUND_LINES.where.clip)).then(() => wait(300)).then(() => { if (mine === token) newRound(); });
+  }
+
+  function dots() {
+    const box = $('dots');
+    box.textContent = '';
+    rounds.forEach((r, i) => {
+      const dot = document.createElement('span');
+      dot.className = 'sound-dot';
+      dot.classList.toggle('done', i < roundNo - 1);
+      dot.classList.toggle('now', i === roundNo - 1);
+      box.append(dot);
+    });
+  }
 
   function newRound() {
-    const mine = ++token;
+    token += 1;
     roundNo += 1;
-    const pool = soundsLearned().filter((s) => s.place);
-    const placeKeys = [...new Set(pool.map((s) => s.place))];
-    const roomy = innerWidth >= 700;
-    /* A sound may stand in a round only when none of the round's other places
-       is one where it is also heard (SOUND_ALSO): the Quran never against the
-       house. A set of places is good when each of them keeps a sound. */
-    const fits = (s, set) => set.includes(s.place) && !(SOUND_ALSO[s.id] || []).some((k) => set.includes(k));
-    const keeps = (set) => set.every((k) => pool.some((s) => s.place === k && fits(s, set)));
-    const pick = (want) => {
-      for (let tries = 0; tries < 60; tries++) {
-        const set = shuffle(placeKeys).slice(0, want);
-        const stale = set.every((k) => lastPlaces.includes(k)) && tries < 40;
-        if (set.length === want && keeps(set) && !stale) return set;
-      }
-      return null;
-    };
-    places = (roundNo >= 3 && roomy && pick(3)) || pick(2) || placeKeys.slice(0, 2);
-    lastPlaces = places;
-    const allowed = pool.filter((s) => fits(s, places));
-    /* Every place gets at least one sound; the rest fill up to six. */
-    const firsts = places.map((k) => shuffle(allowed.filter((s) => s.place === k))[0]).filter(Boolean);
-    const rest = shuffle(allowed.filter((s) => !firsts.includes(s)));
-    items = shuffle([...firsts, ...rest.slice(0, Math.max(0, 6 - firsts.length))]);
+    const round = rounds[roundNo - 1];
+    places = round.places;
+    items = [...round.items];
+    named = new Set();
+    dots();
     const row = $('places');
     row.textContent = '';
     row.style.setProperty('--n', places.length);
@@ -75,8 +129,8 @@
     fit();
     ready.then(() => {
       sound.preload(items.map((s) => files[s.id]).filter(Boolean));
-      return sound.play(SOUND_LINES.where.clip);
-    }).then(() => wait(300)).then(() => { if (mine === token) next(); });
+      next();
+    });
   }
 
   function next() {
@@ -86,8 +140,14 @@
     const hold = $('hold');
     hold.textContent = '';
     if (!current) {
+      if (roundNo < rounds.length) {
+        wait(500).then(() => { if (mine === token) newRound(); });
+        return;
+      }
+      roundNo += 1;
+      dots();
       sound.chime();
-      wait(450).then(() => sound.play('well-done')).then(() => wait(1200)).then(() => { if (mine === token) newRound(); });
+      wait(450).then(() => sound.play('well-done')).then(() => { if (mine === token) $('again').hidden = false; });
       return;
     }
     const card = document.createElement('div');
@@ -120,7 +180,9 @@
     $('hold').textContent = '';
     sound.stop();
     sound.chime();
-    wait(400).then(() => sound.play(SOUND_PLACES[s.place].clip)).then(() => wait(700)).then(() => {
+    const say = named.has(s.place) ? Promise.resolve() : wait(400).then(() => sound.play(SOUND_PLACES[s.place].clip));
+    named.add(s.place);
+    say.then(() => wait(500)).then(() => {
       placeCard.classList.remove('took');
       if (mine === token) next();
     });
@@ -178,6 +240,7 @@
 
   $('listen').addEventListener('click', () => { if (current) playSound(current); });
   $('line').addEventListener('click', () => sound.play(SOUND_LINES.where.clip));
+  $('again').addEventListener('click', newPass);
 
   function fit() {
     const stage = $('stage');
@@ -194,11 +257,12 @@
   }
   addEventListener('resize', fit);
 
-  newRound();
+  newPass();
 
   if (['localhost', '127.0.0.1'].includes(location.hostname)) {
     window.placesGame = {
-      state: () => ({ round: roundNo, places, current: current && current.id, left: items.map((s) => s.id) }),
+      state: () => ({ round: roundNo, rounds: rounds.length, places, current: current && current.id, left: items.map((s) => s.id) }),
+      plan: () => rounds.map((r) => ({ places: r.places, items: r.items.map((s) => s.id) })),
       answer: () => { const card = [...$('places').children].find((c) => c.dataset.place === current.place); return answer(card); },
       wrong: () => { const card = [...$('places').children].find((c) => c.dataset.place !== current.place); return answer(card); },
     };

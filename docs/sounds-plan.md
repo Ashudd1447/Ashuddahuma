@@ -37,6 +37,13 @@ The father's request (2026-12-01): a new door on the home page, `الْأَصْ�
 - The admin page: a button beside his name at the top of the home page when he is signed in as the admin.
 - All 42 sounds are now chosen and in `public/audio/sounds/`.
 
+## His third look (2026-12-02)
+
+- أَيْنَ نَسْمَعُهُ؟ had "excessive and unnecessary repetition": it is now one pass, each sound once in rounds of at most four, the question said once, a place's name only the first time it takes a sound in a round, then أحسنت and a play-again button.
+- "Choose the sounds" moved off the admin page to `sounds-pick.html`, behind a link.
+- No zoom and no text selection anywhere on the child's pages.
+- He recorded every card, the sounds door's 54 among them.
+
 ## The names
 
 Each label is the sound's own Arabic name joined to what makes it (`زَئِيرُ الْأَسَدِ`), fully voweled like the other games' labels, so the new word always comes with a word he knows. Where a sound has no name of its own, the label is the event itself (`الْمَطَرُ`, `التَّصْفِيقُ`). Fusha only, text and voice.

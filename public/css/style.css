@@ -742,3 +742,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){
   .dialect-switch.hello{animation:none;box-shadow:0 0 0 5px rgba(242,184,75,.75),var(--shadow)}
 }
+
+/* No zooming and no selecting on the child's pages (the father, 2026-12-02:
+   "don't allow screen zoom in and out, and text selection (where double
+   tapping a word selects it with a blue highlight)"). The viewport tag stops
+   the pinch on Android; app.js stops it on iPhone and iPad, which ignore that
+   tag, and the trackpad's pinch on a computer. Fields to type in still select. */
+html[lang="ar"]{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html[lang="ar"] body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html[lang="ar"] :is(input,textarea,select,[contenteditable="true"]){user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}

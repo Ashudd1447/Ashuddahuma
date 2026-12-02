@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose the sounds</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="images/logo.webp">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<main class="tool" hidden>
+  <p class="row"><a href="admin.html">← Admin</a></p>
+  <h1>Choose the sounds</h1>
+  <section class="sound-pick" id="sound-pick">
+    <p class="note">For each sound of the <b>الْأَصْوَاتُ</b> door, two or three free recordings found on Freesound and Wikimedia Commons. Play each (it plays as the game plays it: the quiet ends trimmed, the loudness evened out, cut at the game's length) and keep the one that is true to life, or none. Your choices are kept in this browser as you go. When you are done, press <b>Save choices to the project</b> and pick the <code>public/sounds</code> folder (Chrome or Edge on the computer), or just tell Claude, who can read them here on this computer. Until a sound is chosen, the game plays its first candidate.</p>
+    <p class="row"><span id="sound-pick-count"></span> <button type="button" id="sound-pick-save">Save choices to the project</button> <button type="button" class="quiet" id="sound-pick-download">Download choices</button></p>
+    <p class="note" id="sound-pick-status" role="status"></p>
+    <div id="sound-pick-list"></div>
+  </section>
+  <p class="row"><a href="admin.html">← Admin</a></p>
+</main>
+<script src="js/app.js"></script>
+<script src="js/account.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/sounds-words.js"></script>
+<script src="js/sound-pick.js"></script>
+</body>
+</html>

@@ -232,6 +232,25 @@ function buildExit() {
 
 buildExit();
 
+/* No zoom on the child's pages (the father, 2026-12-02). iPhone and iPad
+   ignore user-scalable=no in the viewport tag, so their pinch is stopped
+   here; so is a second finger's pinch on other glass, a trackpad's pinch
+   (sent as a wheel with Ctrl) and Ctrl with + or - on a computer. A finger
+   that drags, taps or steers is untouched. style.css stops double-tap zoom
+   and text selection. */
+function stopZoom() {
+  if (document.documentElement.lang !== 'ar') return;
+  const no = (event) => event.preventDefault();
+  for (const name of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(name, no, { passive: false });
+  document.addEventListener('touchmove', (event) => { if (event.touches && event.touches.length > 1) event.preventDefault(); }, { passive: false });
+  addEventListener('wheel', (event) => { if (event.ctrlKey) event.preventDefault(); }, { passive: false });
+  addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && ['+', '=', '-', '_', '0'].includes(event.key)) event.preventDefault();
+  });
+}
+
+stopZoom();
+
 /* The dialect switch on the page itself, beside the menu, when the activity
    that is open has anything recorded in both dialects (sound.twoDialects()):
    the father, 2026-11-25: "there should be something to signal that you
