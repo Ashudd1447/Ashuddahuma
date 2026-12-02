@@ -1,0 +1,10 @@
+/* حَمِّلِ الْمَرْكَبَ (boat.html, js/boat.js): the books' games' frame
+   (css/sheets.css) in the lab's teal, and one canvas with the river, the
+   quay, the boats and the crates. */
+[data-hub="lab"]{--accent:#2A9D8F;--accent-pale:#DDF1EE;--accent-deep:#1E7268}
+.boat-board{background:#DDEFF6}
+.boat-scene{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.boat-scene.held{cursor:grabbing}
+/* The word when the boats sail, in a pill at the top of the paper */
+.boat-word{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;margin:0;padding:.02em .8em .12em;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:var(--shadow);color:var(--accent-deep);font-weight:700;font-size:clamp(1.3rem,min(6vmin,5svh),2.6rem);line-height:1.6;white-space:nowrap;pointer-events:none;animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+.boat-word.caption-wait{visibility:hidden}

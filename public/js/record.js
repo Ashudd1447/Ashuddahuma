@@ -301,6 +301,8 @@ const STATIC_SLOTS = [
   { group: 'Lab: the balance', file: 'balance-line-masri', text: 'خلّي الكفتين متساويين', note: 'Make the two pans equal (Egyptian: shown and said exactly as written here)' },
   { group: 'Lab: the balance', file: 'balance-equal', text: 'تَسَاوَتِ الْكِفَّتَانِ', note: 'The two pans are equal: said when the beam comes level (Fusha)' },
   { group: 'Lab: the balance', file: 'balance-equal-masri', text: 'الكفتين اتساووا', note: 'The two pans are equal (Egyptian: shown and said exactly as written here)' },
+  { group: 'Lab: load the boat', file: 'boat-line', text: 'حَمِّلِ الصَّنَادِيقَ كُلَّهَا', note: 'Load the boat: load all the crates. The one instruction of every level, said when the game opens and when the line is tapped (Fusha)' },
+  { group: 'Lab: load the boat', file: 'boat-line-masri', text: 'حمّل كل الصناديق', note: 'Load all the crates (Egyptian: shown and said exactly as written here)' },
   { group: 'Archery', file: 'archery-pull', text: 'اِسْحَبِ السَّهْمَ ثُمَّ أَطْلِقْهُ', note: 'Pull the arrow, then let it go (Fusha)' },
   { group: 'Archery', file: 'archery-pull-masri', text: 'اسحب السهم بعدين سيبه', note: 'Pull the arrow and let it go (Egyptian: shown and said exactly as written here)' },
   { group: 'Archery', file: 'archery-aim', text: 'صَوِّبْ نَحْوَ الْهَدَفِ', note: 'Aim at the target (Fusha)' },

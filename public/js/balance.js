@@ -103,6 +103,13 @@
   let token = 0;
   let saidLine = false;
   let nextId = 1;
+  /* The father, 2026-12-01: "The first time the kid has to take a cup off the
+     scales to achieve balance, give a hint ... an arrow pointing down from the
+     scales to the floor". In the first level he plays that cannot be balanced
+     without taking a cup off (level.takeOff), an arrow curves down from the
+     heavier tray to the shelf until a cup lands there; after that it is kept
+     as seen (offHint) and never shown again. offArrow: when it appears, or 0. */
+  let offArrow = 0;
 
   /* Layout: the balance as large as the paper lets it be, with room above
      each tray for its cups when it rises (more when double cups can stand
@@ -200,6 +207,7 @@
     moves = 0;
     sparkles = [];
     phase = 'play';
+    offArrow = level.takeOff && !load().offHint ? performance.now() + 1200 : 0;
     resize();
     // The beam starts where these cups put it.
     beam = { a: E.tilt(diffNow()), v: 0 };
@@ -252,6 +260,10 @@
   function landed(cup) {
     cup.landed = true;
     cup.fly = null;
+    if (cup.where === 'S' && offArrow) {
+      offArrow = 0;
+      keep({ offHint: true });
+    }
     if (cup.where === 'S') sound.tick();
     else {
       sound.tone(2500 + Math.random() * 400, 0, 0.16, 0.05);
@@ -376,6 +388,7 @@
     drawShelf();
     const onShelf = places.S.filter((cup) => !cup.fly && !(held && held.cup === cup));
     for (const row of [1, 0]) for (const cup of onShelf) if ((spotOf(cup) || {}).row === row) drawCup(cup);
+    drawOffArrow();
     // What moves or is carried, over everything.
     for (const cup of cups) if (cup.fly || (held && held.cup === cup)) drawCup(cup);
     drawSparkles();
@@ -546,6 +559,63 @@
     g.moveTo(-top * 0.64, -h * 0.85);
     g.lineTo(-bot * 0.68, -h * 0.15);
     g.stroke();
+    g.restore();
+  }
+
+  /* The hint: a dashed arrow from beside the heavier tray, outside the beam's
+     end, curving down to that end of the shelf, its head pointing down onto
+     it; the dashes run downward and it fades in and breathes. */
+  function drawOffArrow() {
+    if (!offArrow || phase !== 'play') return;
+    const now = performance.now();
+    if (now < offArrow) return;
+    const diff = diffNow();
+    if (!diff) return;
+    const side = diff > 0 ? 'R' : 'L';
+    const out = side === 'R' ? 1 : -1;
+    const s = L.s;
+    const tray = trayAt(side);
+    const box = shelfBox();
+    const x0 = tray.x + out * 175 * s;
+    const y0 = tray.front + 70 * s;
+    const x1 = L.px + out * Math.max(box.w / 2 - L.c * 0.5, L.c * 0.9);
+    const y1 = box.y - L.c * 0.35;
+    const fade = Math.min(1, (now - offArrow) / 500);
+    const breathe = 0.75 + 0.25 * Math.sin(((now - offArrow) / 1000) * Math.PI * 2);
+    const width = Math.max(4, L.c * 0.13);
+    g.save();
+    g.globalAlpha = fade * breathe;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    const path = () => {
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.quadraticCurveTo(x0, y1 - L.c * 0.6, x1, y1 - L.c * 0.45);
+    };
+    // A white edge under the gold, so it shows on the wall and on the table.
+    path();
+    g.strokeStyle = 'rgba(255,255,255,.9)';
+    g.lineWidth = width + 4;
+    g.setLineDash([width * 1.6, width * 1.4]);
+    g.lineDashOffset = -(now / 1000) * width * 6;
+    g.stroke();
+    path();
+    g.strokeStyle = '#E49B25';
+    g.lineWidth = width;
+    g.stroke();
+    g.setLineDash([]);
+    // Its head, pointing down onto the shelf.
+    const head = L.c * 0.42;
+    g.beginPath();
+    g.moveTo(x1, y1 + head * 0.35);
+    g.lineTo(x1 - head * 0.75, y1 - head * 0.75);
+    g.lineTo(x1 + head * 0.75, y1 - head * 0.75);
+    g.closePath();
+    g.fillStyle = '#E49B25';
+    g.strokeStyle = 'rgba(255,255,255,.9)';
+    g.lineWidth = 3;
+    g.stroke();
+    g.fill();
     g.restore();
   }
 

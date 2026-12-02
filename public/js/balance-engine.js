@@ -137,8 +137,10 @@ const balanceEngine = (() => {
   const LEVELS = RAW.map(([left, right, shelf], index) => ({ index, left: list(left), right: list(right), shelf: list(shelf) }));
 
   /* The fewest moves that balance a level: a breadth-first search over how
-     many cups and double cups are in each of the three places. */
-  function fewest(level) {
+     many cups and double cups are in each of the three places. With
+     offTrays false, no cup may be put on the shelf: a level that cannot be
+     balanced so is one where a cup must come off the trays. */
+  function fewest(level, offTrays = true) {
     const count = (cups, kind) => cups.filter((cup) => cup === kind).length;
     const start = [count(level.left, 'c'), count(level.left, 'd'), count(level.right, 'c'), count(level.right, 'd'), count(level.shelf, 'c'), count(level.shelf, 'd')];
     const done = (s) => s[0] + s[1] > 0 && s[2] + s[3] > 0 && s[0] + 2 * s[1] === s[2] + 2 * s[3];
@@ -153,7 +155,7 @@ const balanceEngine = (() => {
           for (const from of [0, 2, 4]) {
             if (!s[from + kind]) continue;
             for (const to of [0, 2, 4]) {
-              if (to === from) continue;
+              if (to === from || (to === 4 && !offTrays)) continue;
               const t = s.slice();
               t[from + kind] -= 1;
               t[to + kind] += 1;
@@ -169,7 +171,11 @@ const balanceEngine = (() => {
     }
     return Infinity;
   }
-  for (const level of LEVELS) level.fewest = fewest(level);
+  for (const level of LEVELS) {
+    level.fewest = fewest(level);
+    // The first time a level needs a cup taken off (level 15), the page shows an arrow down to the shelf.
+    level.takeOff = fewest(level, false) === Infinity;
+  }
 
   /* Skipping ahead, as in the color board: a level balanced in at most one
      move more than the fewest moves three levels on among the first fifteen,
