@@ -23,6 +23,12 @@ const readingTrace = (() => {
   const INK = '#A9603A';
   /* Seconds of the self-writing per 100 CSS px of stroke. */
   const DEMO_PACE = 0.55;
+  /* The pace, the reading path's (path.js): no sound starts before the one
+     before it has ended and a gap has passed, so a letter of the
+     self-writing waits for the last one's sound; the chime before the
+     word; the word seen a while before the board is his, or before the next
+     word (ms). */
+  const PACE = { SETTLE: 700, GAP: 400, AFTER_CHIME: 500, SHOWN: 900, HOLD: 1500 };
 
   let data = null;
   let words = [];
@@ -72,7 +78,12 @@ const readingTrace = (() => {
     await document.fonts.load(`700 100px "${tracePaint.FONT}"`, entry.word);
     if (mine !== run) return;
     build(entry);
-    if (first && options.prompt) await sound.play('trace-word');
+    await delay(PACE.SETTLE);
+    if (mine !== run) return;
+    if (first && options.prompt) {
+      await sound.play('trace-word');
+      await delay(PACE.GAP);
+    }
     if (mine !== run) return;
     await demo(mine);
     if (mine !== run || !board) return;
@@ -132,11 +143,18 @@ const readingTrace = (() => {
     const onTouch = () => { cut = true; };
     host.addEventListener('pointerdown', onTouch, { once: true });
     let letter = -1;
+    let speaking = Promise.resolve();
     for (let i = 0; i < b.templates.length && !cut && !gone(); i++) {
       const stroke = b.info.strokes[i];
       if (stroke.letter !== letter) {
+        /* a new letter waits for the last one's sound to end */
+        if (letter >= 0) {
+          await speaking;
+          await delay(PACE.GAP);
+          if (cut || gone()) break;
+        }
         letter = stroke.letter;
-        sound.play(b.pieces[letter].clip);
+        speaking = sound.play(b.pieces[letter].clip);
       }
       const t = b.templates[i];
       if (t.pts.length === 1) {
@@ -165,7 +183,12 @@ const readingTrace = (() => {
     if (gone()) return;
     b.shown.fill(2);
     b.painter.paint(b.shown, INK);
-    if (!cut) await Promise.all([sound.play(clipOf(b.entry)), delay(700)]);
+    if (!cut) {
+      await speaking;
+      await delay(PACE.GAP);
+      if (!cut && !gone()) await sound.play(clipOf(b.entry));
+      if (!cut && !gone()) await delay(PACE.SHOWN);
+    }
     else sound.stop();
     if (gone()) return;
     b.shown.fill(-1);
@@ -283,15 +306,20 @@ const readingTrace = (() => {
     sound.tick();
     const letter = b.info.strokes[i].letter;
     const next = b.info.strokes[b.current];
-    if (!next || next.letter !== letter) sound.play(b.pieces[letter].clip);
+    const said = !next || next.letter !== letter ? sound.play(b.pieces[letter].clip) : Promise.resolve();
     draw();
     if (b.current < b.templates.length) return;
     b.writing = false;
-    await delay(500);
+    /* the last letter's sound, a gap, the chime, the word, and the word
+       seen a while */
+    await said;
+    await delay(PACE.GAP);
     if (mine !== run) return;
     sound.chime();
-    await Promise.all([sound.play(clipOf(b.entry)), delay(1100)]);
-    await delay(400);
+    await delay(PACE.AFTER_CHIME);
+    if (mine !== run) return;
+    await sound.play(clipOf(b.entry));
+    await delay(PACE.HOLD);
     if (mine !== run) return;
     at += 1;
     if (at < words.length) show(false);

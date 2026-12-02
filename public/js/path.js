@@ -41,6 +41,23 @@
   const E = pathEngine;
   const VOWELS = { fatha: 'َ', kasra: 'ِ', damma: 'ُ' };
   const PROMPTS = ['path-meet', 'path-tap', 'path-blend', 'read', 'build-word', 'trace-word', 'well-done'];
+  /* The pace (the father, 2026-12-02: "a train of sounds"; the steps came
+     too fast to hear, repeat or see). One rule for every sound: a thing is
+     lit exactly while its own sound plays, never by a timer, and no sound
+     starts before the one before it has ended and a gap has passed. In ms:
+     SETTLE, a new screen before its first sound; GAP, between two sounds;
+     REPEAT, after a sound he is to say back, his turn (plus the sound's own
+     length, as a longer sound takes longer to say); AFTER_CHIME, the chime
+     of a right answer before the answer is said again; HOLD, the answer
+     seen after that before the next screen (a word longer, its picture
+     having just appeared). */
+  const PACE = { SETTLE: 700, GAP: 500, REPEAT: 1300, AFTER_CHIME: 500, HOLD: 1300, HOLD_WORD: 2000 };
+  /* plays a clip and says how long it took */
+  async function timed(clip) {
+    const t0 = performance.now();
+    await sound.play(clip);
+    return performance.now() - t0;
+  }
   /* a word's picture: 'path/w-bab' or 'reading/lion', under images/ */
   const picSrc = (pic) => `images/${pic}.webp`;
   function picture(pic, className) {
@@ -158,11 +175,15 @@
     $('lesson-dots').innerHTML = rounds.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('');
   }
 
-  /* Says a lesson's instruction the first time its kind of round comes. */
+  /* A round's opening: the screen settles, then the lesson's instruction
+     the first time its kind of round comes, then a gap before anything else
+     is said. */
   async function prompt(clip) {
+    await delay(PACE.SETTLE);
     if (said.has(clip)) return;
     said.add(clip);
     await sound.play(clip);
+    await delay(PACE.GAP);
   }
 
   function next() {
@@ -198,6 +219,8 @@
     const box = $('meet-tiles');
     box.innerHTML = '';
     const heard = new Set();
+    /* a tile of his own ends the sounds said in turn */
+    let auto = true;
     for (const t of r.tiles) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -209,26 +232,36 @@
         b.append(span);
       }
       else b.textContent = t.text;
-      b.addEventListener('click', () => {
+      b.addEventListener('click', async () => {
         sound.unlock();
+        auto = false;
         heard.add(t.clip);
-        b.classList.add('heard');
-        sound.play(t.clip);
+        for (const o of box.children) o.classList.remove('lit');
+        b.classList.add('heard', 'lit');
+        await sound.play(t.clip);
+        b.classList.remove('lit');
         if (heard.size === r.tiles.length) $('meet-next').classList.add('ready');
       });
       box.append(b);
     }
     $('meet-next').classList.remove('ready');
-    $('meet-next').onclick = () => { sound.stop(); done(); };
+    $('meet-next').onclick = () => { auto = false; sound.stop(); done(); };
     $('meet-prompt').onclick = () => sound.play('path-meet');
     prompt('path-meet').then(async () => {
-      /* then each sound once, lighting in turn */
+      /* then each sound once, lit while it is said, then his turn to say it
+         back (اِسْمَعْ وَرَدِّدْ) before the next */
       const tiles = [...box.children];
-      for (let i = 0; i < tiles.length && mine === run && $('view-meet').hidden === false; i++) {
+      const here = () => auto && mine === run && $('view-meet').hidden === false;
+      for (let i = 0; i < tiles.length && here(); i++) {
         tiles[i].classList.add('lit');
-        await Promise.all([sound.play(r.tiles[i].clip), delay(650)]);
+        const took = await timed(r.tiles[i].clip);
         tiles[i].classList.remove('lit');
+        if (!here()) return;
+        tiles[i].classList.add('heard');
+        heard.add(r.tiles[i].clip);
+        await delay(PACE.REPEAT + Math.max(took, 300));
       }
+      if (here() && heard.size === r.tiles.length) $('meet-next').classList.add('ready');
     });
   }
 
@@ -241,6 +274,8 @@
     let first = true;
     let t0 = performance.now();
     let over = false;
+    /* no tap counts before the sound has been asked */
+    let asked = false;
     const answerClip = r.answer.clip;
     for (const c of r.choices) {
       const b = document.createElement('button');
@@ -248,7 +283,7 @@
       b.className = 'sound-tile';
       b.textContent = r.kind === 'tapword' ? c.word : c.text;
       b.addEventListener('click', async () => {
-        if (over || b.classList.contains('faded')) return;
+        if (!asked || over || b.classList.contains('faded')) return;
         sound.unlock();
         const right = c.clip === answerClip;
         if (first) {
@@ -273,18 +308,33 @@
           b.classList.add('with-pic');
           b.append(picture(c.pic, 'tile-pic'), span);
         }
+        /* the gold shows at once, but the question's sound, if it still
+           plays, is let finish; then the chime. A sound he has just heard
+           is not said again; a word is, as its picture comes with it.
+           Then the answer is held before the next round. */
+        await asking;
+        if (mine !== run) return;
         sound.chime();
-        await delay(250);
-        await Promise.all([sound.play(answerClip), delay(r.kind === 'tapword' ? 1400 : 600)]);
+        if (r.kind === 'tapword') {
+          await delay(PACE.AFTER_CHIME);
+          if (mine !== run) return;
+          b.classList.add('lit');
+          await sound.play(answerClip);
+          await delay(PACE.HOLD_WORD);
+        }
+        else await delay(PACE.HOLD);
         done();
       });
       box.append(b);
     }
-    const say = () => sound.play(answerClip);
-    $('tap-listen').onclick = () => { sound.unlock(); say(); };
+    /* the question as it is said, to be let finish */
+    let asking = Promise.resolve();
+    const say = () => { asking = sound.play(answerClip); return asking; };
+    $('tap-listen').onclick = () => { sound.unlock(); if (!over) say(); };
     $('tap-prompt').onclick = () => sound.play('path-tap');
     prompt('path-tap').then(() => {
       if (mine !== run) return;
+      asked = true;
       t0 = performance.now();
       say();
     });
@@ -358,10 +408,47 @@
     const place = () => { knob.style.insetInlineStart = `calc(${pos * 100}% - ${pos * knob.offsetWidth}px)`; };
     place();
     $('blend-next').classList.remove('ready');
-    $('blend-next').onclick = () => { sound.stop(); done(); };
+    $('blend-next').onclick = () => { turn += 1; sound.stop(); done(); };
     $('blend-prompt').onclick = () => sound.play('path-blend');
     canvas.onclick = () => sound.play(r.word.clip);
+    /* The circle may run ahead of the voice, but the word follows the
+       voice: the pieces it has passed wait in a queue, and each lights only
+       as its own sound starts, after the one before has ended and a short
+       gap. At the end of the track, the last piece said, a pause, the chime
+       and the whole word. */
     let ended = false;
+    let reached = -1;
+    let queue = [];
+    let speaking = false;
+    let worded = false;
+    let turn = 0; // a new slide lets go of the old queue
+    const sayWord = async (mine2) => {
+      await delay(PACE.GAP);
+      if (mine !== run || mine2 !== turn) return;
+      sound.chime();
+      await delay(PACE.AFTER_CHIME);
+      if (mine !== run || mine2 !== turn) return;
+      await sound.play(r.word.clip);
+      if (mine !== run || mine2 !== turn) return;
+      $('blend-next').classList.add('ready');
+    };
+    const speak = async () => {
+      if (speaking) return;
+      speaking = true;
+      const mine2 = turn;
+      while (queue.length && mine === run && mine2 === turn) {
+        lit = queue.shift();
+        paint();
+        await sound.play(parts[lit].clip);
+        if (queue.length) await delay(PACE.GAP / 2);
+      }
+      if (mine2 !== turn) return;
+      speaking = false;
+      if (mine === run && ended && !worded && lit === parts.length - 1) {
+        worded = true;
+        sayWord(mine2);
+      }
+    };
     const reach = (x) => {
       /* the piece under the circle, from the word's own edges */
       const tr = track.getBoundingClientRect();
@@ -371,29 +458,24 @@
       const at = cr.left + (right - pos * (right - edges[edges.length - 1]));
       let k = -1;
       for (let i = 0; i < parts.length; i++) if (at <= cr.left + edges[i] + 1) k = i;
-      if (k > lit) {
-        lit = k;
-        paint();
-        sound.play(parts[k].clip);
-      }
-      if (pos >= 0.98 && !ended) {
-        ended = true;
-        lit = parts.length - 1;
-        paint();
-        setTimeout(async () => {
-          if (mine !== run) return;
-          sound.chime();
-          await sound.play(r.word.clip);
-          $('blend-next').classList.add('ready');
-        }, 350);
-      }
+      if (pos >= 0.98) k = parts.length - 1;
+      for (let i = reached + 1; i <= k; i++) queue.push(i);
+      if (k > reached) reached = k;
+      if (pos >= 0.98) ended = true;
+      speak();
     };
     knob.onpointerdown = (e) => {
       e.preventDefault();
       sound.unlock();
       try { knob.setPointerCapture(e.pointerId); } catch { /* unseen pointer */ }
       if (ended) {
+        turn += 1;
+        sound.stop();
         ended = false;
+        speaking = false;
+        worded = false;
+        queue = [];
+        reached = -1;
         lit = -1;
         pos = 0;
         paint();

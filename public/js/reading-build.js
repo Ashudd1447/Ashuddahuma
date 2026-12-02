@@ -17,6 +17,10 @@ const readingBuild = (() => {
   /* A shape that looks clearly different from each shape. */
   const OTHER = { init: 'fina', fina: 'init', medi: 'isol', isol: 'medi' };
   const TATWEEL = 'ـ';
+  /* The pace, the reading path's (path.js): a piece lit only while its
+     sound plays, a gap between two sounds, the chime before the word, the
+     word seen a while before the next (ms). */
+  const PACE = { SETTLE: 700, GAP: 500, AFTER_CHIME: 500, HOLD: 1500 };
 
   let words = [];
   let at = 0;
@@ -114,7 +118,12 @@ const readingBuild = (() => {
       tray.append(tile);
     }
     fitSlots();
-    if (first) await sound.play('build-word');
+    await delay(PACE.SETTLE);
+    if (mine !== run) return;
+    if (first) {
+      await sound.play('build-word');
+      await delay(PACE.GAP);
+    }
     if (mine === run) sound.play(clipOf(entry));
   }
 
@@ -239,13 +248,14 @@ const readingBuild = (() => {
   async function complete() {
     const mine = run;
     busy = true;
-    await delay(350);
+    await delay(PACE.GAP);
     const slots = [...$('slots').children];
     for (let i = 0; i < slots.length; i++) {
       if (mine !== run) return;
       slots[i].classList.add('lit');
-      await Promise.all([sound.play(pieces[i].clip), delay(420)]);
+      await sound.play(pieces[i].clip);
       slots[i].classList.remove('lit');
+      await delay(PACE.GAP);
     }
     if (mine !== run) return;
     const entry = words[at];
@@ -253,8 +263,10 @@ const readingBuild = (() => {
     row.classList.add('joined');
     row.innerHTML = `<span class="built">${entry.word}</span>`;
     sound.chime();
-    await Promise.all([sound.play(clipOf(entry)), delay(900)]);
-    await delay(500);
+    await delay(PACE.AFTER_CHIME);
+    if (mine !== run) return;
+    await sound.play(clipOf(entry));
+    await delay(PACE.HOLD);
     if (mine !== run) return;
     at += 1;
     if (at < words.length) show(false);
