@@ -1,0 +1,381 @@
+{
+  "v": 1,
+  "sounds": {
+    "adhan": {
+      "file": "adhan-1.mp3",
+      "title": "The opening of the KLCC adhan",
+      "author": "KLCC masjid, Kuala Lumpur",
+      "source": "Wikimedia Commons",
+      "license": "CC0"
+    },
+    "quran": {
+      "file": "sounds/quran.mp3",
+      "title": "سورة الفاتحة, the opening (two ayat)",
+      "author": "Muhammad Siddiq al-Minshawi",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Sura_Minshawi_1.ogg",
+      "license": "Public domain in Egypt (PD-Egypt)",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-Egypt"
+    },
+    "cat": {
+      "file": "sounds/cat.mp3",
+      "title": "ANMLCat_Domestic Cat Meows 01_KVV AUDIO_FREE",
+      "author": "KVV_Audio",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/KVV_Audio/sounds/728095/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "rooster": {
+      "file": "sounds/rooster.mp3",
+      "title": "Rooster chicken calls_2.wav",
+      "author": "AGFX",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/AGFX/sounds/43382/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "car-horn": {
+      "file": "sounds/car-horn.mp3",
+      "title": "boedie_alfa_romeo_MiTo_honking_car_horn.wav",
+      "author": "boedie",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/boedie/sounds/457425/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "door-knock": {
+      "file": "sounds/door-knock.mp3",
+      "title": "Knock on the door",
+      "author": "HunteR4708",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/HunteR4708/sounds/256513/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "clapping": {
+      "file": "sounds/clapping.mp3",
+      "title": "Clapping hands",
+      "author": "KVARA123",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/KVARA123/sounds/786030/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "dog": {
+      "file": "sounds/dog.mp3",
+      "title": "BigDogBarking_02.wav",
+      "author": "www.bonson.ca",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/www.bonson.ca/sounds/24965/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "lion": {
+      "file": "sounds/lion.mp3",
+      "title": "Lions Roaring 1",
+      "author": "Filmscore",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/Filmscore/sounds/869002/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "rain": {
+      "file": "sounds/rain.mp3",
+      "title": "rain_near_smooth.aif",
+      "author": "loopbasedmusic",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/loopbasedmusic/sounds/157487/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "phone": {
+      "file": "sounds/phone.mp3",
+      "title": "Stromberg Carlson 1543.wav",
+      "author": "Hockinfinger",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/Hockinfinger/sounds/274436/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "laughing": {
+      "file": "sounds/laughing.mp3",
+      "title": "Child Laughing (wav file)",
+      "author": "OBXJohn",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/OBXJohn/sounds/242932/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "whistle": {
+      "file": "sounds/whistle.mp3",
+      "title": "Referee whistle blow, gymnasium.wav",
+      "author": "SpliceSound",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/SpliceSound/sounds/218318/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "sneeze": {
+      "file": "sounds/sneeze.mp3",
+      "title": "sneeze.wav",
+      "author": "starplatinums",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/starplatinums/sounds/451736/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "cow": {
+      "file": "sounds/cow.mp3",
+      "title": "Cow moos",
+      "author": "JosephSardin",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/JosephSardin/sounds/177253/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "sheep": {
+      "file": "sounds/sheep.mp3",
+      "title": "Sheep.flac",
+      "author": "Erdie",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/Erdie/sounds/34538/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "waves": {
+      "file": "sounds/waves.mp3",
+      "title": "Ocean Crete 2.wav",
+      "author": "norwayjoanna",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/norwayjoanna/sounds/404686/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "train": {
+      "file": "sounds/train.mp3",
+      "title": "Commuter train passing.mp3",
+      "author": "PirateScottie",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/PirateScottie/sounds/608267/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "airplane": {
+      "file": "sounds/airplane.mp3",
+      "title": "Jet landing flyover.wav",
+      "author": "tbaucom",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/tbaucom/sounds/648468/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "sparrow": {
+      "file": "sounds/sparrow.mp3",
+      "title": "Passer domesticus - House Sparrow XC543237.mp3",
+      "author": "Benoît Van Hecke",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3APasser_domesticus_-_House_Sparrow_XC543237.mp3",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "crying": {
+      "file": "sounds/crying.mp3",
+      "title": "Crying baby",
+      "author": "AleXZavesa",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/AleXZavesa/sounds/854091/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "horse": {
+      "file": "sounds/horse.mp3",
+      "title": "horse.mp3",
+      "author": "3bagbrew",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/3bagbrew/sounds/59569/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "donkey": {
+      "file": "sounds/donkey.mp3",
+      "title": "A donkey is braying in the field, close to the small village of La Preciosita",
+      "author": "felix.blume",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/felix.blume/sounds/133761/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "bee": {
+      "file": "sounds/bee.mp3",
+      "title": "Honey Bees Buzzing",
+      "author": "kiwimana",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/kiwimana/sounds/341639/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "thunder": {
+      "file": "sounds/thunder.mp3",
+      "title": "Dry Thunder3.wav",
+      "author": "juskiddink",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/juskiddink/sounds/101948/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "ambulance": {
+      "file": "sounds/ambulance.mp3",
+      "title": "Ambulance siren",
+      "author": "stereobrother",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/stereobrother/sounds/445344/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "fireworks": {
+      "file": "sounds/fireworks.mp3",
+      "title": "Fireworks, Crackle, A.wav",
+      "author": "InspectorJ",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/InspectorJ/sounds/328864/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "cough": {
+      "file": "sounds/cough.mp3",
+      "title": "Child Cough.mp3",
+      "author": "bvaudio",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/bvaudio/sounds/395199/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "frog": {
+      "file": "sounds/frog.mp3",
+      "title": "Nature sounds frog 3.WAV",
+      "author": "Sandermotions",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/Sandermotions/sounds/278871/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "snake": {
+      "file": "sounds/snake.mp3",
+      "title": "Angry snake hissing. OWI.wav",
+      "author": "JesterWhoo",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/JesterWhoo/sounds/706977/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "car-engine": {
+      "file": "sounds/car-engine.mp3",
+      "title": "20050821.engine.VWGolf.mp3",
+      "author": "dobroide",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/dobroide/sounds/18592/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "water": {
+      "file": "sounds/water.mp3",
+      "title": "Water, small stream",
+      "author": "peridactyloptrix",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/peridactyloptrix/sounds/197705/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "keyboard": {
+      "file": "sounds/keyboard.mp3",
+      "title": "keyboard-typing.wav",
+      "author": "Anton",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/Anton/sounds/137/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "snoring": {
+      "file": "sounds/snoring.mp3",
+      "title": "MaleSnore_Raw_bip.wav",
+      "author": "passAirmangrace",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/passAirmangrace/sounds/340893/",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "crow": {
+      "file": "sounds/crow.mp3",
+      "title": "Corvus cornix",
+      "author": "Oona Räisänen (Mysid)",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACorvus_cornix.ogg",
+      "license": "Public domain",
+      "licenseUrl": null
+    },
+    "dove": {
+      "file": "sounds/dove.mp3",
+      "title": "Spilopelia senegalensis call in Tehran",
+      "author": "MRG90",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ASpilopelia_senegalensis_call_in_Tehran.ogg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "gallop": {
+      "file": "sounds/gallop.mp3",
+      "title": "Caball galop passa i frena.wav",
+      "author": "CraterZounds",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/CraterZounds/sounds/189737/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "camel": {
+      "file": "sounds/camel.mp3",
+      "title": "Dromedaries mooing",
+      "author": "schots",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/schots/sounds/693564/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "duck": {
+      "file": "sounds/duck.mp3",
+      "title": "Anas platyrhynchos - Mallard XC112828.mp3",
+      "author": "Jonathon Jongsma",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3AAnas_platyrhynchos_-_Mallard_XC112828.mp3",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "hen": {
+      "file": "sounds/hen.mp3",
+      "title": "20110503_clucking.00.wav",
+      "author": "dobroide",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/dobroide/sounds/120582/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "monkey": {
+      "file": "sounds/monkey.mp3",
+      "title": "chimpanzee2.wav",
+      "author": "Radio_fragola_gorizia",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/Radio_fragola_gorizia/sounds/400084/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "yawn": {
+      "file": "sounds/yawn.mp3",
+      "title": "Yawn (Male)",
+      "author": "DrFortyseven",
+      "source": "Freesound",
+      "url": "https://freesound.org/people/DrFortyseven/sounds/240139/",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  }
+}

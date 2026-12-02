@@ -121,6 +121,29 @@ function pathSlots() {
   return out;
 }
 
+/* The sounds door (sounds-words.js): each sound's name, the games' lines and
+   the places of أَيْنَ نَسْمَعُهُ؟ that are not said already. Fusha only. */
+function soundsSlots() {
+  if (typeof SOUNDS === 'undefined') return [];
+  const out = [];
+  SOUND_LEVELS.forEach((list, i) => {
+    for (const s of list) out.push({ group: `Sounds door: level ${i + 1}`, file: soundName(s.id), text: s.name, note: `The name of the sound (${s.id}), shown and said after the child picks its picture (Fusha)` });
+  });
+  const lines = {
+    what: 'The question of the first part of a level: a sound plays, which picture is it? (Fusha)',
+    pick: 'Before the second part of a level: listen to the name and choose the picture (Fusha)',
+    review: 'The revision at the end of a level: go over the sounds (Fusha)',
+    where: 'The game where each sound goes to its place: where do we hear it? (Fusha)',
+    find: 'The scene game: find what makes the sound (Fusha)',
+  };
+  for (const [key, line] of Object.entries(SOUND_LINES)) out.push({ group: 'Sounds door: lines', file: line.clip, text: line.name, note: lines[key] });
+  for (const place of Object.values(SOUND_PLACES)) {
+    if (place.clip === 'place-masjid' || place.clip === 'place-home') continue; // said already by the driving game and the qibla
+    out.push({ group: 'Sounds door: places', file: place.clip, text: place.name, note: 'A place in أَيْنَ نَسْمَعُهُ؟, said when a sound is put there (Fusha)' });
+  }
+  return out;
+}
+
 const STATIC_SLOTS = [
   { group: 'Reciter prompts', file: 'read-it', text: 'الْآنَ اقْرَأْهَا أَنْتَ', note: 'After an ayah: now you read it (Fusha)' },
   { group: 'Reciter prompts', file: 'read-it-masri', text: 'دلوقتي اقراها أنت', note: 'After an ayah: now you read it (Egyptian: shown and said exactly as written here)' },
@@ -360,6 +383,7 @@ const STATIC_SLOTS = [
   { group: 'Thinking: رَتِّبِ الدَّوَائِرَ', file: 'circles-line', text: 'رَتِّبِ الدَّوَائِرَ كَمَا فِي الصُّورَةِ', note: 'The color board, said when it opens and when the line is tapped: arrange the circles as in the picture (Fusha; the words the father gave)' },
   { group: 'Thinking: رَتِّبِ الدَّوَائِرَ', file: 'circles-line-masri', text: 'رتب الدوائر زي الصورة', note: 'Arrange the circles like the picture (Egyptian, the words the father gave: shown and said exactly as written here)' },
   ...collectSlots(),
+  ...soundsSlots(),
 ];
 
 const WORKLET_SOURCE = `

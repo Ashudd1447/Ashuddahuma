@@ -217,10 +217,54 @@ const sound = (() => {
     return Math.min(byClock, byStamp) - startedAt;
   }
 
+  /* A recording from elsewhere (the sounds door's animals, rain and
+     machines): where its sound begins and ends, past the quiet at either
+     end, and the gain that brings its loud part to one level, so a far rooster
+     and a close lion play alike. Worked out once per clip. */
+  const shapes = new WeakMap();
+  function shape(buffer) {
+    let found = shapes.get(buffer);
+    if (found) return found;
+    const rate = buffer.sampleRate;
+    const step = Math.max(1, Math.round(rate * 0.02));
+    const channels = [];
+    for (let i = 0; i < buffer.numberOfChannels; i++) channels.push(buffer.getChannelData(i));
+    const windows = [];
+    let peak = 0;
+    for (let at = 0; at < buffer.length; at += step) {
+      let sum = 0;
+      let n = 0;
+      for (const data of channels) {
+        for (let i = at; i < Math.min(at + step, data.length); i++) {
+          sum += data[i] * data[i];
+          n += 1;
+          if (Math.abs(data[i]) > peak) peak = Math.abs(data[i]);
+        }
+      }
+      windows.push(Math.sqrt(sum / Math.max(1, n)));
+    }
+    const loudest = Math.max(1e-6, ...windows);
+    const floor = Math.max(loudest * 0.06, 0.002);
+    let first = windows.findIndex((v) => v > floor);
+    let last = windows.length - 1 - [...windows].reverse().findIndex((v) => v > floor);
+    if (first < 0) { first = 0; last = windows.length - 1; }
+    const loud = windows.filter((v) => v > floor);
+    const rms = Math.sqrt(loud.reduce((a, v) => a + v * v, 0) / Math.max(1, loud.length));
+    const gain = Math.min(6, 0.14 / Math.max(rms, 1e-4), 0.9 / Math.max(peak, 1e-4));
+    found = {
+      from: Math.max(0, (first * step) / rate - 0.05),
+      to: Math.min(buffer.duration, ((last + 1) * step) / rate + 0.15),
+      gain,
+    };
+    shapes.set(buffer, found);
+    return found;
+  }
+
   /* Plays a recording by name, or the first that exists of a list of names,
      and resolves when it ends, at once if nothing was found or a newer play
-     took over. */
-  function play(name) {
+     took over. With { shaped: true } it plays only the sounding part, at the
+     common level, for at most `max` seconds, fading out when cut short. */
+  function play(name, options = {}) {
     stop();
     warm();
     const mine = generation;
@@ -231,7 +275,26 @@ const sound = (() => {
         if (mine !== generation || !hit || !c) return resolve();
         const source = c.createBufferSource();
         source.buffer = hit.buffer;
-        source.connect(c.destination);
+        let offset = 0;
+        let length;
+        if (options.shaped) {
+          const s = shape(hit.buffer);
+          const max = options.max || 5;
+          offset = s.from;
+          length = Math.min(s.to - s.from, max);
+          const level = c.createGain();
+          const t = c.currentTime + START_LEAD;
+          level.gain.setValueAtTime(0, t);
+          level.gain.linearRampToValueAtTime(s.gain, t + 0.015);
+          if (s.to - s.from > max) {
+            level.gain.setValueAtTime(s.gain, t + length - 0.5);
+            level.gain.linearRampToValueAtTime(0, t + length);
+          }
+          source.connect(level);
+          level.connect(c.destination);
+        } else {
+          source.connect(c.destination);
+        }
         const startedAt = c.currentTime + START_LEAD;
         let finished = false;
         const finish = () => {
@@ -255,7 +318,8 @@ const sound = (() => {
         active = playing;
         holdSession(true);
         source.onended = () => { source.disconnect(); finish(); };
-        source.start(startedAt);
+        if (length === undefined) source.start(startedAt);
+        else source.start(startedAt, offset, length);
       });
     });
   }

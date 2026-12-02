@@ -1,0 +1,83 @@
+/* The sounds door الْأَصْوَاتُ and its games (listen.html, places.html, scene.html). */
+.sounds-full .sounds-game{height:100svh;min-height:0;overflow:hidden}
+.sounds-view{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;padding:0 16px 16px}
+.sounds-view[hidden]{display:none}
+.sounds-title{background:none;border:0;font-family:inherit;font-weight:700;cursor:pointer;padding:0 12px}
+
+/* The map of levels */
+.sound-levels{width:100%;max-width:980px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:16px;padding:8px 0 24px}
+.sound-level{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 10px 12px;border:3px solid transparent;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);font:inherit;color:var(--deep);cursor:pointer}
+.sound-level-num{font-size:2rem;font-weight:700;line-height:1.3}
+.sound-level-pics{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.sound-level-pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.sound-level:disabled{opacity:.4;cursor:default;box-shadow:none}
+.sound-level.done{border-color:#8BC17A}
+.sound-level.done::after{content:"";position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:50%;background:#5E9E45 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
+.sound-level.next{border-color:var(--gold);animation:breathe 1.6s ease-in-out infinite}
+
+/* A question */
+.sound-dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:4px 0 2px;min-height:14px}
+.sound-dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.sound-dot.half{margin-inline-start:12px}
+.sound-dot.done{background:#8BC17A}
+.sound-dot.now{background:var(--gold);transform:scale(1.3)}
+.sound-ask{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;max-width:900px;padding:6px 0 10px}
+.sound-listen,.sound-round{flex:none;width:clamp(56px,11vmin,84px);height:clamp(56px,11vmin,84px);border-radius:50%;border:0;background:var(--gold);color:#fff;display:grid;place-items:center;box-shadow:var(--shadow);cursor:pointer;padding:0}
+.sound-listen svg,.sound-round svg{width:58%;height:58%}
+.sound-line{margin:0;min-height:1.7em;font-size:clamp(1.7rem,5.4vw,2.7rem);font-weight:700;line-height:1.6;color:var(--deep);text-align:center;background:none;border:0;font-family:inherit}
+.sound-line.long{font-size:clamp(1.4rem,4.4vw,2.2rem)}
+.sound-line.answer{color:#B97A2E;animation:rise .35s ease-out}
+.sound-choices,.sound-review{flex:1 1 auto;min-height:0;width:100%;display:grid;grid-template-columns:repeat(var(--cols,3),var(--card,200px));justify-content:center;align-content:center;gap:var(--gap,16px)}
+.sound-choice{width:var(--card,200px);height:var(--card,200px);padding:0;border:5px solid var(--surface);border-radius:24px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;transition:opacity .3s ease,transform .3s ease,border-color .3s ease}
+.sound-choice img,.sound-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.sound-choice img{height:100%}
+.sound-choice.right{border-color:#5E9E45;transform:scale(1.05)}
+.sound-choice.faded{opacity:.3}
+.sound-choice.wrong{opacity:.45}
+.sound-choice.wobble{animation:sound-wobble .45s ease}
+@keyframes sound-wobble{20%{transform:translateX(-8px) rotate(-2deg)}40%{transform:translateX(8px) rotate(2deg)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+
+/* The revision */
+.sound-review-line{cursor:pointer;padding:4px 0 10px}
+.sound-card{width:var(--card,160px);padding:0;border:4px solid var(--surface);border-radius:20px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;cursor:pointer;font:inherit}
+.sound-card-name{display:flex;align-items:center;justify-content:center;min-height:calc(var(--card,160px) * .3 - 8px);padding:0 6px;font-size:clamp(.9rem,calc(var(--card,160px) * .1),1.5rem);font-weight:700;line-height:1.45;color:var(--deep);text-align:center}
+.sound-card.playing{border-color:var(--gold)}
+.sound-bar{display:flex;gap:28px;justify-content:center;padding:12px 0 4px}
+.sound-round.go{background:#5E9E45}
+.sound-round[hidden]{display:none}
+
+/* أَيْنَ نَسْمَعُهُ؟ */
+.place-stage{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px}
+.place-item{width:var(--item,200px);height:var(--item,200px);padding:0;border:5px solid var(--surface);border-radius:24px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);touch-action:none;cursor:grab;position:relative;z-index:2}
+.place-item img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.place-item.dragging{cursor:grabbing;box-shadow:0 14px 34px rgba(74,52,36,.3);transition:none}
+.place-item.home{transition:transform .35s ease}
+.place-item.wobble{animation:sound-wobble .45s ease}
+.place-item.picked{border-color:var(--gold)}
+.place-row{display:grid;grid-template-columns:repeat(var(--n,2),var(--place,240px));gap:var(--gap,16px);justify-content:center}
+.place-card{width:var(--place,240px);padding:0;border:5px solid var(--surface);border-radius:24px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;font:inherit;cursor:pointer;position:relative}
+.place-card img.place-art{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.place-card .place-name{font-size:clamp(1.1rem,calc(var(--place,240px) * .09),1.8rem);font-weight:700;color:var(--deep);line-height:1.7;text-align:center}
+.place-card.near{border-color:var(--gold);transform:scale(1.03)}
+.place-card.took{border-color:#5E9E45}
+.place-card.wrong-place{animation:sound-wobble .45s ease}
+.place-kept{position:absolute;top:6px;inset-inline:6px;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-start;pointer-events:none}
+.place-kept img{width:calc(var(--place,240px) * .2);aspect-ratio:1;object-fit:cover;border-radius:8px;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);animation:deal .3s ease-out}
+
+/* اِبْحَثْ عَنِ الصَّوْتِ */
+.scene-stage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.scene-box{position:relative;width:var(--scene,600px);aspect-ratio:var(--ratio,4/3);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.scene-box>img{display:block;width:100%;height:100%;object-fit:cover}
+.scene-spot{position:absolute;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
+.scene-spot.found{box-shadow:0 0 0 5px #5E9E45 inset,0 0 0 3px #fff;background:rgba(94,158,69,.16)}
+.scene-spot.miss{animation:scene-miss .5s ease}
+@keyframes scene-miss{30%{box-shadow:0 0 0 4px rgba(226,87,76,.7) inset}}
+.scene-strip{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:8px 0 0}
+.scene-strip img{width:clamp(40px,8vmin,64px);aspect-ratio:1;object-fit:cover;border-radius:10px;opacity:.3;border:3px solid transparent}
+.scene-strip img.found{opacity:1;border-color:#5E9E45}
+
+/* The door's cards */
+.sound-door-art{display:flex;align-items:center;justify-content:center;background:#F4E7D0;aspect-ratio:1}
+.place-hold{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
+.scene-ring{position:absolute;border-radius:50%;box-shadow:0 0 0 5px #5E9E45,0 0 0 8px rgba(255,255,255,.85);pointer-events:none;animation:rise .35s ease-out}
+.scene-box.miss{animation:sound-wobble .4s ease}

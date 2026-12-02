@@ -1,0 +1,1974 @@
+{
+  "v": 1,
+  "sounds": {
+    "quran": [
+      {
+        "file": "sounds/candidates/quran-1.mp3",
+        "title": "سورة الفاتحة, the opening (two ayat)",
+        "author": "Muhammad Siddiq al-Minshawi",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Sura_Minshawi_1.ogg",
+        "license": "Public domain in Egypt (PD-Egypt)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-Egypt",
+        "seconds": 10.2,
+        "from": [
+          1.9,
+          12.1
+        ],
+        "note": "Al-Fatihah recited by al-Minshawi, recorded before 1969 (from mp3quran.net); Commons holds it as public domain in Egypt, where a recording is protected for 50 years. The first two stretches of recitation, cut at the pause before the third."
+      }
+    ],
+    "cat": [
+      {
+        "file": "sounds/candidates/cat-4.mp3",
+        "title": "ANMLCat_Domestic Cat Meows 01_KVV AUDIO_FREE",
+        "author": "KVV_Audio",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/KVV_Audio/sounds/728095/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 4.3,
+        "from": null,
+        "note": "A domestic cat giving three clear meows, close (Zoom H5, XY pair)."
+      },
+      {
+        "file": "sounds/candidates/cat-5.mp3",
+        "title": "Cat_meow.wav",
+        "author": "cribbler",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/cribbler/sounds/511448/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8.0,
+        "from": null,
+        "note": "The recordist's pet cat meowing six times, begging for food."
+      },
+      {
+        "file": "sounds/candidates/cat-6.mp3",
+        "title": "Animal - Cat Meow",
+        "author": "Vrymaa",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Vrymaa/sounds/756236/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 6.6,
+        "from": [
+          2.4,
+          9.0
+        ],
+        "note": "A young pet cat (Iota) meowing five times, close, clean, no background; a little high-pitched."
+      },
+      {
+        "file": "sounds/candidates/cat-1.mp3",
+        "title": "cat meow short",
+        "author": "skymary",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/skymary/sounds/412017/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 1.8,
+        "from": null,
+        "note": "A domestic cat meowing, one short meow; the source gives no place."
+      },
+      {
+        "file": "sounds/candidates/cat-2.mp3",
+        "title": "cat meow",
+        "author": "tuberatanka",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/tuberatanka/sounds/110011/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 1.5,
+        "from": null,
+        "note": "The uploader's own hungry cat meowing, one meow; widely used (about 47,000 downloads)."
+      },
+      {
+        "file": "sounds/candidates/cat-3.mp3",
+        "title": "Cat Meowing",
+        "author": "lextrack",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/lextrack/sounds/333916/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 1.4,
+        "from": null,
+        "note": "A domestic cat meowing, one meow (tags also mention purring); the source gives no place."
+      }
+    ],
+    "dog": [
+      {
+        "file": "sounds/candidates/dog-1.mp3",
+        "title": "BigDogBarking_02.wav",
+        "author": "www.bonson.ca",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/www.bonson.ca/sounds/24965/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 3.8,
+        "from": null,
+        "note": "A big dog barking, a few barks; a field recording, breed not given."
+      },
+      {
+        "file": "sounds/candidates/dog-2.mp3",
+        "title": "Two Barks.wav",
+        "author": "Puniho",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Puniho/sounds/115536/",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "seconds": 3,
+        "from": null,
+        "note": "The uploader's dog Fergus giving two barks."
+      },
+      {
+        "file": "sounds/candidates/dog-3.mp3",
+        "title": "Dog_Barking.wav",
+        "author": "ken788",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/ken788/sounds/386766/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 2.6,
+        "from": null,
+        "note": "A dog barking, a short run of barks; the source gives no breed or place."
+      }
+    ],
+    "rooster": [
+      {
+        "file": "sounds/candidates/rooster-1.mp3",
+        "title": "Rooster chicken calls_2.wav",
+        "author": "AGFX",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/AGFX/sounds/43382/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 3,
+        "from": null,
+        "note": "A single rooster crow (cock-a-doodle-doo) at a farm."
+      },
+      {
+        "file": "sounds/candidates/rooster-2.mp3",
+        "title": "Rooster Crow 1",
+        "author": "BenjaminNelan",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/BenjaminNelan/sounds/435508/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 2.2,
+        "from": null,
+        "note": "A single rooster crow; the source gives no place."
+      },
+      {
+        "file": "sounds/candidates/rooster-3.mp3",
+        "title": "Rooster, Crowing, A.wav",
+        "author": "InspectorJ",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/InspectorJ/sounds/384188/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 2.6,
+        "from": null,
+        "note": "A neighbor's rooster crowing once; background noise removed by the recordist."
+      }
+    ],
+    "hen": [
+      {
+        "file": "sounds/candidates/hen-1.mp3",
+        "title": "20110503_clucking.00.wav",
+        "author": "dobroide",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/dobroide/sounds/120582/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 2,
+        "from": null,
+        "note": "A hen clucking at a henhouse near Utiaca, Gran Canaria; field recording."
+      },
+      {
+        "file": "sounds/candidates/hen-2.mp3",
+        "title": "Chicken",
+        "author": "D4XX",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/D4XX/sounds/607245/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 1.9,
+        "from": null,
+        "note": "A recording of a hen clucking; the source gives no place."
+      },
+      {
+        "file": "sounds/candidates/hen-3.mp3",
+        "title": "20110503_clucking.04.wav",
+        "author": "dobroide",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/dobroide/sounds/120586/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 4,
+        "from": null,
+        "note": "A hen clucking, same henhouse near Utiaca, Gran Canaria, a longer stretch."
+      }
+    ],
+    "duck": [
+      {
+        "file": "sounds/candidates/duck-1.mp3",
+        "title": "Anas platyrhynchos - Mallard XC112828.mp3",
+        "author": "Jonathon Jongsma",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AAnas_platyrhynchos_-_Mallard_XC112828.mp3",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "seconds": 2.7,
+        "from": [
+          6.5,
+          9.2
+        ],
+        "note": "A female mallard (Anas platyrhynchos) quacking, Powderhorn Park, Minneapolis (xeno-canto XC112828)."
+      },
+      {
+        "file": "sounds/candidates/duck-2.mp3",
+        "title": "Anas platyrhynchos - Mallard XC62258.mp3",
+        "author": "Jonathon Jongsma",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AAnas_platyrhynchos_-_Mallard_XC62258.mp3",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "seconds": 3.5,
+        "from": null,
+        "note": "Mallard (Anas platyrhynchos) quacks, Powderhorn Park, Minneapolis (xeno-canto XC62258)."
+      },
+      {
+        "file": "sounds/candidates/duck-3.mp3",
+        "title": "Mallard (Anas platyrhynchos) (W1CDR0001518 BD17)",
+        "author": "British Library",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AMallard_%28Anas_platyrhynchos%29_%28W1CDR0001518_BD17%29.ogg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "seconds": 6.8,
+        "from": [
+          13.7,
+          20.5
+        ],
+        "note": "A female mallard (Anas platyrhynchos) quacking at Rye Grove, Surrey, England; British Library wildlife collection."
+      }
+    ],
+    "cow": [
+      {
+        "file": "sounds/candidates/cow-1.mp3",
+        "title": "Cow.wav",
+        "author": "Benboncan",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Benboncan/sounds/58277/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 3.5,
+        "from": null,
+        "note": "A cow lowing (one moo), close-miked field recording."
+      },
+      {
+        "file": "sounds/candidates/cow-2.mp3",
+        "title": "Cow moos",
+        "author": "JosephSardin",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/JosephSardin/sounds/177253/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 5.3,
+        "from": [
+          0,
+          5.3
+        ],
+        "note": "A cow mooing twice in a pasture in France (BigSoundBank); slight background noise."
+      },
+      {
+        "file": "sounds/candidates/cow-3.mp3",
+        "title": "cows_mooing_mono_4824.wav",
+        "author": "Mystikuum",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Mystikuum/sounds/401636/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 5.5,
+        "from": null,
+        "note": "Two cows mooing one after the other on a farm; slight background atmosphere."
+      }
+    ],
+    "sheep": [
+      {
+        "file": "sounds/candidates/sheep-4.mp3",
+        "title": "Sheep.flac",
+        "author": "Erdie",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Erdie/sounds/34538/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 2.9,
+        "from": null,
+        "note": "A sheep at a zoo giving one clear baa, close."
+      },
+      {
+        "file": "sounds/candidates/sheep-5.mp3",
+        "title": "sheep bleat sound",
+        "author": "Garuda1982",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Garuda1982/sounds/428103/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 7.8,
+        "from": [
+          0.5,
+          8.3
+        ],
+        "note": "A sheep on a farm bleating three times, a long clear baa first (Rode NTG4 microphone)."
+      },
+      {
+        "file": "sounds/candidates/sheep-6.mp3",
+        "title": "Sheep bleating",
+        "author": "zachrau",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/zachrau/sounds/362283/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 4.7,
+        "from": [
+          4.3,
+          9.0
+        ],
+        "note": "Sheep bleating on a sheep farm, two loud baas with others behind."
+      },
+      {
+        "file": "sounds/candidates/sheep-1.mp3",
+        "title": "Sheep baaing 5 - Norwegian sheep expressing itself concisely",
+        "author": "michaelperfect",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/michaelperfect/sounds/710300/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 1.8,
+        "from": null,
+        "note": "A ewe from a small flock in Norway bleating once (baa)."
+      },
+      {
+        "file": "sounds/candidates/sheep-2.mp3",
+        "title": "Ewe Shetland Sheep Baa",
+        "author": "satoristudios3",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/satoristudios3/sounds/692900/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 3.8,
+        "from": null,
+        "note": "A Shetland ewe bleating, a deep baa; field recording."
+      },
+      {
+        "file": "sounds/candidates/sheep-3.mp3",
+        "title": "Sheep_Bleat.wav",
+        "author": "n_audioman",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/n_audioman/sounds/321967/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 1.3,
+        "from": null,
+        "note": "A sheep's single bleat on a ranch; the source gives no place."
+      }
+    ],
+    "donkey": [
+      {
+        "file": "sounds/candidates/donkey-1.mp3",
+        "title": "A donkey is braying in his enclosure, in south of France.",
+        "author": "felix.blume",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/felix.blume/sounds/157763/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8.6,
+        "from": [
+          0,
+          8.6
+        ],
+        "note": "The recordist's donkey Balthazar braying in his enclosure, Minervois, southern France."
+      },
+      {
+        "file": "sounds/candidates/donkey-2.mp3",
+        "title": "A donkey is braying in the field, close to the small village of La Preciosita",
+        "author": "felix.blume",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/felix.blume/sounds/133761/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 9.9,
+        "from": null,
+        "note": "A donkey braying in a field near the village of La Preciosita, Puebla, Mexico."
+      },
+      {
+        "file": "sounds/candidates/donkey-3.mp3",
+        "title": "braying donkey - âne brayant",
+        "author": "beskhu",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/beskhu/sounds/186704/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 7.2,
+        "from": [
+          6.1,
+          13.3
+        ],
+        "note": "A donkey braying (Zoom H4n recording); the source gives no place."
+      }
+    ],
+    "horse": [
+      {
+        "file": "sounds/candidates/horse-1.mp3",
+        "title": "horse.mp3",
+        "author": "3bagbrew",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/3bagbrew/sounds/59569/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 5.4,
+        "from": [
+          0,
+          5.4
+        ],
+        "note": "A horse whinnying near Auchtermuchty, Fife, Scotland."
+      },
+      {
+        "file": "sounds/candidates/horse-2.mp3",
+        "title": "20060419.horse.neigh.wav",
+        "author": "dobroide",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/dobroide/sounds/18229/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 4.6,
+        "from": [
+          1,
+          5.6
+        ],
+        "note": "A horse neighing outdoors in spring; field recording."
+      },
+      {
+        "file": "sounds/candidates/horse-3.mp3",
+        "title": "Horse Whinny, Close, A.wav",
+        "author": "InspectorJ",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/InspectorJ/sounds/419231/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 2.7,
+        "from": null,
+        "note": "A horse whinnying about 15 m away; some background noise removed by the recordist."
+      }
+    ],
+    "gallop": [
+      {
+        "file": "sounds/candidates/gallop-1.mp3",
+        "title": "Horse Galloping.wav",
+        "author": "Max_Headroom",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Max_Headroom/sounds/175356/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 5.8,
+        "from": null,
+        "note": "A real horse galloping round the microphone on hard dry ground, with some snorting (no rider mentioned)."
+      },
+      {
+        "file": "sounds/candidates/gallop-2.mp3",
+        "title": "Caball galop passa i frena.wav",
+        "author": "CraterZounds",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/CraterZounds/sounds/189737/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 7,
+        "from": [
+          3,
+          10
+        ],
+        "note": "A horse passing the microphone at a gallop, recorded with a shotgun mic."
+      },
+      {
+        "file": "sounds/candidates/gallop-3.mp3",
+        "title": "6 horses gallop.wav",
+        "author": "bruno.auzet",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/bruno.auzet/sounds/527430/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 7.6,
+        "from": [
+          4,
+          11.6
+        ],
+        "note": "Six horses galloping on desert stones toward the microphone, Palmyra, Syria, 2007."
+      }
+    ],
+    "camel": [
+      {
+        "file": "sounds/candidates/camel-1.mp3",
+        "title": "Dromedaries mooing",
+        "author": "schots",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/schots/sounds/693564/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 6.4,
+        "from": [
+          11.2,
+          17.6
+        ],
+        "note": "Dromedaries grumbling (complaining) in the desert of Morocco; field recording."
+      },
+      {
+        "file": "sounds/candidates/camel-2.mp3",
+        "title": "camel.flac",
+        "author": "Erdie",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Erdie/sounds/57181/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 4,
+        "from": null,
+        "note": "A camel grumbling at a zoo, close hypercardioid recording; the species is not given."
+      },
+      {
+        "file": "sounds/candidates/camel-3.mp3",
+        "title": "S035_Camels_Mono.wav",
+        "author": "Pól",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/P%C3%B3l/sounds/385912/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8.3,
+        "from": [
+          0,
+          8.3
+        ],
+        "note": "Camel groans and moans; the source gives no species or place (tagged bazaar)."
+      }
+    ],
+    "lion": [
+      {
+        "file": "sounds/candidates/lion-4.mp3",
+        "title": "Lion roars 2.wav",
+        "author": "eardeer",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/eardeer/sounds/458902/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 10.1,
+        "from": [
+          3.5,
+          13.6
+        ],
+        "note": "Male lions (Panthera leo) roaring, the series building from moans to full roars, Ukutula reserve, South Africa."
+      },
+      {
+        "file": "sounds/candidates/lion-5.mp3",
+        "title": "Lions Roaring 1",
+        "author": "Filmscore",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Filmscore/sounds/869002/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8.8,
+        "from": [
+          0.0,
+          8.8
+        ],
+        "note": "Caged lions in a wild animal sanctuary: full roars, then the grunts that end a roar."
+      },
+      {
+        "file": "sounds/candidates/lion-6.mp3",
+        "title": "Lion roars 1.wav",
+        "author": "eardeer",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/eardeer/sounds/458903/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 10.1,
+        "from": [
+          28.8,
+          38.9
+        ],
+        "note": "Male lions (Panthera leo) roaring, four roars growing louder, Ukutula reserve, South Africa (same session as the first)."
+      },
+      {
+        "file": "sounds/candidates/lion-1.mp3",
+        "title": "Leijona karjuu ja tuhisee / Lion roaring and snorting at a zoo, exterior (Panthera leo)",
+        "author": "YleArkisto",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/YleArkisto/sounds/344820/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 8,
+        "from": [
+          0.5,
+          8.5
+        ],
+        "note": "A lion (Panthera leo) roaring at Korkeasaari Zoo, Helsinki, 1995; Finnish Broadcasting Company (Yle) archive."
+      },
+      {
+        "file": "sounds/candidates/lion-2.mp3",
+        "title": "Lion loud.mp3",
+        "author": "Bidone",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Bidone/sounds/69570/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 7.4,
+        "from": [
+          10.4,
+          17.8
+        ],
+        "note": "A lion bellowing/roaring; field recording, the source gives no place."
+      },
+      {
+        "file": "sounds/candidates/lion-3.mp3",
+        "title": "Lions Roar at Lincoln Park Zoo.wav",
+        "author": "Terwelp",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Terwelp/sounds/24797/",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "seconds": 6.6,
+        "from": [
+          11,
+          17.6
+        ],
+        "note": "Lions roaring at Lincoln Park Zoo, Chicago; more than one lion."
+      }
+    ],
+    "monkey": [
+      {
+        "file": "sounds/candidates/monkey-4.mp3",
+        "title": "Affen Bonobo 3.mp3",
+        "author": "Bidone",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Bidone/sounds/65879/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8.0,
+        "from": [
+          17.0,
+          25.0
+        ],
+        "note": "Bonobos (an ape, the closest relative of the chimpanzee) crying out excitedly at Leipzig Zoo; water in the background."
+      },
+      {
+        "file": "sounds/candidates/monkey-5.mp3",
+        "title": "chimpanzee2.wav",
+        "author": "Radio_fragola_gorizia",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Radio_fragola_gorizia/sounds/400084/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8.0,
+        "from": [
+          1.0,
+          9.0
+        ],
+        "note": "Tagged chimpanzee, recorded with a Zoom H4n in Gorizia, Italy; the source says nothing more, and its rating is low."
+      },
+      {
+        "file": "sounds/candidates/monkey-6.mp3",
+        "title": "2012_05_2012_Siamang_gibbon.wav",
+        "author": "reinsamba",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/reinsamba/sounds/156417/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 7.9,
+        "from": [
+          10.0,
+          17.9
+        ],
+        "note": "Siamang gibbons (an ape) whooping and barking loudly at Duisburg Zoo, Germany."
+      },
+      {
+        "file": "sounds/candidates/monkey-1.mp3",
+        "title": "Pant-hoot call made by a male chimpanzee",
+        "author": "Pawel Fedurek et al.",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3APant-hoot_call_made_by_a_male_chimpanzee.ogg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 12.5,
+        "from": null,
+        "note": "A pant-hoot call of an adult male chimpanzee (Pan troglodytes), from a research article by Fedurek et al."
+      },
+      {
+        "file": "sounds/candidates/monkey-2.mp3",
+        "title": "Affen schreit.mp3",
+        "author": "Bidone",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Bidone/sounds/67361/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 3.3,
+        "from": null,
+        "note": "An ape crying out at Leipzig Zoo; tagged chimpanzee, the description says only \"a monkey\"."
+      },
+      {
+        "file": "sounds/candidates/monkey-3.mp3",
+        "title": "Howler Monkey call on the Yucatan Peninsula",
+        "author": "bmccoy2",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/bmccoy2/sounds/260788/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 5.4,
+        "from": null,
+        "note": "A male howler monkey calling in the jungle of Mexico's Yucatan Peninsula."
+      }
+    ],
+    "frog": [
+      {
+        "file": "sounds/candidates/frog-1.mp3",
+        "title": "Marsh frog (Pelophylax ridibundus) call",
+        "author": "Llivermore",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AMarsh_frog_%28Pelophylax_ridibundus%29_call.ogg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "seconds": 8,
+        "from": [
+          0,
+          8
+        ],
+        "note": "Marsh frog (Pelophylax ridibundus) croaking, late evening, Basildon, Essex, England."
+      },
+      {
+        "file": "sounds/candidates/frog-2.mp3",
+        "title": "Frog Close.wav",
+        "author": "Benboncan",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Benboncan/sounds/91543/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 6.4,
+        "from": [
+          10.4,
+          16.8
+        ],
+        "note": "Common frogs (Rana temporaria) croaking in a garden pond in spring, one very close; recorded with an underwater mic."
+      },
+      {
+        "file": "sounds/candidates/frog-3.mp3",
+        "title": "Nature sounds frog 3.WAV",
+        "author": "Sandermotions",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Sandermotions/sounds/278871/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 7,
+        "from": [
+          5,
+          12
+        ],
+        "note": "Many frogs croaking loudly in a forest pond; field recording, species not given."
+      }
+    ],
+    "snake": [
+      {
+        "file": "sounds/candidates/snake-1.mp3",
+        "title": "Angry snake hissing. OWI.wav",
+        "author": "JesterWhoo",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/JesterWhoo/sounds/706977/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 6.4,
+        "from": [
+          0,
+          6.4
+        ],
+        "note": "The recordist's own pet snake hissing, upset while its enclosure was cleaned."
+      },
+      {
+        "file": "sounds/candidates/snake-2.mp3",
+        "title": "snarling Snake",
+        "author": "florianreichelt",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/florianreichelt/sounds/423454/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 6.9,
+        "from": [
+          0.5,
+          7.4
+        ],
+        "note": "A cobra hissing ('snarling') in the recordist's backyard; place not given."
+      },
+      {
+        "file": "sounds/candidates/snake-3.mp3",
+        "title": "Snake hissing.mp3",
+        "author": "schreibsel",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/schreibsel/sounds/540162/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 3,
+        "from": null,
+        "note": "A snake hissing; the source says nothing more (species and place unknown)."
+      }
+    ],
+    "bee": [
+      {
+        "file": "sounds/candidates/bee-4.mp3",
+        "title": "Honey Bees Buzzing",
+        "author": "kiwimana",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/kiwimana/sounds/341639/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 7.0,
+        "from": [
+          2.0,
+          9.0
+        ],
+        "note": "Many honeybees flying in to their hive, loud and close, Waitakere Ranges, Auckland, New Zealand."
+      },
+      {
+        "file": "sounds/candidates/bee-5.mp3",
+        "title": "Bee Hive and Swarm",
+        "author": "BrianKatz",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/BrianKatz/sounds/426547/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 7.0,
+        "from": [
+          5.0,
+          12.0
+        ],
+        "note": "A swarm of honeybees leaving a temporary hive, a dense loud buzz."
+      },
+      {
+        "file": "sounds/candidates/bee-6.mp3",
+        "title": "Insects - Bee; Honeybee, Buzz, Close Perspective",
+        "author": "TheKingOfGeeks360",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/TheKingOfGeeks360/sounds/846433/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 3.8,
+        "from": null,
+        "note": "One western honeybee buzzing close to the microphone (phone recording)."
+      },
+      {
+        "file": "sounds/candidates/bee-1.mp3",
+        "title": "BeesBuzzing2May2nd2015bitrate48.WAV",
+        "author": "kvgarlic",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/kvgarlic/sounds/273214/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 7,
+        "from": [
+          1,
+          8
+        ],
+        "note": "Honeybees buzzing around a hive on a mild spring day; field recording."
+      },
+      {
+        "file": "sounds/candidates/bee-2.mp3",
+        "title": "Beehive",
+        "author": "derjuli",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/derjuli/sounds/467223/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 7,
+        "from": [
+          13,
+          20
+        ],
+        "note": "A beehive recorded close with a Zoom H1."
+      },
+      {
+        "file": "sounds/candidates/bee-3.mp3",
+        "title": "bee.wav",
+        "author": "Edelhanie",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Edelhanie/sounds/594655/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 7.8,
+        "from": null,
+        "note": "A honeybee on lavender, then flying off, Centurion, South Africa."
+      }
+    ],
+    "sparrow": [
+      {
+        "file": "sounds/candidates/sparrow-1.mp3",
+        "title": "Passer domesticus - House Sparrow XC543237.mp3",
+        "author": "Benoît Van Hecke",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3APasser_domesticus_-_House_Sparrow_XC543237.mp3",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "seconds": 7,
+        "from": [
+          19.3,
+          26.3
+        ],
+        "note": "A male house sparrow (Passer domesticus) chirping its song, Fontaine-le-Comte, France (xeno-canto XC543237)."
+      },
+      {
+        "file": "sounds/candidates/sparrow-2.mp3",
+        "title": "House Sparrows chirping",
+        "author": "QWerk",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AHouse_Sparrows_chirping.ogg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "seconds": 9.6,
+        "from": null,
+        "note": "House sparrows (Passer domesticus) chirping; the source gives no place."
+      },
+      {
+        "file": "sounds/candidates/sparrow-3.mp3",
+        "title": "Passer domesticus - House Sparrow XC86749.mp3",
+        "author": "Jonathon Jongsma",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3APasser_domesticus_-_House_Sparrow_XC86749.mp3",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "seconds": 11.3,
+        "from": null,
+        "note": "House sparrow (Passer domesticus) calls, Powderhorn Park, Minneapolis (xeno-canto XC86749)."
+      }
+    ],
+    "crow": [
+      {
+        "file": "sounds/candidates/crow-1.mp3",
+        "title": "Corvus cornix - Hooded Crow XC347296.mp3",
+        "author": "Kaveh Jamali",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3ACorvus_cornix_-_Hooded_Crow_XC347296.mp3",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "seconds": 6.1,
+        "from": null,
+        "note": "Hooded crow (Corvus cornix) cawing in Tehran, Iran (xeno-canto XC347296)."
+      },
+      {
+        "file": "sounds/candidates/crow-2.mp3",
+        "title": "Hooded Crow (Corvus cornix) - Bærum, Norway 2021-04-03.mp3",
+        "author": "Ryan Hodnett",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AHooded_Crow_%28Corvus_cornix%29_-_B%C3%A6rum%2C_Norway_2021-04-03.mp3",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "seconds": 6,
+        "from": null,
+        "note": "Hooded crow (Corvus cornix) cawing in Baerum, Norway."
+      },
+      {
+        "file": "sounds/candidates/crow-3.mp3",
+        "title": "Corvus cornix",
+        "author": "Oona Räisänen (Mysid)",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3ACorvus_cornix.ogg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "seconds": 5.2,
+        "from": null,
+        "note": "Hooded crow (Corvus cornix) kraa calls in a suburb of southern Finland; sparrows faint in the background."
+      }
+    ],
+    "dove": [
+      {
+        "file": "sounds/candidates/dove-1.mp3",
+        "title": "Streptopelia decaocto - Eurasian Collared Dove XC82758.mp3",
+        "author": "Jonathon Jongsma",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AStreptopelia_decaocto_-_Eurasian_Collared_Dove_XC82758.mp3",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "seconds": 7.2,
+        "from": [
+          0,
+          7.2
+        ],
+        "note": "Eurasian collared dove (Streptopelia decaocto) cooing its song from a roof, Iowa, USA (xeno-canto XC82758)."
+      },
+      {
+        "file": "sounds/candidates/dove-2.mp3",
+        "title": "Laughing dove song recorded in November 2016 at Dandoba hill, Sangli",
+        "author": "Sharadapte",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3ALaughing_dove_song_recorded_in_November_2016_at_Dandoba_hill%2C_Sangli.wav",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "seconds": 5.3,
+        "from": null,
+        "note": "Laughing dove (Streptopelia senegalensis) song, Dandoba hill, Sangli, India."
+      },
+      {
+        "file": "sounds/candidates/dove-3.mp3",
+        "title": "Spilopelia senegalensis call in Tehran",
+        "author": "MRG90",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3ASpilopelia_senegalensis_call_in_Tehran.ogg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "seconds": 6.1,
+        "from": [
+          2.5,
+          8.6
+        ],
+        "note": "Laughing dove (Streptopelia senegalensis) cooing in Tehran, Iran, July 2016."
+      }
+    ],
+    "rain": [
+      {
+        "file": "sounds/candidates/rain-1.mp3",
+        "title": "Rain.wav",
+        "author": "idomusics",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/idomusics/sounds/518863/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8,
+        "from": [
+          10,
+          18
+        ],
+        "note": "Peaceful steady rain recorded from a balcony, with drips."
+      },
+      {
+        "file": "sounds/candidates/rain-2.mp3",
+        "title": "rainfall",
+        "author": "seth-m",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/seth-m/sounds/323427/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 11.5,
+        "from": null,
+        "note": "Moderate, steady rainfall; the recordist trimmed it to loop."
+      },
+      {
+        "file": "sounds/candidates/rain-3.mp3",
+        "title": "rain_near_smooth.aif",
+        "author": "loopbasedmusic",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/loopbasedmusic/sounds/157487/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8,
+        "from": [
+          2,
+          10
+        ],
+        "note": "Smooth steady rain in a city; the source gives no place."
+      }
+    ],
+    "thunder": [
+      {
+        "file": "sounds/candidates/thunder-1.mp3",
+        "title": "Heavy Thunder Strike - no Rain - QUADRO.wav",
+        "author": "BlueDelta",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/BlueDelta/sounds/446753/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 11.5,
+        "from": [
+          0,
+          11.5
+        ],
+        "note": "A sudden heavy thunderclap and its rumble, almost no rain, a hot summer afternoon; no compression or limiting."
+      },
+      {
+        "file": "sounds/candidates/thunder-2.mp3",
+        "title": "Dry Thunder3.wav",
+        "author": "juskiddink",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/juskiddink/sounds/101948/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 9.2,
+        "from": [
+          0,
+          9.2
+        ],
+        "note": "A single clap of thunder and its rumble, recorded in woods by a lake."
+      },
+      {
+        "file": "sounds/candidates/thunder-3.mp3",
+        "title": "Thunder",
+        "author": "straget",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/straget/sounds/527664/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 10.6,
+        "from": [
+          0,
+          10.6
+        ],
+        "note": "A thunderclap from a short rainstorm, with its rumble."
+      }
+    ],
+    "waves": [
+      {
+        "file": "sounds/candidates/waves-1.mp3",
+        "title": "Waves Up Close 2",
+        "author": "amholma",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/amholma/sounds/376804/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8,
+        "from": [
+          5,
+          13
+        ],
+        "note": "Close-up of waves rolling onto the shore, Destin, Florida."
+      },
+      {
+        "file": "sounds/candidates/waves-2.mp3",
+        "title": "Waves on Brighton beach",
+        "author": "dickiedrummer",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/dickiedrummer/sounds/368389/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8,
+        "from": [
+          7.5,
+          15.5
+        ],
+        "note": "Waves breaking on Brighton Beach, Sussex (a shingle beach), November 2016."
+      },
+      {
+        "file": "sounds/candidates/waves-3.mp3",
+        "title": "Ocean Crete 2.wav",
+        "author": "norwayjoanna",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/norwayjoanna/sounds/404686/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8,
+        "from": [
+          5,
+          13
+        ],
+        "note": "Sea waves on a beach in Crete."
+      }
+    ],
+    "water": [
+      {
+        "file": "sounds/candidates/water-1.mp3",
+        "title": "River",
+        "author": "poorenglishjuggler",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/poorenglishjuggler/sounds/367631/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8,
+        "from": [
+          2,
+          10
+        ],
+        "note": "A small river running over stones in the Mediterranean countryside."
+      },
+      {
+        "file": "sounds/candidates/water-2.mp3",
+        "title": "Stream.wav",
+        "author": "sterferny",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/sterferny/sounds/382322/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8,
+        "from": [
+          2,
+          10
+        ],
+        "note": "A field recording of a stream flowing; the source gives no place."
+      },
+      {
+        "file": "sounds/candidates/water-3.mp3",
+        "title": "Water, small stream",
+        "author": "peridactyloptrix",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/peridactyloptrix/sounds/197705/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8,
+        "from": [
+          5,
+          13
+        ],
+        "note": "A quiet flowing stream (Marantz PMD661 and Rode NTG-2)."
+      }
+    ],
+    "car-horn": [
+      {
+        "file": "sounds/candidates/car-horn-1.mp3",
+        "title": "boedie_alfa_romeo_MiTo_honking_car_horn.wav",
+        "author": "boedie",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/boedie/sounds/457425/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 2.8,
+        "from": [
+          0.8,
+          3.6
+        ],
+        "note": "The horn of an Alfa Romeo MiTo (small car): one honk, then a quick double toot, in a forest car park."
+      },
+      {
+        "file": "sounds/candidates/car-horn-2.mp3",
+        "title": "Car horn beep beep two beeps honk honk",
+        "author": "AmishRob",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/AmishRob/sounds/423990/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 0.7,
+        "from": null,
+        "note": "A small car horn honking twice quickly (beep beep), cut from a recording of a Mercedes 190E."
+      },
+      {
+        "file": "sounds/candidates/car-horn-3.mp3",
+        "title": "Car Horn Honk.wav",
+        "author": "DeVern",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/DeVern/sounds/349922/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 3.2,
+        "from": null,
+        "note": "A stationary SUV horn honking three times (Sennheiser MKE 600)."
+      }
+    ],
+    "car-engine": [
+      {
+        "file": "sounds/candidates/car-engine-1.mp3",
+        "title": "Car Ignition Key - Engine Starting Running Idle 2.wav",
+        "author": "RutgerMuller",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/RutgerMuller/sounds/50898/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 4.8,
+        "from": null,
+        "note": "A car key turned in the ignition, the engine starts and idles."
+      },
+      {
+        "file": "sounds/candidates/car-engine-2.mp3",
+        "title": "20050821.engine.VWGolf.mp3",
+        "author": "dobroide",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/dobroide/sounds/18592/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 8,
+        "from": [
+          0,
+          8
+        ],
+        "note": "A petrol Volkswagen Golf engine starting, revving a little, and idling."
+      },
+      {
+        "file": "sounds/candidates/car-engine-3.mp3",
+        "title": "Car - Start and Revving",
+        "author": "manychefsbroth",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/manychefsbroth/sounds/151877/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 8,
+        "from": [
+          0,
+          8
+        ],
+        "note": "A Vauxhall Omega 2.2 starting and revving."
+      }
+    ],
+    "train": [
+      {
+        "file": "sounds/candidates/train-1.mp3",
+        "title": "Electric Train, Passing-by, Train-horn, Loud and Scary .mono.wav",
+        "author": "Dan_AudioFile",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Dan_AudioFile/sounds/634655/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 8.1,
+        "from": [
+          0.4,
+          8.5
+        ],
+        "note": "An electric express train passing a platform near Brighton, England, sounding its horn."
+      },
+      {
+        "file": "sounds/candidates/train-2.mp3",
+        "title": "Commuter train passing.mp3",
+        "author": "PirateScottie",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/PirateScottie/sounds/608267/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8.5,
+        "from": [
+          0,
+          8.5
+        ],
+        "note": "A commuter train sounding a loud horn at a crossing, then passing right to left."
+      },
+      {
+        "file": "sounds/candidates/train-3.mp3",
+        "title": "freight train horn and approach pass near.flac",
+        "author": "kyles",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/kyles/sounds/454025/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 7,
+        "from": [
+          0,
+          7
+        ],
+        "note": "A freight train sounding its horn as it approaches."
+      }
+    ],
+    "airplane": [
+      {
+        "file": "sounds/candidates/airplane-1.mp3",
+        "title": "Perfect Clean Airplane Taking off at Beirut airport with stereo pan.wav",
+        "author": "The_Sound_Side",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/The_Sound_Side/sounds/255211/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 8,
+        "from": [
+          11,
+          19
+        ],
+        "note": "An airliner taking off at Beirut airport, recorded from beside the runway."
+      },
+      {
+        "file": "sounds/candidates/airplane-2.mp3",
+        "title": "b747 takeoff.wav",
+        "author": "hannagreen",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/hannagreen/sounds/346570/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 8,
+        "from": [
+          24,
+          32
+        ],
+        "note": "A Boeing 747 taking off at Frankfurt airport (runway west)."
+      },
+      {
+        "file": "sounds/candidates/airplane-3.mp3",
+        "title": "Jet landing flyover.wav",
+        "author": "tbaucom",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/tbaucom/sounds/648468/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8,
+        "from": [
+          9.5,
+          17.5
+        ],
+        "note": "A commercial airliner passing overhead as it lands, Anchorage airport, Alaska."
+      }
+    ],
+    "ambulance": [
+      {
+        "file": "sounds/candidates/ambulance-1.mp3",
+        "title": "Ambulance siren",
+        "author": "stereobrother",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/stereobrother/sounds/445344/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8,
+        "from": [
+          8,
+          16
+        ],
+        "note": "An ambulance siren on a Manhattan street, New York."
+      },
+      {
+        "file": "sounds/candidates/ambulance-2.mp3",
+        "title": "ambulance",
+        "author": "saphe",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/saphe/sounds/128459/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 8,
+        "from": [
+          10,
+          18
+        ],
+        "note": "The siren of an ambulance passing by; the source gives no place."
+      },
+      {
+        "file": "sounds/candidates/ambulance-3.mp3",
+        "title": "Ambulance Siren",
+        "author": "LanDub",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/LanDub/sounds/184623/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8,
+        "from": [
+          3,
+          11
+        ],
+        "note": "An ambulance passing by with its siren, recorded on a camcorder; place not given."
+      }
+    ],
+    "fireworks": [
+      {
+        "file": "sounds/candidates/fireworks-1.mp3",
+        "title": "fireworks 3bursts sizzle.wav",
+        "author": "atomwrath",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/atomwrath/sounds/56579/",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "seconds": 6.5,
+        "from": null,
+        "note": "Three fireworks launching and bursting with a crackling sizzle; field recording."
+      },
+      {
+        "file": "sounds/candidates/fireworks-2.mp3",
+        "title": "Fireworks, Crackle, A.wav",
+        "author": "InspectorJ",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/InspectorJ/sounds/328864/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 8,
+        "from": [
+          0,
+          8
+        ],
+        "note": "Raw recording of ordinary fireworks bursting and crackling."
+      },
+      {
+        "file": "sounds/candidates/fireworks-3.mp3",
+        "title": "whistlingrocketsbox.wav",
+        "author": "j1987",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/j1987/sounds/140728/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8,
+        "from": [
+          0,
+          8
+        ],
+        "note": "A box of whistling, crackling firework rockets set off; field recording."
+      }
+    ],
+    "phone": [
+      {
+        "file": "sounds/candidates/phone-1.mp3",
+        "title": "Stromberg Carlson 1543.wav",
+        "author": "Hockinfinger",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Hockinfinger/sounds/274436/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 11,
+        "from": [
+          3.5,
+          14.5
+        ],
+        "note": "An early-1960s Stromberg Carlson 1543 rotary desk phone ringing its bell, two rings with real exchange timing."
+      },
+      {
+        "file": "sounds/candidates/phone-2.mp3",
+        "title": "Ringtone: 1960s office phone",
+        "author": "knufds",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/knufds/sounds/345805/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 4.5,
+        "from": null,
+        "note": "A 1950s-60s Bell System rotary office desk phone with a mechanical bell, one ring."
+      },
+      {
+        "file": "sounds/candidates/phone-3.mp3",
+        "title": "telephone.mp3",
+        "author": "Werra",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Werra/sounds/78565/",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "seconds": 6.1,
+        "from": [
+          0,
+          6.1
+        ],
+        "note": "A 1967 GPO 746 rotary phone (British) ringing its double ring twice."
+      }
+    ],
+    "whistle": [
+      {
+        "file": "sounds/candidates/whistle-1.mp3",
+        "title": "referee-whistle.wav",
+        "author": "Pablo-F",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Pablo-F/sounds/90743/",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "seconds": 2.1,
+        "from": null,
+        "note": "A football (soccer) referee whistle, one blast, recorded at home."
+      },
+      {
+        "file": "sounds/candidates/whistle-2.mp3",
+        "title": "Referee whistle blow, gymnasium.wav",
+        "author": "SpliceSound",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/SpliceSound/sounds/218318/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 3.3,
+        "from": null,
+        "note": "A referee's whistle blown once inside a gymnasium (some echo)."
+      },
+      {
+        "file": "sounds/candidates/whistle-3.mp3",
+        "title": "metal whistle.wav",
+        "author": "strongbot",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/strongbot/sounds/568995/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 4.5,
+        "from": [
+          0.3,
+          4.8
+        ],
+        "note": "A metal coach/referee whistle, two short hard blasts, no processing."
+      }
+    ],
+    "keyboard": [
+      {
+        "file": "sounds/candidates/keyboard-1.mp3",
+        "title": "keyboard-typing.wav",
+        "author": "Anton",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Anton/sounds/137/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 10.7,
+        "from": null,
+        "note": "Typing on an ordinary Logitech computer keyboard, recorded close."
+      },
+      {
+        "file": "sounds/candidates/keyboard-2.mp3",
+        "title": "keyboard_typing.wav",
+        "author": "j1987",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/j1987/sounds/79388/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 9.6,
+        "from": null,
+        "note": "Typing on a computer keyboard (stereo)."
+      },
+      {
+        "file": "sounds/candidates/keyboard-3.mp3",
+        "title": "computer_keyboard_fast.aif",
+        "author": "rui_aires",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/rui_aires/sounds/417548/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 7,
+        "from": [
+          0,
+          7
+        ],
+        "note": "Fast typing on a desktop computer keyboard."
+      }
+    ],
+    "door-knock": [
+      {
+        "file": "sounds/candidates/door-knock-1.mp3",
+        "title": "Knock on the door",
+        "author": "HunteR4708",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/HunteR4708/sounds/256513/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 1.6,
+        "from": [
+          0,
+          1.6
+        ],
+        "note": "Three knocks on a wooden door (Zoom H1)."
+      },
+      {
+        "file": "sounds/candidates/door-knock-2.mp3",
+        "title": "door_knock.wav",
+        "author": "wjtaylor",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/wjtaylor/sounds/268500/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 2.1,
+        "from": null,
+        "note": "A hand knocking on a wooden door."
+      },
+      {
+        "file": "sounds/candidates/door-knock-3.mp3",
+        "title": "Someone knock on door (4 knocks).mp3",
+        "author": "AUDACITIER",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/AUDACITIER/sounds/621234/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 1.1,
+        "from": null,
+        "note": "Four quick knocks on a wooden door."
+      }
+    ],
+    "clapping": [
+      {
+        "file": "sounds/candidates/clapping-4.mp3",
+        "title": "One person clapping.m4a",
+        "author": "guyburns",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/guyburns/sounds/485937/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 7.7,
+        "from": null,
+        "note": "One person clapping steadily, 5 claps then 10 claps (Rode NT55 microphone)."
+      },
+      {
+        "file": "sounds/candidates/clapping-5.mp3",
+        "title": "Clapping hands",
+        "author": "KVARA123",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/KVARA123/sounds/786030/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 2.1,
+        "from": null,
+        "note": "One person clapping 8 times, loud and clear."
+      },
+      {
+        "file": "sounds/candidates/clapping-6.mp3",
+        "title": "Claps05 FF050.aif",
+        "author": "martinimeniscus",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/martinimeniscus/sounds/164439/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8.0,
+        "from": [
+          3.5,
+          11.5
+        ],
+        "note": "Two people clapping, a little out of step, medium-fast and steady."
+      },
+      {
+        "file": "sounds/candidates/clapping-1.mp3",
+        "title": "Applause - One person solo",
+        "author": "Vrymaa",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Vrymaa/sounds/734612/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 8.2,
+        "from": null,
+        "note": "One person clapping in a living room, close and clean, two bursts."
+      },
+      {
+        "file": "sounds/candidates/clapping-2.mp3",
+        "title": "Solo Clap",
+        "author": "OwlStorm",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/OwlStorm/sounds/151219/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 3.4,
+        "from": null,
+        "note": "One person clapping hands."
+      },
+      {
+        "file": "sounds/candidates/clapping-3.mp3",
+        "title": "clapping.wav",
+        "author": "anagar",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/anagar/sounds/267930/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 5.9,
+        "from": null,
+        "note": "Clapping hands; the source does not say how many people (sounds like few)."
+      }
+    ],
+    "laughing": [
+      {
+        "file": "sounds/candidates/laughing-1.mp3",
+        "title": "Boy or Young Child Laughing",
+        "author": "OBXJohn",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/OBXJohn/sounds/365632/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 5,
+        "from": null,
+        "note": "The recordist's young son laughing."
+      },
+      {
+        "file": "sounds/candidates/laughing-2.mp3",
+        "title": "Child Laughing (wav file)",
+        "author": "OBXJohn",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/OBXJohn/sounds/242932/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 8.3,
+        "from": [
+          0.5,
+          8.8
+        ],
+        "note": "The recordist's 4-year-old son laughing."
+      },
+      {
+        "file": "sounds/candidates/laughing-3.mp3",
+        "title": "Giggling.wav",
+        "author": "mrbriandesign",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/mrbriandesign/sounds/86991/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 4.8,
+        "from": [
+          0,
+          4.8
+        ],
+        "note": "A two-year-old girl giggling and laughing."
+      }
+    ],
+    "crying": [
+      {
+        "file": "sounds/candidates/crying-1.mp3",
+        "title": "toddler cry 2 0803xx.wav",
+        "author": "BoilingSand",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/BoilingSand/sounds/50666/",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "seconds": 4.7,
+        "from": null,
+        "note": "A 16-month-old toddler giving a little cry on waking from a nap."
+      },
+      {
+        "file": "sounds/candidates/crying-2.mp3",
+        "title": "Crying newborn baby child 2.WAV",
+        "author": "the_yura",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/the_yura/sounds/211528/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 7,
+        "from": [
+          8,
+          15
+        ],
+        "note": "A newborn baby crying."
+      },
+      {
+        "file": "sounds/candidates/crying-3.mp3",
+        "title": "Crying baby",
+        "author": "AleXZavesa",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/AleXZavesa/sounds/854091/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 7,
+        "from": [
+          0,
+          7
+        ],
+        "note": "The recordist's one-month-old son crying loudly."
+      }
+    ],
+    "sneeze": [
+      {
+        "file": "sounds/candidates/sneeze-1.mp3",
+        "title": "Mark sneezing.wav",
+        "author": "Electron John",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Electron%20John/sounds/82538/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 1.5,
+        "from": null,
+        "note": "The recordist's brother Mark sneezing once (adult man)."
+      },
+      {
+        "file": "sounds/candidates/sneeze-2.mp3",
+        "title": "sneeze.wav",
+        "author": "moxobna",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/moxobna/sounds/54505/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 2.5,
+        "from": null,
+        "note": "A woman sneezing once."
+      },
+      {
+        "file": "sounds/candidates/sneeze-3.mp3",
+        "title": "sneeze.wav",
+        "author": "starplatinums",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/starplatinums/sounds/451736/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 1.1,
+        "from": null,
+        "note": "A single real sneeze by a girl or young woman, caught while recording."
+      }
+    ],
+    "cough": [
+      {
+        "file": "sounds/candidates/cough-1.mp3",
+        "title": "cough",
+        "author": "goldkelchen",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/goldkelchen/sounds/371360/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 5.2,
+        "from": null,
+        "note": "A child of about ten coughing three times (tagged cold)."
+      },
+      {
+        "file": "sounds/candidates/cough-2.mp3",
+        "title": "Child Cough.mp3",
+        "author": "bvaudio",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/bvaudio/sounds/395199/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 5.5,
+        "from": null,
+        "note": "A small boy coughing, phone recording with little room sound, Vancouver."
+      },
+      {
+        "file": "sounds/candidates/cough-3.mp3",
+        "title": "Cough (2)",
+        "author": "OwlStorm",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/OwlStorm/sounds/151212/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 1.6,
+        "from": null,
+        "note": "A plain adult cough, clean."
+      }
+    ],
+    "snoring": [
+      {
+        "file": "sounds/candidates/snoring-1.mp3",
+        "title": "MaleSnore_Raw_bip.wav",
+        "author": "passAirmangrace",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/passAirmangrace/sounds/340893/",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "seconds": 11.9,
+        "from": null,
+        "note": "A man snoring, raw recording."
+      },
+      {
+        "file": "sounds/candidates/snoring-2.mp3",
+        "title": "B8_snoring.mp3",
+        "author": "Iamgiorgio",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/Iamgiorgio/sounds/371299/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 9.6,
+        "from": [
+          2.8,
+          12.4
+        ],
+        "note": "A man snoring in a bedroom, steady."
+      },
+      {
+        "file": "sounds/candidates/snoring-3.mp3",
+        "title": "Snores / Ronquidos",
+        "author": "lebosqui",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/lebosqui/sounds/151255/",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "seconds": 9,
+        "from": [
+          2,
+          11
+        ],
+        "note": "A man snoring (Tascam DR-40), three snores."
+      }
+    ],
+    "yawn": [
+      {
+        "file": "sounds/candidates/yawn-1.mp3",
+        "title": "Yawn 1",
+        "author": "OwlStorm",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/OwlStorm/sounds/151240/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 2,
+        "from": null,
+        "note": "A short generic yawn, 2 s, recorded quiet; the softest-looking of those found, not heard."
+      },
+      {
+        "file": "sounds/candidates/yawn-2.mp3",
+        "title": "Male Yawn",
+        "author": "aldenroth2",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/aldenroth2/sounds/272030/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 1.7,
+        "from": null,
+        "note": "A short male yawn, under 2 s."
+      },
+      {
+        "file": "sounds/candidates/yawn-3.mp3",
+        "title": "Yawn (Male)",
+        "author": "DrFortyseven",
+        "source": "Freesound",
+        "url": "https://freesound.org/people/DrFortyseven/sounds/240139/",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "seconds": 3.5,
+        "from": null,
+        "note": "A tired adult male yawn; likely more voiced than the other two."
+      }
+    ]
+  }
+}

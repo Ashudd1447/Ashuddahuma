@@ -192,7 +192,15 @@ const account = (() => {
     const panel = document.createElement('div');
     panel.className = 'account-panel';
     panel.hidden = true;
-    root.append(button, panel);
+    /* Signed in as the admin, a second button beside the first leads straight
+       to the admin page (the father, 2026-12-01: the link inside the panel was
+       not found). Nobody else sees it. */
+    const adminLink = document.createElement('a');
+    adminLink.className = 'account-button account-admin';
+    adminLink.href = 'admin.html';
+    adminLink.innerHTML = '<span>صَفْحَةُ الْمُشْرِفِ</span>';
+    adminLink.hidden = true;
+    root.append(button, adminLink, panel);
     let creating = false;
     let busy = false;
 
@@ -201,12 +209,14 @@ const account = (() => {
       if (s) {
         button.innerHTML = `<span>${escape(s.name || s.email)}</span>`;
         const admin = await isAdminEmail(s.email);
+        adminLink.hidden = !admin;
         panel.innerHTML = `${s.name ? `<p class="account-name">${escape(s.name)}</p>` : ''}
           <p class="account-note" dir="ltr">${escape(s.email)}</p>
           ${admin ? '<a class="button" href="admin.html">صَفْحَةُ الْمُشْرِفِ</a>' : ''}
           <button class="button quiet" type="button" data-out>تَسْجِيلُ الْخُرُوجِ</button>`;
         return;
       }
+      adminLink.hidden = true;
       button.innerHTML = '<span>تَسْجِيلُ الدُّخُولِ</span><small>اِخْتِيَارِيٌّ</small>';
       panel.innerHTML = `<p class="account-note">التَّطْبِيقُ يَعْمَلُ كَامِلًا دُونَ تَسْجِيلٍ.</p>
         <form class="account-form">

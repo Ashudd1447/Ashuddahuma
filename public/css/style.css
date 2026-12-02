@@ -145,7 +145,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dialect .flag{width:54px;height:36px;border-radius:4px;box-shadow:0 0 0 1px rgba(74,52,36,.15)}
 
 /* Account, top left: the optional sign-in */
-.account{position:fixed;top:10px;left:10px;z-index:40}
+.account{position:fixed;top:10px;left:10px;z-index:40;display:flex;gap:8px}
+.account-button.account-admin{text-decoration:none;background:var(--deep);color:#fff}
+.account-admin[hidden]{display:none}
 .account-button{display:flex;align-items:center;gap:.45em;height:46px;max-width:calc(100vw - 92px);padding:0 16px;border:0;border-radius:999px;background:var(--surface);color:var(--deep);box-shadow:var(--shadow);font-weight:700;font-size:1.05rem;line-height:1}
 .account-button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .account-button small{flex:none;font-weight:400;color:var(--muted);font-size:.8em}

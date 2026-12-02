@@ -20,6 +20,11 @@
   <ul>
     <li><bdi>Azan Zhur Masjid KLCC</bdi>: <bdi>Bryce Fegley</bdi> · <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.ar"><bdi>CC0</bdi></a> · <a href="https://archive.org/details/AzanZhurMasjidKlcc">رابط التسجيل</a></li>
   </ul>
+  <section id="sound-credits" hidden>
+    <h2>الأصوات</h2>
+    <p>تسجيلات حرة من <bdi>Freesound</bdi> و<bdi>Wikimedia Commons</bdi>، أُخِذ من كل منها ما يُسمع في اللعبة.</p>
+    <ul id="sound-credits-list"></ul>
+  </section>
   <h2>النص والخطوط</h2>
   <ul>
     <li>نص الآية: <a href="https://quran.com/18/82"><bdi>Quran.com</bdi></a></li>
@@ -29,5 +34,26 @@
 </main>
 <script src="js/app.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/sounds-words.js"></script>
+<script>
+/* The recordings of the sounds door that the parents kept (sounds/sounds.json,
+   written by tools/make-sounds.js), each with its author and license; the
+   adhan is credited above and the family's own recordings need none. */
+fetch('sounds/sounds.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((data) => {
+  if (!data || !data.sounds) return;
+  const names = Object.fromEntries(SOUNDS.map((s) => [s.id, s.name]));
+  const list = document.getElementById('sound-credits-list');
+  const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  for (const s of SOUNDS) {
+    const c = data.sounds[s.id];
+    if (!c || !c.url || c.license === 'own') continue;
+    const li = document.createElement('li');
+    const license = c.licenseUrl ? `<a href="${esc(c.licenseUrl)}"><bdi>${esc(c.license)}</bdi></a>` : `<bdi>${esc(c.license)}</bdi>`;
+    li.innerHTML = `${esc(names[s.id])}: <bdi>${esc(c.title)}</bdi> · <bdi>${esc(c.author)}</bdi> · ${license} · <a href="${esc(c.url)}">رابط التسجيل</a>`;
+    list.append(li);
+  }
+  if (list.children.length) document.getElementById('sound-credits').hidden = false;
+});
+</script>
 </body>
 </html>

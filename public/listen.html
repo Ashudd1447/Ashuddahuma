@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مَا هَذَا الصَّوْتُ؟</title>
+<link rel="icon" href="images/logo.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="أَشُدَّهُمَا">
+<meta name="theme-color" content="#FEF9EF">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/sounds.css">
+</head>
+<body>
+<div class="game sounds-game">
+  <header class="top"><a href="sounds.html" aria-label="الْأَصْوَاتُ"><img class="logo" src="images/logo.webp" alt=""></a></header>
+
+  <section class="sounds-view" id="view-map">
+    <button type="button" class="hub-title sounds-title" id="map-title">مَا هَذَا الصَّوْتُ؟</button>
+    <nav class="sound-levels" id="levels"></nav>
+  </section>
+
+  <section class="sounds-view sounds-play" id="view-play" hidden>
+    <div class="sound-dots" id="dots"></div>
+    <div class="sound-ask">
+      <button type="button" class="sound-listen" id="listen" aria-label="اِسْتَمِعْ">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l11-9v30l-11-9H8z" fill="currentColor"/><path d="M32 17a9 9 0 0 1 0 14M36 12a15 15 0 0 1 0 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>
+      </button>
+      <p class="sound-line" id="line"></p>
+    </div>
+    <div class="sound-choices" id="choices"></div>
+  </section>
+
+  <section class="sounds-view" id="view-review" hidden>
+    <button type="button" class="sound-line sound-review-line" id="review-line"></button>
+    <div class="sound-review" id="review"></div>
+    <div class="sound-bar">
+      <button type="button" class="sound-round" id="to-map" aria-label="الْمُسْتَوَيَاتُ">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="9" y="9" width="12" height="12" rx="3"/><rect x="27" y="9" width="12" height="12" rx="3"/><rect x="9" y="27" width="12" height="12" rx="3"/><rect x="27" y="27" width="12" height="12" rx="3"/></g></svg>
+      </button>
+      <button type="button" class="sound-round go" id="to-next" aria-label="التَّالِي">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 11L17 24l13 13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </section>
+</div>
+<script src="js/app.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/sounds-words.js"></script>
+<script src="js/listen.js"></script>
+</body>
+</html>

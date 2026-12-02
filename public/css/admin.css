@@ -19,3 +19,14 @@
 .links li{padding:10px 0;border-bottom:1px solid var(--line)}
 .links a{font-weight:700;font-size:1.1rem}
 .tool pre{white-space:pre-wrap;word-break:break-word;font:13px/1.45 ui-monospace,monospace;background:var(--surface);padding:10px;border-radius:8px}
+
+/* Choose the sounds (js/sound-pick.js) */
+.sound-pick h3{margin:24px 0 8px}
+.pick-sound{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.pick-sound>img{width:96px;height:96px;object-fit:cover;border-radius:12px}
+.pick-sound .pick-name{margin:0;font-size:1.4rem;font-weight:700;color:var(--deep);text-align:left}
+.pick-options{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.tool .pick-option{margin:0;display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface);box-shadow:0 1px 3px rgba(74,52,36,.08);line-height:1.5}
+.pick-option:has(input:checked){outline:3px solid #8BC17A}
+.pick-option input{width:auto;margin:0}
+.pick-option .play{min-width:44px;padding:4px 10px;margin:0}

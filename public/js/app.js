@@ -222,6 +222,7 @@ function buildExit() {
     /* A worksheet game belongs to one of two doors; sheets.js points this at the right one once it knows the game. */
     sheet: 'numbers.html', match: 'numbers.html',
     read: 'arabic.html', reading: 'read.html', path: 'read.html', where: 'arabic.html',
+    listen: 'sounds.html', places: 'sounds.html', scene: 'sounds.html',
     story: 'stories.html',
   }[page] || '/';
   link.setAttribute('aria-label', 'خُرُوجٌ');

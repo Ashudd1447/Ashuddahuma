@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أَيْنَ نَسْمَعُهُ؟</title>
+<link rel="icon" href="images/logo.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="أَشُدَّهُمَا">
+<meta name="theme-color" content="#FEF9EF">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/sounds.css">
+</head>
+<body class="sounds-full">
+<div class="game sounds-game">
+  <header class="top"><a href="sounds.html" aria-label="الْأَصْوَاتُ"><img class="logo" src="images/logo.webp" alt=""></a></header>
+  <section class="sounds-view">
+    <div class="sound-ask">
+      <button type="button" class="sound-listen" id="listen" aria-label="اِسْتَمِعْ">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h8l11-9v30l-11-9H8z" fill="currentColor"/><path d="M32 17a9 9 0 0 1 0 14M36 12a15 15 0 0 1 0 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="sound-line" id="line">أَيْنَ نَسْمَعُهُ؟</button>
+    </div>
+    <div class="place-stage" id="stage">
+      <div class="place-hold" id="hold"></div>
+      <div class="place-row" id="places"></div>
+    </div>
+  </section>
+</div>
+<script src="js/app.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/sounds-words.js"></script>
+<script src="js/places.js"></script>
+</body>
+</html>

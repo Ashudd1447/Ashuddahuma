@@ -151,3 +151,6 @@ vite.config.ts.timestamp-*
 # Local machine files
 .DS_Store
 .claude/
+
+# Candidate recordings for the sounds door: heard on the admin page on this computer, never committed
+public/sounds/candidates/

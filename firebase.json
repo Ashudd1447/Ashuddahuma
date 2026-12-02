@@ -5,10 +5,15 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "sounds/candidates/**",
+      "sounds/candidates.json"
     ],
     "rewrites": [
-      { "source": "/admin", "destination": "/admin.html" }
+      {
+        "source": "/admin",
+        "destination": "/admin.html"
+      }
     ]
   }
 }
