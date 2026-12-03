@@ -13,6 +13,14 @@ An Islamic homeschool site for a 4-year-old, built by his parents. The content c
 - Ask clarifying questions and consult often. Bring options with a recommendation.
 - Do not commit, push, or deploy without their go-ahead.
 
+## The curriculum to come
+
+The site is to become a homeschool curriculum with a schedule: certain activities on certain days, progress following the schedule (the father, 2026-12-02). Until then content comes first, and nothing of the schedule is built: no shared progress log and no links to single levels, until the parents decide on child profiles, devices and what a report shows (2026-12-03: he wants nothing overengineered).
+
+- `docs/activities.md` lists every activity the child can open, under its subject: its id and the page that opens it, its levels as built, the minutes of one sitting (Claude's guesses until the parents correct them) and, optionally, what it teaches. Every new activity adds its row there in the same change, and a changed one updates its row. A door is not a row; only what the child plays is.
+- The subjects: Quran, Islamic studies, Arabic, Math, Thinking, Science, The world around us, How things work, Sports. The world around us is the father's (2026-12-03): the sounds door's three games and, to come, the time door's seasons, months and days of the week; he chose the name over his first, "Life around us", as seasons and the calendar are not living things. The time door's three ordering games stay under Thinking until that door is reworked. A new subject needs the parents' word.
+- A new activity with levels remembers where the child stopped, so a schedule can send him to it and it carries on from there.
+
 ## Content rules
 
 - No music. Chimes for praise and a soft buzzer for errors are approved.
