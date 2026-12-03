@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>التَّرْتِيبُ</title>
+<link rel="icon" href="images/logo.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="أَشُدَّهُمَا">
+<meta name="theme-color" content="#FEF9EF">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/time.css">
+</head>
+<body>
+<div class="game time-game">
+  <header class="top"><a href="ordering.html" aria-label="التَّرْتِيبُ"><img class="logo" src="images/logo.webp" alt=""></a></header>
+
+  <section class="time-view" id="view-map">
+    <h1 class="hub-title" id="map-title"></h1>
+    <nav class="time-levels" id="levels"></nav>
+  </section>
+
+  <section class="time-view" id="view-play" hidden>
+    <div class="time-dots" id="dots"></div>
+    <button type="button" class="time-line" id="line"></button>
+    <div class="time-stage" id="stage">
+      <div class="time-slots" id="slots"></div>
+      <div class="time-tray" id="tray"></div>
+    </div>
+  </section>
+
+  <section class="time-view" id="view-done" hidden>
+    <div class="time-done">
+      <p class="time-praise">أحسنت</p>
+      <div class="time-bar">
+        <button type="button" class="time-round" id="to-map" aria-label="الْمُسْتَوَيَاتُ">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="9" y="9" width="12" height="12" rx="3"/><rect x="27" y="9" width="12" height="12" rx="3"/><rect x="9" y="27" width="12" height="12" rx="3"/><rect x="27" y="27" width="12" height="12" rx="3"/></g></svg>
+        </button>
+        <button type="button" class="time-round go" id="to-next" aria-label="التَّالِي">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 11L17 24l13 13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="js/app.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/time-words.js"></script>
+<script src="js/order.js"></script>
+</body>
+</html>

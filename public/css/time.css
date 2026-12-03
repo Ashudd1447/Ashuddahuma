@@ -1,0 +1,64 @@
+/* قَبْلُ وَبَعْدُ, the time door (time.html) and its three games (order.html). */
+
+/* The door's cards: three small pictures in a row, one of them the empty place. */
+.game-card .time-cover{gap:3%;padding:12% 4%}
+.game-card .time-cover .cover-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.game-card .time-gap{align-self:center;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.55);box-shadow:none;border:3px dashed var(--gold);color:var(--gold);font-weight:700;font-size:clamp(1.6rem,6vw,2.6rem)}
+.game-card .cover-cards .cover-card > img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+
+/* A game fills the screen and never scrolls. */
+.time-full .time-game{height:100svh;min-height:0;overflow:hidden}
+.time-view{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;padding:0 16px 16px}
+.time-view[hidden]{display:none}
+
+/* The map of levels */
+.time-levels{width:100%;max-width:980px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:16px;padding:8px 0 24px}
+.time-level{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 10px 12px;border:3px solid transparent;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);font:inherit;color:var(--deep);cursor:pointer}
+.time-level-num{font-size:2rem;font-weight:700;line-height:1.3}
+.time-level-pics{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.time-level-pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.time-level.done{border-color:#8BC17A}
+.time-level.done::after{content:"";position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:50%;background:#5E9E45 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
+.time-level.next{border-color:var(--gold);animation:breathe 1.6s ease-in-out infinite}
+
+/* A round */
+.time-dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:4px 0 2px;min-height:14px}
+.time-dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.time-dot.done{background:#8BC17A}
+.time-dot.now{background:var(--gold);transform:scale(1.3)}
+.time-line{margin:0;padding:4px 12px 8px;min-height:1.7em;font:inherit;font-size:clamp(1.6rem,5vw,2.5rem);font-weight:700;line-height:1.6;color:var(--deep);text-align:center;background:none;border:0;cursor:pointer}
+.time-line.wait,.time-name.wait{visibility:hidden}
+.time-stage{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
+
+/* The places in time order, right to left (the first on the right), and the pictures to put in them. */
+.time-slots,.time-tray{display:grid;grid-template-columns:repeat(var(--cols,3),var(--card,160px));justify-content:center;gap:var(--gap,14px)}
+.time-slots{row-gap:var(--row-gap,10px)}
+.time-slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
+.time-place{position:relative;width:var(--card,160px);height:var(--card,160px);border-radius:20px;border:3px dashed var(--line);background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;color:var(--line);font-weight:700;font-size:calc(var(--card,160px) * .34);line-height:1;transition:border-color .3s ease,box-shadow .3s ease}
+.time-place.next{border-color:var(--gold);color:var(--gold);animation:breathe 1.6s ease-in-out infinite}
+.time-place.full{border:4px solid var(--surface);background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.time-place.full img{display:block;width:100%;height:100%;object-fit:cover}
+.time-place.lit{border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,138,69,.35),var(--shadow);transform:scale(1.04)}
+.time-place .time-num{position:absolute;top:6px;right:6px;min-width:1.6em;padding:0 .3em;border-radius:999px;background:var(--surface);color:var(--deep);font-size:max(14px,calc(var(--card,160px) * .1));line-height:1.6;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.time-name{display:block;width:var(--card,160px);min-height:calc(var(--card,160px) * var(--name,.3));padding:0 2px;font-size:clamp(.95rem,calc(var(--card,160px) * .12),1.7rem);font-weight:700;line-height:1.45;color:var(--deep);text-align:center;animation:rise .3s ease-out}
+.time-name:empty{animation:none}
+
+.time-card{width:var(--card,160px);height:var(--card,160px);padding:0;border:4px solid var(--surface);border-radius:20px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);cursor:grab;touch-action:none;transition:opacity .3s ease}
+.time-card img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.time-card.gone{visibility:hidden}
+.time-card.wrong{opacity:.4}
+.time-card.wobble{animation:time-wobble .45s ease}
+.time-card.dragging{cursor:grabbing}
+@keyframes time-wobble{20%{transform:translateX(-8px) rotate(-2deg)}40%{transform:translateX(8px) rotate(2deg)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+/* A picture on its way to its place, or in the finger. */
+.time-fly{position:fixed;z-index:30;margin:0;padding:0;border:4px solid var(--surface);border-radius:20px;overflow:hidden;background:var(--surface);box-shadow:0 14px 34px rgba(74,52,36,.3);pointer-events:none}
+.time-fly img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* The end of a level */
+.time-done{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.time-praise{margin:0;font-size:clamp(3rem,12vw,5rem);font-weight:700;color:var(--gold);line-height:1.4;animation:rise .4s ease-out}
+.time-bar{display:flex;gap:28px;justify-content:center}
+.time-round{width:clamp(56px,11vmin,84px);height:clamp(56px,11vmin,84px);border-radius:50%;border:0;background:var(--gold);color:#fff;display:grid;place-items:center;box-shadow:var(--shadow);cursor:pointer;padding:0}
+.time-round svg{width:58%;height:58%}
+.time-round.go{background:#5E9E45}
+.time-round[hidden]{display:none}

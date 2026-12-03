@@ -144,6 +144,38 @@ function soundsSlots() {
   return out;
 }
 
+/* The time door قَبْلُ وَبَعْدُ (time-words.js): each step of each sequence that
+   is not said already by another game, in Fusha and, unless the sequence is
+   Fusha only, in Egyptian; and the games' lines. All drafts, for the father to
+   approve before he records them (docs/time-plan.md). */
+function timeSlots() {
+  if (typeof TIME_SEQUENCES === 'undefined') return [];
+  const out = [];
+  for (const s of TIME_SEQUENCES) {
+    const group = `Before and after: level ${s.level}`;
+    s.steps.forEach((step, i) => {
+      if (!step.clip.startsWith('order-')) return; // said already, by the salah door or a game
+      const where = `${s.title}, step ${i + 1} of ${s.steps.length}${s.pending ? ' (its pictures are not made yet)' : ''}`;
+      out.push({ group, file: step.clip, text: step.text, note: `${where} (Fusha)` });
+      if (step.masri && !s.fusha) out.push({ group, file: `${step.clip}-masri`, text: step.masri, note: `${where} (Egyptian: shown and said exactly as written here)` });
+    });
+  }
+  const lines = {
+    first: 'Which first: two pictures, which happens first?',
+    before: 'The missing picture, when the empty place is before the picture: what happens before this?',
+    after: 'The missing picture, when the empty place is after the picture: what happens after this?',
+    order: 'Put the pictures in order',
+    firstly: 'Said before the first step when a sequence is told in order: first',
+    then: 'Said before each middle step when a sequence is told in order: then',
+    lastly: 'Said before the last step when a sequence is told in order: and last',
+  };
+  for (const [key, line] of Object.entries(TIME_LINES)) {
+    out.push({ group: 'Before and after: lines', file: line.clip, text: line.text, note: `${lines[key]} (Fusha)` });
+    out.push({ group: 'Before and after: lines', file: `${line.clip}-masri`, text: line.masri, note: `${lines[key]} (Egyptian: shown and said exactly as written here)` });
+  }
+  return out;
+}
+
 const STATIC_SLOTS = [
   { group: 'Reciter prompts', file: 'read-it', text: 'الْآنَ اقْرَأْهَا أَنْتَ', note: 'After an ayah: now you read it (Fusha)' },
   { group: 'Reciter prompts', file: 'read-it-masri', text: 'دلوقتي اقراها أنت', note: 'After an ayah: now you read it (Egyptian: shown and said exactly as written here)' },
@@ -384,6 +416,7 @@ const STATIC_SLOTS = [
   { group: 'Thinking: رَتِّبِ الدَّوَائِرَ', file: 'circles-line-masri', text: 'رتب الدوائر زي الصورة', note: 'Arrange the circles like the picture (Egyptian, the words the father gave: shown and said exactly as written here)' },
   ...collectSlots(),
   ...soundsSlots(),
+  ...timeSlots(),
 ];
 
 const WORKLET_SOURCE = `
