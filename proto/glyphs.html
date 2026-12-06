@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Letter shapes in Noto Naskh</title>
+<style>
+@font-face { font-family: "Noto Naskh Arabic"; src: url("/public/fonts/NotoNaskhArabic.woff2") format("woff2"); font-weight: 400 700; }
+body { margin: 0; background: #fff; font-family: "Noto Naskh Arabic"; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+/* Every letter in its four shapes, large, on the writing line, to check a
+   plan against what the font really draws. ?set=0..3 picks seven letters. */
+const ALL = [...'ابتثجحخدذرزسشصضطظعغفقكلمنهوية'];
+const JOIN = new Set([...'بتثجحخسشصضطظعغفقكلمنهي']);
+const set = Number(new URLSearchParams(location.search).get('set') || 0);
+const letters = ALL.slice(set * 8, set * 8 + 8);
+const ZWJ = '\u200d';
+const PX = 150, CW = 300, CH = 250;
+(async () => {
+  await document.fonts.load(`700 ${PX}px "Noto Naskh Arabic"`, 'ابتث');
+  const c = document.getElementById('c');
+  c.width = CW * 4 + 80;
+  c.height = CH * letters.length;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, c.width, c.height);
+  const forms = [['alone', (l) => l], ['start', (l) => l + ZWJ], ['middle', (l) => ZWJ + l + ZWJ], ['end', (l) => ZWJ + l]];
+  letters.forEach((l, row) => {
+    const y = row * CH + 150;
+    g.strokeStyle = '#9cf';
+    g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(c.width, y + 0.5); g.stroke();
+    forms.forEach(([name, make], col) => {
+      if (col > 0 && !JOIN.has(l) && name !== 'end') return;
+      const x = c.width - 80 - col * CW - CW / 2;
+      g.font = `700 ${PX}px "Noto Naskh Arabic"`;
+      g.textAlign = 'center';
+      g.direction = 'rtl';
+      g.fillStyle = '#123';
+      g.fillText(make(l), x, y);
+      g.font = '16px sans-serif';
+      g.fillStyle = '#888';
+      g.fillText(name, x, row * CH + 22);
+    });
+    g.strokeStyle = '#ddd';
+    g.strokeRect(0.5, row * CH + 0.5, c.width - 1, CH - 1);
+  });
+  document.title = 'ready';
+})();
+</script>
+</body>
+</html>
