@@ -25,7 +25,7 @@ Built on 2026-12-04 from the father's script and put up on a preview link for hi
 
 His answers to the first draft's questions, as his script gives them: his people only (not his father); on page 8 the Quran's whole answer, «بَلْ فَعَلَهُ كَبِيرُهُمْ هَذَا، فَاسْأَلُوهُمْ إِنْ كَانُوا يَنْطِقُونَ»; on page 12 «حَسْبِيَ» (Bukhari 4564, his last words as he was thrown); the ayah at the end in al-Minshawi's voice.
 
-Pages 8 and 13, and parts of 6, 9 and 10, quote the Quran's words in everyday spelling, as he wrote them. The site's rule keeps Quran text in the Mushaf's spelling, copied from a verified source; as these are a retelling in his words and the last page shows the ayah itself, his spelling was kept. *Your call: page 13's words could be shown in the Mushaf font instead.*
+Pages 8 and 13, and parts of 6, 9 and 10, quote the Quran's words in everyday spelling, as he wrote them. The site's rule keeps Quran text in the Mushaf's spelling, copied from a verified source; as these are a retelling in his words and the last page shows the ayah itself, his spelling was kept, and he confirmed it (2026-12-05: "Keep page 13's spelling as I wrote it").
 
 ## The last page: the ayah
 
