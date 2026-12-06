@@ -66,6 +66,9 @@ Checked at four times the size: every face blank or turned away, women's hair co
 
 ## Recordings
 
+Recorded by the father on 2026-12-06, all fifteen, and live the same day. Their speech sits at -33.4 dB on average, as Zamzam's does; al-Minshawi's clip, first cut with its peak at -3 dBFS, was 16 dB louder than his voice and is now cut to the same level.
+
+
 The title and the fourteen pages in a parent's voice, Fusha only: 15 cards on the Record page under "Story: Ibrahim and the fire". Until they are recorded, each page shows its words inked and stays silent; the last page plays al-Minshawi already.
 
 ## What the sources say (from the first draft)

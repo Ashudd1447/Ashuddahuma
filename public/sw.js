@@ -14,7 +14,7 @@
    costs a quick question per file rather than the whole site again.
    A page asked for with a query (story.html?s=<id>) is found offline even if
    it was never opened online: the saved page without the query is used. */
-const CACHE = 'ashudd-2026-12-06T05:14Z'; // the version: the time of the deploy, stamped by tools/prepare-deploy.py; the home page shows it as a date
+const CACHE = 'ashudd-2026-12-06T18:20Z'; // the version: the time of the deploy, stamped by tools/prepare-deploy.py; the home page shows it as a date
 const FILES = [
   '/',
   '/arabic.html',
@@ -348,6 +348,21 @@ const FILES = [
   '/audio/zamzam-11.wav',
   '/audio/zamzam-12.wav',
   '/audio/zamzam-13.wav',
+  '/audio/ibrahim-title.wav',
+  '/audio/ibrahim-1.wav',
+  '/audio/ibrahim-2.wav',
+  '/audio/ibrahim-3.wav',
+  '/audio/ibrahim-4.wav',
+  '/audio/ibrahim-5.wav',
+  '/audio/ibrahim-6.wav',
+  '/audio/ibrahim-7.wav',
+  '/audio/ibrahim-8.wav',
+  '/audio/ibrahim-9.wav',
+  '/audio/ibrahim-10.wav',
+  '/audio/ibrahim-11.wav',
+  '/audio/ibrahim-12.wav',
+  '/audio/ibrahim-13.wav',
+  '/audio/ibrahim-14.wav',
   '/audio/minshawi-21-69.wav',
   '/audio/fatihah-1.wav',
   '/audio/fatihah-2.wav',

@@ -3,7 +3,8 @@
    1969), and writes when each of its words begins into the story page that
    shows it. Today: Al-Anbiya 21:69, the last page of the story of Ibrahim,
    from File:Sura_Minshawi_21.ogg, into public/audio/minshawi-21-69.wav
-   (22,050 Hz mono, 30 ms fades, the peak at -3 dBFS).
+   (22,050 Hz mono, 30 ms fades, his voice as loud as the father's own story
+   pages, so the last page does not jump out after page 14: see SPEECH).
 
      node tools/cut-minshawi.js        (with the local site on port 5000)
 
@@ -32,6 +33,12 @@ const STEP = 0.01; // s, the loudness frames
 const BEFORE = 0.25; // s of room kept before the voice
 const AFTER = 0.5; // s kept after it, for the echo
 const QUIET = -30; // dB under the stretch's peak: below it is silence
+/* The level of the voice: the mean loudness of its voiced 50 ms frames (those
+   within 20 dB of the loudest), in dB below full scale. The father's own
+   recordings of the two stories sit at -33 to -36 (Ibrahim's fifteen at -33.4
+   on average, 2026-12-06); a first cut brought the peak to -3 dBFS, which put
+   the recitation 16 dB above his voice. */
+const SPEECH = -33.5;
 
 function writeWav(file, samples, rate) {
   const buf = Buffer.alloc(44 + samples.length * 2);
@@ -135,9 +142,16 @@ const decibels = (env) => {
   const x = new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4).slice();
   const fade = Math.round(0.03 * RATE);
   for (let i = 0; i < fade; i++) { x[i] *= i / fade; x[x.length - 1 - i] *= i / fade; }
-  let peak = 0;
-  for (const v of x) peak = Math.max(peak, Math.abs(v));
-  const gain = Math.pow(10, -3 / 20) / peak;
+  const frame = Math.round(0.05 * RATE), levels = [];
+  for (let i = 0; i + frame <= x.length; i += frame) {
+    let e = 0;
+    for (let j = i; j < i + frame; j++) e += x[j] * x[j];
+    levels.push(Math.sqrt(e / frame));
+  }
+  const loudest = Math.max(...levels);
+  const voiced = levels.filter((r) => r > loudest * 0.1);
+  const level = Math.sqrt(voiced.reduce((a, r) => a + r * r, 0) / voiced.length);
+  const gain = Math.pow(10, SPEECH / 20) / level;
   for (let i = 0; i < x.length; i++) x[i] *= gain;
   writeWav(TARGET, x, RATE);
 
