@@ -1046,12 +1046,15 @@ async function init() {
     });
   }
   // A story's text is read from its own file too, so the card says exactly the words on screen.
-  const zamzam = await fetch('stories/zamzam.json').then((response) => response.json()).catch(() => null);
-  if (zamzam) {
+  // A page that is an ayah is recited by a reciter, not recorded here, so it has no card.
+  for (const [id, group] of [['zamzam', 'Story: Ismail and Zamzam'], ['ibrahim', 'Story: Ibrahim and the fire']]) {
+    const story = await fetch(`stories/${id}.json`).then((response) => response.json()).catch(() => null);
+    if (!story) continue;
     const note = 'Fusha only: the words on screen light up as they are spoken, so read exactly these words, slowly and warmly, with a short breath at each comma and full stop';
+    const pages = story.pages.filter((page) => !page.quran);
     slots.push(
-      { group: 'Story: Ismail and Zamzam', file: zamzam.clip, text: zamzam.title, note: `The title page. ${note}` },
-      ...zamzam.pages.map((page, i) => ({ group: 'Story: Ismail and Zamzam', file: page.clip, text: page.text, note: `Page ${i + 1} of ${zamzam.pages.length}. ${note}` })),
+      { group, file: story.clip, text: story.title, note: `The title page. ${note}` },
+      ...pages.map((page, i) => ({ group, file: page.clip, text: page.text, note: `Page ${i + 1} of ${pages.length}. ${note}` })),
     );
   }
   // What is said in the prayer comes from its own file (written from sunnah.com by tools/make-salah.py): never typed here.

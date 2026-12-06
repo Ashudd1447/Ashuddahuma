@@ -18,7 +18,13 @@
    turns the story's sound off for a child who reads alone or a parent who
    reads aloud (the father's request): every page then shows its words inked
    and stays silent, until the sound is turned on again. It lasts for this
-   reading of the story. */
+   reading of the story.
+
+   A page may be an ayah ("quran": "21:69"): its words, written into the file
+   by tools/make-story-quran.py from the Quran.com API, are shown in the
+   Mushaf font with the ayah's number and the surah's name under it, and are
+   timed as the reciter times an ayah (recite.js). Its clip is a reciter's,
+   not the parents'. */
 const story = (() => {
   const SWIPE = 60; // px a finger must travel across the page to turn it
   const HINT_AFTER = 700; // ms after a page ends before the next arrow breathes
@@ -48,6 +54,30 @@ const story = (() => {
   const draw = (p) => {
     el.text.textContent = '';
     el.text.classList.toggle('title', !!p.title);
+    el.text.classList.toggle('ayah-page', !!p.quran);
+    if (p.quran) {
+      /* The words keep the API's characters for the timing; only what is
+         shown goes through mushafText(). */
+      const line = document.createElement('span');
+      line.className = 'ayah-line quran';
+      words = p.words.map((w) => {
+        const span = document.createElement('span');
+        span.className = 'w';
+        span.textContent = mushafText(w);
+        span.dataset.word = w;
+        line.append(span, ' ');
+        return span;
+      });
+      const number = document.createElement('span');
+      number.className = 'ayah-no';
+      number.textContent = mushafText(p.ayah);
+      line.append(number);
+      const surah = document.createElement('span');
+      surah.className = 'ayah-surah quran';
+      surah.textContent = mushafText(p.surah || '');
+      el.text.append(line, surah);
+      return;
+    }
     words = p.text.split(/\s+/).filter(Boolean).map((w, i, all) => {
       const span = document.createElement('span');
       span.className = 'w';
@@ -55,6 +85,11 @@ const story = (() => {
       el.text.append(span, i < all.length - 1 ? ' ' : '');
       return span;
     });
+  };
+  const breaks = () => {
+    const at = new Set();
+    words.forEach((w, i) => { if (/[،,.:؛!؟?»…]$/.test(w.textContent)) at.add(i + 1); });
+    return at;
   };
   const inkAll = () => {
     el.text.classList.add('still');
@@ -114,10 +149,14 @@ const story = (() => {
       el.text.classList.remove('still');
       words.forEach((w) => w.classList.remove('ink'));
       /* A reader pauses at the punctuation, so a pause the timing hears is
-         matched to a comma or a full stop before anywhere else. */
-      const breaks = new Set();
-      words.forEach((w, i) => { if (/[،,.:؛!؟?»…]$/.test(w.textContent)) breaks.add(i + 1); });
-      const times = timing.autoWords(words.map((w) => forTiming(w.textContent)), timing.envelope(decoded), {waqf: true, breaks: breaks});
+         matched to a comma or a full stop before anywhere else. An ayah is
+         timed as the reciter page times one: its own words, and the lam of
+         the name of Allah held as the reciter holds it. */
+      const times = p.times && p.times.length === words.length + 1
+        ? p.times
+        : p.quran
+        ? timing.autoWords(words.map((w) => w.dataset.word), timing.envelope(decoded), {waqf: true, nameMadd: true})
+        : timing.autoWords(words.map((w) => forTiming(w.textContent)), timing.envelope(decoded), {waqf: true, breaks: breaks()});
       let ended = false;
       speaking = true;
       middle('pause');

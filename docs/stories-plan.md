@@ -2,6 +2,8 @@
 
 The stories door on the home page, its shelf (`stories.html`) and the reader (`story.html`, `js/story.js`). Built on 2026-11-24 after the father's answers. This file keeps the decisions, the sources and what is still open.
 
+The second story, Ibrahim عليه السلام and the fire, built from the father's script on 2026-12-04: its script, sources, pictures and the ayah at its end are in `docs/story-ibrahim-fire.md`.
+
 ## Decisions (the father, 2026-11-24)
 
 - **The door:** a book on a stack of other books, so the child sees it is one of the stories. Its cover is titled `إِسْمَاعِيلُ الصَّغِيرُ وَبِئْرُ زَمْزَمَ` and shows the valley at dawn with the spring. The plain valley on its own told nothing of the story; the title does. The next story is not chosen yet.

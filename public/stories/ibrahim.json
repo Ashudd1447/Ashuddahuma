@@ -1,0 +1,107 @@
+{
+ "_note": "The text of the story, the father's own wording (2026-12-04), set here exactly as he sent it; edit only with the parents' say. The title is the father's (2026-12-04). The last page is the ayah itself (Al-Anbiya 21:69), its words written by tools/make-story-quran.py from the Quran.com API and recited by al-Minshawi (minshawi-21-69, cut by tools/cut-minshawi.js, which also writes its word times, in times, from Quran.com's word times for the same recording). The pictures are Recraft Basic drawings with no figure of the prophet; each clip but the last is a Fusha recording of that page, made in record.html.",
+ "id": "ibrahim",
+ "title": "إِبْرَاهِيمُ الْفَتَى وَالنَّارُ",
+ "clip": "ibrahim-title",
+ "picture": "images/stories/ibrahim/cover.webp",
+ "pages": [
+  {
+   "text": "كَانَ إِبْرَاهِيمُ عَلَيْهِ السَّلَامُ فَتًى مُؤْمِنًا، يَعْبُدُ اللَّهَ وَحْدَهُ، وَكَانَ قَوْمُهُ يَعْبُدُونَ أَصْنَامًا صَنَعُوهَا بِأَيْدِيهِمْ.",
+   "picture": "images/stories/ibrahim/1.webp",
+   "clip": "ibrahim-1"
+  },
+  {
+   "text": "سَأَلَهُمْ إِبْرَاهِيمُ: «لِمَاذَا تَعْبُدُونَ أَصْنَامًا لَا تَنْفَعُ وَلَا تَضُرُّ؟»",
+   "picture": "images/stories/ibrahim/2.webp",
+   "clip": "ibrahim-2"
+  },
+  {
+   "text": "قَالُوا: «وَجَدْنَا آبَاءَنَا يَعْبُدُونَهَا!» فَقَالَ: «بَلْ رَبُّكُمُ اللَّهُ، خَالِقُ السَّمَاوَاتِ وَالْأَرْضِ».",
+   "picture": "images/stories/ibrahim/3.webp",
+   "clip": "ibrahim-3"
+  },
+  {
+   "text": "وَفِي يَوْمٍ، خَرَجَ النَّاسُ إِلَى عِيدِهِمْ، وَبَقِيَ إِبْرَاهِيمُ وَحْدَهُ.",
+   "picture": "images/stories/ibrahim/4.webp",
+   "clip": "ibrahim-4"
+  },
+  {
+   "text": "فَذَهَبَ إِلَى أَصْنَامِهِمْ، وَكَسَّرَهَا كُلَّهَا إِلَّا الصَّنَمَ الْكَبِيرَ، وَتَرَكَ الْفَأْسَ مُعَلَّقَةً فِي عُنُقِهِ.",
+   "picture": "images/stories/ibrahim/5.webp",
+   "clip": "ibrahim-5"
+  },
+  {
+   "text": "رَجَعَ النَّاسُ، فَرَأَوْا أَصْنَامَهُمْ مُكَسَّرَةً، فَصَاحُوا: «مَنْ فَعَلَ هَذَا بِآلِهَتِنَا؟!»",
+   "picture": "images/stories/ibrahim/6.webp",
+   "clip": "ibrahim-6"
+  },
+  {
+   "text": "فَقَالُوا: «إِنَّهُ فَتًى اسْمُهُ إِبْرَاهِيمُ!»",
+   "picture": "images/stories/ibrahim/7.webp",
+   "clip": "ibrahim-7"
+  },
+  {
+   "text": "فَسَأَلُوهُ: «أَأَنْتَ فَعَلْتَ هَذَا بِآلِهَتِنَا يَا إِبْرَاهِيمُ؟» فَقَالَ: «بَلْ فَعَلَهُ كَبِيرُهُمْ هَذَا، فَاسْأَلُوهُمْ إِنْ كَانُوا يَنْطِقُونَ!»",
+   "picture": "images/stories/ibrahim/8.webp",
+   "clip": "ibrahim-8"
+  },
+  {
+   "text": "قَالُوا: «أَنْتَ تَعْلَمُ أَنَّهُمْ لَا يَتَكَلَّمُونَ!» فَقَالَ: «أَفَتَعْبُدُونَ مَا لَا يَنْفَعُكُمْ وَلَا يَضُرُّكُمْ؟!»",
+   "picture": "images/stories/ibrahim/9.webp",
+   "clip": "ibrahim-9"
+  },
+  {
+   "text": "فَغَضِبُوا غَضَبًا شَدِيدًا، وَقَالُوا: «حَرِّقُوهُ! وَانْصُرُوا آلِهَتَكُمْ!»",
+   "picture": "images/stories/ibrahim/10.webp",
+   "clip": "ibrahim-10"
+  },
+  {
+   "text": "فَجَمَعُوا حَطَبًا كَثِيرًا، وَأَشْعَلُوا نَارًا عَظِيمَةً، ثُمَّ أَلْقَوْا إِبْرَاهِيمَ فِيهَا!",
+   "picture": "images/stories/ibrahim/11.webp",
+   "clip": "ibrahim-11"
+  },
+  {
+   "text": "فَقَالَ إِبْرَاهِيمُ: «حَسْبِيَ اللَّهُ وَنِعْمَ الْوَكِيلُ».",
+   "picture": "images/stories/ibrahim/12.webp",
+   "clip": "ibrahim-12"
+  },
+  {
+   "text": "فَقَالَ اللَّهُ تَعَالَى: «يَا نَارُ كُونِي بَرْدًا وَسَلَامًا عَلَى إِبْرَاهِيمَ».",
+   "picture": "images/stories/ibrahim/13.webp",
+   "clip": "ibrahim-13"
+  },
+  {
+   "text": "فَأَصْبَحَتِ النَّارُ بَرْدًا وَسَلَامًا عَلَيْهِ، وَحَفِظَ اللَّهُ نَبِيَّهُ إِبْرَاهِيمَ!",
+   "picture": "images/stories/ibrahim/14.webp",
+   "clip": "ibrahim-14"
+  },
+  {
+   "quran": "21:69",
+   "surah": "سُورَةُ ٱلْأَنۢبِيَآءِ",
+   "picture": "images/stories/ibrahim/13.webp",
+   "clip": "minshawi-21-69",
+   "reciter": "al-Minshawi",
+   "words": [
+    "قُلْنَا",
+    "يَـٰنَارُ",
+    "كُونِى",
+    "بَرْدًا",
+    "وَسَلَـٰمًا",
+    "عَلَىٰٓ",
+    "إِبْرَٰهِيمَ"
+   ],
+   "ayah": "٦٩",
+   "times": [
+    0.25,
+    1.17,
+    2.48,
+    3.62,
+    5.13,
+    6.64,
+    8.42,
+    10.82
+   ],
+   "timesNote": "Written by tools/cut-minshawi.js: when each word begins in the clip, then its end, from Quran.com's word times for the same recording (recitation 9), moved by 1.50 s, the shift that matches the two copies' loudness (r = 0.938)."
+  }
+ ]
+}

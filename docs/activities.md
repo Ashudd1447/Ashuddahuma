@@ -23,7 +23,7 @@ The subjects: Quran, Islamic studies, Arabic, Math, Thinking, Science, The world
 | الصَّلَوَاتُ الْخَمْسُ (The five prayers) | `prayers`: `prayers.html` | 5 prayers, then 2 quizzes | 5 | The names of the five prayers and their times of day |
 | الْقِبْلَةُ (The qibla) | `qibla`: `qibla.html` | 3 places, 3 rounds each | 5 | Facing the qibla: the Kaaba, the mihrab, the arrow at home |
 | صَلَاتِي (My prayer) | `pray`: `pray.html` | 2 rak'at, then a quiz | 10 | The positions and words of a two-rak'ah prayer |
-| الْقَصَصُ (Stories) | `story`: `story.html?s=zamzam` | 1 story (Zamzam, 13 pages) | 5 | Prophets' stories, listened to and followed word by word |
+| الْقَصَصُ (Stories) | `story`: `story.html?s=zamzam`, `story.html?s=ibrahim` | 2 stories (Zamzam, 13 pages; Ibrahim and the fire, 14 pages and the ayah 21:69) | 5 | Prophets' stories, listened to and followed word by word |
 
 ## Arabic
 
