@@ -16,25 +16,70 @@
    has (the salah door's stations, the building game's parts): then the text
    is that recording's, exactly.
 
+   `topic`: the title over the round (TIME_TOPICS), its clip order-topic-<id>.
+
    `fusha: true`: the sequence is Fusha only, text and voice, as the salah
    door is (the father, 2026-11-26). `father: true`: one of the six the
    father gave. `pending`: its pictures are not made yet, so the games leave
    it out.
 
    The wording is Claude's; the father let it stand when he had the activity
-   built (2026-12-02). */
+   built (2026-12-02). His second look (2026-12-06) took out the way to the
+   masjid, put school in the day in place of sleep, a hen on her egg before
+   the egg hatches (so the chicken does not come before the egg), the
+   grandmother at her door and then on her sofa (the car stopping at her house
+   could be read as setting off), the old man, and the prayer without the
+   rising from bowing, which looks like the opening takbir. His third look
+   (the same day) put a farm field in place of the grandmother, made the chick
+   الصُّوص, the ages صَبِيٌّ، شَابٌّ، شَيْخٌ (Egyptian طفل، شاب، رجل كبير), and
+   gave every sequence a title, shown and said, that names what is put in
+   order without giving the order away (`topic`, from TIME_TOPICS). His fourth
+   look (that night) took out the prayer with the opening takbir, whose raised
+   hands can be read as the rising from bowing: no sequence shows either. */
+/* The titles over the rounds (the father, 2026-12-06: "a short title on top
+   to tell what we are ordering ... describe the general activity without
+   giving away the answer"). One without `masri` belongs only to sequences
+   that are always said in Fusha. All Claude's drafts. */
+const TIME_TOPICS = {
+  morning: { text: 'الصَّبَاحُ', masri: 'الصبح' },
+  plant: { text: 'النَّبْتَةُ', masri: 'الزرعة' },
+  sun: { text: 'الشَّمْسُ', masri: 'الشمس' },
+  cake: { text: 'الْكَعْكَةُ', masri: 'الكيكة' },
+  success: { text: 'النَّجَاحُ', masri: 'النجاح' },
+  running: { text: 'الْجَرْيُ', masri: 'الجري' },
+  salah: { text: 'الصَّلَاةُ' },
+  wudu: { text: 'الْوُضُوءُ' },
+  masjid: { text: 'بِنَاءُ الْمَسْجِدِ' },
+  bedtime: { text: 'وَقْتُ النَّوْمِ', masri: 'وقت النوم' },
+  butterfly: { text: 'حَيَاةُ الْفَرَاشَةِ', masri: 'حياة الفراشة' },
+  ice: { text: 'الثَّلْجُ', masri: 'التلج' },
+  outside: { text: 'الْخُرُوجُ لِلَّعِبِ', masri: 'الخروج للعب' },
+  land: { text: 'الْأَرْضُ الْعَطْشَى', masri: 'الأرض العطشانة' },
+  laundry: { text: 'الْغَسِيلُ', masri: 'الغسيل' },
+  moon: { text: 'الْقَمَرُ', masri: 'القمر' },
+  meal: { text: 'وَقْتُ الطَّعَامِ', masri: 'وقت الأكل' },
+  archery: { text: 'الرِّمَايَةُ', masri: 'الرماية' },
+  coop: { text: 'فِي قُنِّ الدَّجَاجِ', masri: 'في عشة الفراخ' },
+  juice: { text: 'الْعَصِيرُ', masri: 'العصير' },
+  field: { text: 'فِي الْحَقْلِ', masri: 'في الغيط' },
+  age: { text: 'عُمْرُ الْإِنْسَانِ', masri: 'عمر الإنسان' },
+  factory: { text: 'مَصْنَعُ السَّيَّارَاتِ', masri: 'مصنع العربيات' },
+  wheat: { text: 'رِحْلَةُ الْقَمْحِ', masri: 'رحلة القمح' },
+  prayers: { text: 'أَوْقَاتُ الصَّلَاةِ' },
+};
+
 const TIME_SEQUENCES = [
   /* Level 1: the father's six. */
   {
-    id: 'day', level: 1, father: true, title: 'Waking up, breakfast, sleeping',
+    id: 'day', topic: 'morning', level: 1, father: true, title: 'Waking up, breakfast, going to school',
     steps: [
       { picture: 'time/day-1', text: 'يَسْتَيْقِظُ', masri: 'بيصحى' },
       { picture: 'time/day-2', text: 'يُفْطِرُ', masri: 'بيفطر' },
-      { picture: 'time/day-3', text: 'يَنَامُ', masri: 'بينام' },
+      { picture: 'time/day-3', text: 'يَذْهَبُ إِلَى الْمَدْرَسَةِ', masri: 'بيروح المدرسة' },
     ],
   },
   {
-    id: 'plant', level: 1, father: true, title: 'Planting a seed, watering it, the plant grows',
+    id: 'plant', topic: 'plant', level: 1, father: true, title: 'Planting a seed, watering it, the plant grows',
     steps: [
       { picture: 'time/plant-1', text: 'يَزْرَعُ الْبِذْرَةَ', masri: 'بيزرع البدرة' },
       { picture: 'time/plant-2', text: 'يَسْقِيهَا', masri: 'بيسقيها' },
@@ -42,7 +87,7 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'sun', level: 1, father: true, title: 'Sunrise, noon, sunset, night',
+    id: 'sun', topic: 'sun', level: 1, father: true, title: 'Sunrise, noon, sunset, night',
     steps: [
       { picture: 'time/sun-1', text: 'شُرُوقُ الشَّمْسِ', masri: 'الشمس بتطلع' },
       { picture: 'time/sun-2', text: 'الظُّهْرُ', masri: 'الضهر' },
@@ -51,15 +96,15 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'cake', level: 1, father: true, title: 'Uncooked food, the oven, cooked food',
+    id: 'cake', topic: 'cake', level: 1, father: true, title: 'Mixing the dough, the oven (the father puts it in), the cake',
     steps: [
-      { picture: 'time/cake-1', text: 'يَخْلِطُ', masri: 'بيخلط' },
+      { picture: 'time/cake-1', text: 'يَخْلِطُ الْعَجِينَ', masri: 'بيخلط العجينة' },
       { picture: 'time/cake-2', text: 'فِي الْفُرْنِ', masri: 'في الفرن' },
       { picture: 'time/cake-3', text: 'نَضِجَتِ الْكَعْكَةُ', masri: 'الكيكة استوت' },
     ],
   },
   {
-    id: 'study', level: 1, father: true, title: 'Study, test, prize',
+    id: 'study', topic: 'success', level: 1, father: true, title: 'Study, test, prize',
     steps: [
       { picture: 'time/study-1', text: 'يُذَاكِرُ', masri: 'بيذاكر' },
       { picture: 'time/study-2', text: 'الِامْتِحَانُ', masri: 'الامتحان' },
@@ -67,7 +112,7 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'race', level: 1, father: true, title: 'Training, the race, the winner',
+    id: 'race', topic: 'running', level: 1, father: true, title: 'Training, the race, the winner',
     steps: [
       { picture: 'time/race-1', text: 'يَتَدَرَّبُ', masri: 'بيتمرن' },
       { picture: 'time/race-2', text: 'السِّبَاقُ', masri: 'السباق' },
@@ -77,15 +122,15 @@ const TIME_SEQUENCES = [
 
   /* Level 2: three steps; the prayer and wudu as the salah door shows them. */
   {
-    id: 'salah-a', level: 2, fusha: true, title: 'The prayer: takbir, bowing, prostration',
+    id: 'salah-a', topic: 'salah', level: 2, fusha: true, title: 'The prayer: standing, bowing, prostration',
     steps: [
-      { picture: 'salah/takbir', text: 'تَكْبِيرَةُ الْإِحْرَامِ', clip: 'station-takbir' },
+      { picture: 'salah/qiyam', text: 'الْقِيَامُ', clip: 'station-qiyam' },
       { picture: 'salah/ruku', text: 'الرُّكُوعُ', clip: 'station-ruku' },
       { picture: 'salah/sujud', text: 'السُّجُودُ', clip: 'station-sujud' },
     ],
   },
   {
-    id: 'wudu-a', level: 2, fusha: true, title: 'Wudu: the hands, the face, the feet',
+    id: 'wudu-a', topic: 'wudu', level: 2, fusha: true, title: 'Wudu: the hands, the face, the feet',
     steps: [
       { picture: 'salah/wudu-hands', text: 'أَغْسِلُ كَفَّيَّ', clip: 'wudu-hands' },
       { picture: 'salah/wudu-face', text: 'أَغْسِلُ وَجْهِي', clip: 'wudu-face' },
@@ -93,7 +138,7 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'masjid-a', level: 2, title: 'Building the masjid: foundation, walls, dome',
+    id: 'masjid-a', topic: 'masjid', level: 2, title: 'Building the masjid: foundation, walls, dome',
     steps: [
       { picture: 'time/masjid-1', text: 'الْأَسَاسُ', clip: 'part-foundation' },
       { picture: 'time/masjid-2', text: 'الْجُدْرَانُ', clip: 'part-walls' },
@@ -101,7 +146,7 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'bedtime', level: 2, title: 'Bedtime: teeth, du\'a, sleep on the right side',
+    id: 'bedtime', topic: 'bedtime', level: 2, title: 'Bedtime: teeth, du\'a, sleep on the right side',
     steps: [
       { picture: 'day/teeth', text: 'يُنَظِّفُ أَسْنَانَهُ', masri: 'بيغسل سنانه' },
       { picture: 'day/bed', text: 'يَدْعُو قَبْلَ النَّوْمِ', masri: 'بيدعي قبل ما ينام' },
@@ -109,7 +154,7 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'butterfly', level: 2, title: 'Caterpillar, chrysalis, butterfly',
+    id: 'butterfly', topic: 'butterfly', level: 2, title: 'Caterpillar, chrysalis, butterfly',
     steps: [
       { picture: 'time/butterfly-1', text: 'الْيَرَقَةُ', masri: 'الدودة' },
       { picture: 'time/butterfly-2', text: 'الشَّرْنَقَةُ', masri: 'الشرنقة' },
@@ -117,7 +162,7 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'ice', level: 2, title: 'Ice melts into water',
+    id: 'ice', topic: 'ice', level: 2, title: 'Ice melts into water',
     steps: [
       { picture: 'time/ice-1', text: 'مُكَعَّبُ الثَّلْجِ', masri: 'مكعب التلج' },
       { picture: 'time/ice-2', text: 'يَذُوبُ', masri: 'بيدوب' },
@@ -127,7 +172,7 @@ const TIME_SEQUENCES = [
 
   /* Level 3: three steps from everyday life. */
   {
-    id: 'shoes', level: 3, title: 'Socks, shoes, out to play',
+    id: 'shoes', topic: 'outside', level: 3, title: 'Socks, shoes, out to play',
     steps: [
       { picture: 'time/shoes-1', text: 'يَلْبَسُ الْجَوْرَبَ', masri: 'بيلبس الشراب' },
       { picture: 'time/shoes-2', text: 'يَلْبَسُ الْحِذَاءَ', masri: 'بيلبس الجزمة' },
@@ -135,7 +180,7 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'rain', level: 3, title: 'Dry land, rain, the land turns green',
+    id: 'rain', topic: 'land', level: 3, title: 'Dry land, rain, the land turns green',
     steps: [
       { picture: 'time/rain-1', text: 'أَرْضٌ جَافَّةٌ', masri: 'أرض ناشفة' },
       { picture: 'time/rain-2', text: 'الْمَطَرُ', masri: 'المطر' },
@@ -143,7 +188,7 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'laundry', level: 3, title: 'Dirty clothes, the washing machine running, clean clothes',
+    id: 'laundry', topic: 'laundry', level: 3, title: 'Dirty clothes, the washing machine running, clean clothes',
     steps: [
       { picture: 'time/laundry-1', text: 'مَلَابِسُ مُتَّسِخَةٌ', masri: 'هدوم وسخة' },
       { picture: 'time/laundry-2', text: 'فِي الْغَسَّالَةِ', masri: 'في الغسالة' },
@@ -151,7 +196,7 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'moon', level: 3, title: 'The moon grows: crescent, gibbous, full',
+    id: 'moon', topic: 'moon', level: 3, title: 'The moon grows: crescent, gibbous, full',
     steps: [
       { picture: 'time/moon-1', text: 'الْهِلَالُ', masri: 'الهلال' },
       { picture: 'time/moon-2', text: 'الْقَمَرُ الْأَحْدَبُ', masri: 'القمر قرّب يبقى بدر' },
@@ -159,7 +204,7 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'meal', level: 3, title: 'Wash the hands, eat with the right hand, take the plate away',
+    id: 'meal', topic: 'meal', level: 3, title: 'Wash the hands, eat with the right hand, take the plate away',
     steps: [
       { picture: 'time/meal-1', text: 'يَغْسِلُ يَدَيْهِ', masri: 'بيغسل إيديه' },
       { picture: 'time/meal-2', text: 'يَأْكُلُ بِيَمِينِهِ', masri: 'بياكل بإيده اليمين' },
@@ -167,7 +212,7 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'archery', level: 3, title: 'Archery: draw, shoot, hit',
+    id: 'archery', topic: 'archery', level: 3, title: 'Archery: draw, shoot, hit',
     steps: [
       { picture: 'time/archery-1', text: 'يَشُدُّ الْقَوْسَ', masri: 'بيشد القوس' },
       { picture: 'time/archery-2', text: 'يَرْمِي السَّهْمَ', masri: 'بيرمي السهم' },
@@ -177,32 +222,15 @@ const TIME_SEQUENCES = [
 
   /* Level 4: four steps. */
   {
-    id: 'masjid-go', level: 4, fusha: true, title: 'The adhan, wudu, walking to the masjid, the prayer in congregation (the father, the imam)',
+    id: 'egg', topic: 'coop', level: 4, title: 'The hen on her egg, the egg hatches, the chick',
     steps: [
-      { picture: 'time/masjid-go-1', text: 'الْأَذَانُ', clip: 'sound-name-adhan' },
-      { picture: 'time/masjid-go-2', text: 'يَتَوَضَّأُ' },
-      { picture: 'time/masjid-go-3', text: 'يَمْشِي إِلَى الْمَسْجِدِ' },
-      { picture: 'time/masjid-go-4', text: 'صَلَاةُ الْجَمَاعَةِ' },
+      { picture: 'time/egg-1', text: 'الدَّجَاجَةُ تَبِيضُ', masri: 'الفرخة بتبيض' },
+      { picture: 'time/egg-2', text: 'تَفْقِسُ الْبَيْضَةُ', masri: 'البيضة بتفقس' },
+      { picture: 'time/egg-3', text: 'الصُّوصُ', masri: 'الكتكوت' },
     ],
   },
   {
-    id: 'egg', level: 4, title: 'Egg, chick, hen',
-    steps: [
-      { picture: 'time/egg-1', text: 'الْبَيْضَةُ', masri: 'البيضة' },
-      { picture: 'time/egg-2', text: 'الْكَتْكُوتُ', masri: 'الكتكوت' },
-      { picture: 'time/egg-3', text: 'الدَّجَاجَةُ', masri: 'الفرخة' },
-    ],
-  },
-  {
-    id: 'salah-b', level: 4, fusha: true, title: 'The prayer: bowing, rising, prostration',
-    steps: [
-      { picture: 'salah/ruku', text: 'الرُّكُوعُ', clip: 'station-ruku' },
-      { picture: 'salah/itidal', text: 'الرَّفْعُ مِنَ الرُّكُوعِ', clip: 'station-itidal' },
-      { picture: 'salah/sujud', text: 'السُّجُودُ', clip: 'station-sujud' },
-    ],
-  },
-  {
-    id: 'juice', level: 4, title: 'Oranges, squeezing, drinking with the right hand',
+    id: 'juice', topic: 'juice', level: 4, title: 'Oranges, squeezing, drinking with the right hand',
     steps: [
       { picture: 'time/juice-1', text: 'الْبُرْتُقَالُ', masri: 'البرتقان' },
       { picture: 'time/juice-2', text: 'يَعْصِرُهُ', masri: 'بيعصره' },
@@ -210,25 +238,25 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'car', level: 4, title: "The seat belt, arriving at the grandmother's, greeting her",
+    id: 'farm', topic: 'field', level: 4, title: 'The field: plowing, sowing, picking the corn',
     steps: [
-      { picture: 'time/car-1', text: 'يَرْبِطُ حِزَامَ الْأَمَانِ', masri: 'بيربط الحزام' },
-      { picture: 'time/car-2', text: 'يَصِلُ إِلَى بَيْتِ جَدَّتِهِ', masri: 'بيوصل بيت أنَّه' },
-      { picture: 'time/car-3', text: 'يُسَلِّمُ عَلَى جَدَّتِهِ', masri: 'بيسلّم على أنَّه' },
+      { picture: 'time/farm-1', text: 'يَحْرُثُ الْأَرْضَ', masri: 'بيحرت الأرض' },
+      { picture: 'time/farm-2', text: 'يَزْرَعُ الْبُذُورَ', masri: 'بيزرع البدور' },
+      { picture: 'time/farm-3', text: 'يَجْمَعُ الذُّرَةَ', masri: 'بيجمع الدرة' },
     ],
   },
 
   /* Level 5: four and five steps. */
   {
-    id: 'growing', level: 5, title: 'A baby, a young man, a grandfather',
+    id: 'growing', topic: 'age', level: 5, title: 'A boy, a young man, an old man',
     steps: [
-      { picture: 'time/growing-1', text: 'الرَّضِيعُ', masri: 'النونو' },
-      { picture: 'time/growing-2', text: 'الشَّابُّ', masri: 'الشاب' },
-      { picture: 'time/growing-3', text: 'الْجَدُّ', masri: 'الجد' },
+      { picture: 'time/growing-1', text: 'صَبِيٌّ', masri: 'طفل' },
+      { picture: 'time/growing-2', text: 'شَابٌّ', masri: 'شاب' },
+      { picture: 'time/growing-3', text: 'شَيْخٌ', masri: 'رجل كبير' },
     ],
   },
   {
-    id: 'factory', level: 5, title: 'The car factory: chassis, body, wheels',
+    id: 'factory', topic: 'factory', level: 5, title: 'The car factory: chassis, body, wheels',
     steps: [
       { picture: 'time/factory-1', text: 'الْهَيْكَلُ', clip: 'car-chassis' },
       { picture: 'time/factory-2', text: 'جِسْمُ السَّيَّارَةِ', clip: 'car-body' },
@@ -236,7 +264,7 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'bread', level: 5, title: 'Wheat, flour, bread',
+    id: 'bread', topic: 'wheat', level: 5, title: 'Wheat, flour, bread',
     steps: [
       { picture: 'time/bread-1', text: 'الْقَمْحُ', masri: 'القمح' },
       { picture: 'time/bread-2', text: 'الدَّقِيقُ', masri: 'الدقيق' },
@@ -245,7 +273,7 @@ const TIME_SEQUENCES = [
   },
 
   {
-    id: 'prayers', level: 5, fusha: true, title: 'Three of the prayers of the day: Fajr, Dhuhr, Maghrib',
+    id: 'prayers', topic: 'prayers', level: 5, fusha: true, title: 'Three of the prayers of the day: Fajr, Dhuhr, Maghrib',
     steps: [
       { picture: 'salah/time-fajr', text: 'صَلَاةُ الْفَجْرِ', clip: 'prayer-fajr' },
       { picture: 'salah/time-dhuhr', text: 'صَلَاةُ الظُّهْرِ', clip: 'prayer-dhuhr' },
@@ -253,7 +281,7 @@ const TIME_SEQUENCES = [
     ],
   },
   {
-    id: 'salah-c', level: 5, fusha: true, title: 'The end of the prayer: prostration, tashahhud, salam',
+    id: 'salah-c', topic: 'salah', level: 5, fusha: true, title: 'The end of the prayer: prostration, tashahhud, salam',
     steps: [
       { picture: 'salah/sujud', text: 'السُّجُودُ', clip: 'station-sujud' },
       { picture: 'salah/tashahhud', text: 'التَّشَهُّدُ', clip: 'station-tashahhud' },
@@ -262,28 +290,15 @@ const TIME_SEQUENCES = [
   },
 ].map((sequence) => ({
   ...sequence,
+  topic: { id: sequence.topic, ...TIME_TOPICS[sequence.topic], clip: `order-topic-${sequence.topic}` },
   steps: sequence.steps.map((step, i) => ({ ...step, clip: step.clip || `order-${sequence.id}-${i + 1}` })),
 }));
 
-/* What the games say (drafts). The joining words are said between the
-   steps' names when a sequence is told in order: «أَوَّلًا … ثُمَّ … وَأَخِيرًا …». */
+/* The line the game says at the first round of a level and when it is tapped (a draft). */
 const TIME_LINES = {
-  first: { text: 'أَيُّهُمَا يَحْدُثُ أَوَّلًا؟', masri: 'أنهي اللي بيحصل الأول؟', clip: 'order-first' },
-  before: { text: 'مَاذَا يَحْدُثُ قَبْلَ هَذَا؟', masri: 'إيه اللي بيحصل قبل ده؟', clip: 'order-before' },
-  after: { text: 'مَاذَا يَحْدُثُ بَعْدَ هَذَا؟', masri: 'إيه اللي بيحصل بعد ده؟', clip: 'order-after' },
-  order: { text: 'رَتِّبِ الصُّوَرَ', masri: 'رتّب الصور', clip: 'order-order' },
-  firstly: { text: 'أَوَّلًا', masri: 'الأول', clip: 'order-firstly' },
-  then: { text: 'ثُمَّ', masri: 'وبعدين', clip: 'order-then' },
-  lastly: { text: 'وَأَخِيرًا', masri: 'وفي الآخر', clip: 'order-lastly' },
-};
-
-/* The three games of the door, by the ?g= of order.html. */
-const TIME_GAMES = {
-  first: { title: 'أَيُّهُمَا أَوَّلًا؟', line: 'first' },
-  near: { title: 'الصُّورَةُ النَّاقِصَةُ', line: 'before' },
-  all: { title: 'رَتِّبِ الصُّوَرَ', line: 'order' },
+  order: { text: 'رَتِّبِ الصُّوَرَ', masri: 'رتّب الصور', clip: 'order-line' },
 };
 
 const TIME_LEVELS = [1, 2, 3, 4, 5].map((n) => TIME_SEQUENCES.filter((s) => s.level === n));
 
-if (typeof module !== 'undefined') module.exports = { TIME_SEQUENCES, TIME_LINES, TIME_GAMES, TIME_LEVELS };
+if (typeof module !== 'undefined') module.exports = { TIME_SEQUENCES, TIME_TOPICS, TIME_LINES, TIME_LEVELS };

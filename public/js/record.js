@@ -144,34 +144,41 @@ function soundsSlots() {
   return out;
 }
 
-/* The time door قَبْلُ وَبَعْدُ (time-words.js): each step of each sequence that
-   is not said already by another game, in Fusha and, unless the sequence is
-   Fusha only, in Egyptian; and the games' lines. All drafts, for the father to
-   approve before he records them (docs/time-plan.md). */
+/* التَّرْتِيبُ, on the door الْوَقْتُ وَالزَّمَنُ (time-words.js): each step of each
+   sequence that is not said already by another game, in Fusha and, unless the
+   sequence is Fusha only, in Egyptian; and the game's line. Claude's wording,
+   which the father let stand (docs/time-plan.md). */
 function timeSlots() {
   if (typeof TIME_SEQUENCES === 'undefined') return [];
   const out = [];
   for (const s of TIME_SEQUENCES) {
-    const group = `Before and after: level ${s.level}`;
+    const group = `Ordering (التَّرْتِيبُ): level ${s.level}`;
     s.steps.forEach((step, i) => {
       if (!step.clip.startsWith('order-')) return; // said already, by the salah door or a game
-      const where = `${s.title}, step ${i + 1} of ${s.steps.length}${s.pending ? ' (its pictures are not made yet)' : ''}`;
+      const where = `${s.title}, picture ${i + 1} of ${s.steps.length}, said as the child puts it in its place`;
       out.push({ group, file: step.clip, text: step.text, note: `${where} (Fusha)` });
       if (step.masri && !s.fusha) out.push({ group, file: `${step.clip}-masri`, text: step.masri, note: `${where} (Egyptian: shown and said exactly as written here)` });
     });
   }
+  // The titles over the rounds, each once (the three prayer sequences share theirs).
+  const topics = new Map();
+  for (const s of TIME_SEQUENCES) {
+    const t = topics.get(s.topic.clip) || { topic: s.topic, titles: [], egyptian: false };
+    t.titles.push(s.title);
+    if (!s.fusha && s.topic.masri) t.egyptian = true;
+    topics.set(s.topic.clip, t);
+  }
+  for (const { topic, titles, egyptian } of topics.values()) {
+    const where = `The title over the round, said as it opens: ${titles.join('; ')}`;
+    out.push({ group: 'Ordering (التَّرْتِيبُ): titles', file: topic.clip, text: topic.text, note: `${where} (Fusha)` });
+    if (egyptian) out.push({ group: 'Ordering (التَّرْتِيبُ): titles', file: `${topic.clip}-masri`, text: topic.masri, note: `${where} (Egyptian: shown and said exactly as written here)` });
+  }
   const lines = {
-    first: 'Which first: two pictures, which happens first?',
-    before: 'The missing picture, when the empty place is before the picture: what happens before this?',
-    after: 'The missing picture, when the empty place is after the picture: what happens after this?',
-    order: 'Put the pictures in order',
-    firstly: 'Said before the first step when a sequence is told in order: first',
-    then: 'Said before each middle step when a sequence is told in order: then',
-    lastly: 'Said before the last step when a sequence is told in order: and last',
+    order: 'Said after the title at the first round of a level, and when the line is tapped: put the pictures in order',
   };
   for (const [key, line] of Object.entries(TIME_LINES)) {
-    out.push({ group: 'Before and after: lines', file: line.clip, text: line.text, note: `${lines[key]} (Fusha)` });
-    out.push({ group: 'Before and after: lines', file: `${line.clip}-masri`, text: line.masri, note: `${lines[key]} (Egyptian: shown and said exactly as written here)` });
+    out.push({ group: 'Ordering (التَّرْتِيبُ): line', file: line.clip, text: line.text, note: `${lines[key]} (Fusha)` });
+    out.push({ group: 'Ordering (التَّرْتِيبُ): line', file: `${line.clip}-masri`, text: line.masri, note: `${lines[key]} (Egyptian: shown and said exactly as written here)` });
   }
   return out;
 }
