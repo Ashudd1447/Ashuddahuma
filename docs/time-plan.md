@@ -100,6 +100,7 @@ The Record page now has 170 cards under "Ordering (التَّرْتِيبُ)": 1
 - **A true pair**: both pictures had two right shoes. A left and a right shoe look alike from the side, so the shoe picture is seen from the front now, the two shoes plainly mirror images; in the sock picture they wait side by side, toes forward.
 - **One voice at a time**: three pictures tapped quickly said their three names one after another. Now nothing is taken while anything is being said: a picture, the title, the line or a placed picture waits until the voice has ended ("Fix this systematically").
 - **The lock seen** (the same night): a second tap that did nothing "feels like the app is broken". While the voice speaks, the pictures in the tray fade to grey and the place to fill stops breathing; a speaker pulses beside what is being said (the title, the line, the name under the picture just placed); a tap on a faded picture makes that speaker bounce, with no buzzer. When the voice ends the pictures come back in full color.
+- **The lock taken back** (2026-12-07): carried to every older game, the lock held the screen too long in too many places. He chose to lock only where one tap sets a sequence of sounds playing (a count aloud), and to return this game to the site's first rule: a new tap cuts the voice of the one before, never queuing behind it. The general lock is kept on the branch `voice-lock-universal`.
 
 ## The game
 

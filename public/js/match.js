@@ -14,6 +14,14 @@
    the English names (en-1 …), which the father records; nothing English is
    ever written. After the last round: أحسنت.
 
+   A group counted aloud runs to its end (the father, 2026-12-07: tapping
+   one group after another, his son heard «وَاحِد» over and over, each tap
+   cutting the count before and starting its own). While it counts, the
+   other groups fade to grey and wait, a speaker pulses on the corner of the
+   group being counted, and a tap on a group makes it bounce (sound.lock).
+   The numbers stay live: a tap on one, or one picked up, cuts the count and
+   says its name, as any single clip a tap sets playing does.
+
    The hands are pictures (images/hands); chairs and the cards' art are drawn
    here; every other picture is the books' own clip art (sheets/img).
    numbers.html loads this file too, to draw the two cards and mark a finished
@@ -380,7 +388,7 @@
     tray.className = 'mt-tray';
     const cards = round.groups.map((g, i) => {
       const card = document.createElement('div');
-      card.className = 'mt-card';
+      card.className = 'mt-card voice-wait';
       card.dataset.i = i;
       const badge = document.createElement('div');
       badge.className = 'mt-badge';
@@ -540,9 +548,14 @@
     openRound(0);
   }
 
-  /* Counting a group aloud: each thing lights as its number is said. */
+  /* Counting a group aloud: each thing lights as its number is said. The
+     count holds the voice until its last number (sound.lock): another group
+     waits for it. */
+  let countHeld = null;
   function stopCounting() {
     counting += 1;
+    if (countHeld) countHeld();
+    countHeld = null;
     document.querySelectorAll('.mt-lit').forEach((node) => node.classList.remove('mt-lit'));
   }
 
@@ -552,10 +565,16 @@
     const items = card.kind === 'hands'
       ? [...card.things.querySelectorAll('.mt-finger')].sort((a, b) => a.dataset.i - b.dataset.i)
       : [...card.things.children];
+    const held = sound.lock ? sound.lock(card.node, { corner: true }) : () => {};
+    countHeld = held;
     for (let k = 0; k < items.length; k++) {
       if (mine !== counting) return;
       items[k].classList.add('mt-lit');
       await Promise.race([Promise.all([sayName(k + 1), wait(STEP)]), wait(PATIENCE)]);
+    }
+    if (countHeld === held) {
+      countHeld = null;
+      held();
     }
     await wait(LIT);
     if (mine === counting) stopCounting();
@@ -608,6 +627,7 @@
       const tile = view.tiles[Number(tileNode.dataset.i)];
       event.preventDefault();
       if (tile.placed) {
+        stopCounting();
         sayName(tile.n);
         return;
       }
@@ -625,6 +645,8 @@
     }
     if (cardNode) {
       event.preventDefault();
+      // While a group is counted, another waits for it (and the same one is not started again).
+      if (sound.listenFirst && sound.listenFirst(event)) return;
       count(view.cards[Number(cardNode.dataset.i)]);
     }
   }
@@ -705,7 +727,10 @@
     slot.addEventListener('pointercancel', (event) => drop(event, true));
     slot.addEventListener('contextmenu', (event) => event.preventDefault());
     slot.addEventListener('dragstart', (event) => event.preventDefault());
-    $('line').addEventListener('click', () => sound.say(TEXT.line.clip));
+    $('line').addEventListener('click', () => {
+      stopCounting();
+      sound.say(TEXT.line.clip);
+    });
     $('again').addEventListener('click', startBatch);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden || !drag) return;

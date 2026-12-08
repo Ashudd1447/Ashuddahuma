@@ -70,16 +70,3 @@
 .time-round svg{width:58%;height:58%}
 .time-round.go{background:#5E9E45}
 .time-round[hidden]{display:none}
-
-/* The voice's lock, seen (the father, 2026-12-06): while anything is said the
-   pictures waiting in the tray fade to grey, and come back when it ends; the
-   text being said has a pulsing speaker beside it, which bounces when a faded
-   picture is tapped. */
-.time-card{transition:opacity .3s ease,filter .3s ease}
-.time-hush .time-tray .time-card{opacity:.4;filter:grayscale(.7);cursor:default}
-.saying::after{content:"";display:inline-block;width:.85em;height:.85em;margin-inline-start:.3em;vertical-align:-.08em;background:var(--gold);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 8.5h3.5L21 4v16l-4.5-4.5H13z'/%3E%3Cpath d='M9.5 9a4.2 4.2 0 0 0 0 6M6.2 6.2a8.2 8.2 0 0 0 0 11.6' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 8.5h3.5L21 4v16l-4.5-4.5H13z'/%3E%3Cpath d='M9.5 9a4.2 4.2 0 0 0 0 6M6.2 6.2a8.2 8.2 0 0 0 0 11.6' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;animation:time-say 1s ease-in-out infinite}
-.saying.nudge::after{animation:time-nudge .5s ease,time-say 1s ease-in-out .5s infinite}
-.time-name.saying::after{width:1.15em;height:1.15em;vertical-align:-.22em}
-.time-hush .time-place.next{animation:none}
-@keyframes time-say{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
-@keyframes time-nudge{0%{transform:scale(1)}35%{transform:scale(1.9)}70%{transform:scale(.85)}100%{transform:scale(1)}}

@@ -44,16 +44,15 @@
    screen settles before its first sound, no sound starts before the one
    before it has ended, and a finished round is held before the next. A clip
    not recorded yet stays silent for as long as a recorded one would take.
-   And while anything is being said, no tap is taken (his rule of
-   2026-12-06, when three pictures tapped quickly said their three names one
-   after another): a picture, the title, the line or a placed picture waits
-   until the voice has ended; only the arrows, which stop it, still work.
-   The lock is seen, so it never feels like a fault (his word the same
-   night): the pictures waiting in the tray fade to grey while the voice
-   speaks and come back in full color when it ends; a speaker beside what is
-   being said (the title, the line, the name under a picture) pulses while
-   it is said; and a tap on a faded picture makes that speaker bounce, with
-   no buzzer, as a wrong answer would have.
+   What a tap sets saying (a picture's name as it lands, a placed picture
+   tapped, the title or the line tapped) cuts whatever is being said and is
+   said at once, as everywhere on the site: clips never queue. They once did
+   here, and three pictures tapped quickly said their three names one after
+   another (the father, 2026-12-06). A lock that made a tap wait for the
+   voice, seen as a grey tray and a pulsing speaker, was tried that night and
+   taken back on 2026-12-07: it held the screen too long. It is kept on the
+   branch voice-lock-universal, and the site now locks only where one tap
+   sets a sequence of sounds playing (a count aloud: sound.lock).
 
    On localhost, window.orderGame. */
 (() => {
@@ -118,55 +117,37 @@
   let token = 0; // each new round or screen; what an older one planned is dropped
   let talk = Promise.resolve();
   let eg = false; // this round speaks Egyptian
-  let speaking = false; // something is being said (or a clip not recorded yet holds its place)
-  const root = document.querySelector('.time-game');
-  let saying = null; // the text whose words are being said, with its speaker
-
-  /* The lock, seen: the tray fades while anything is said. */
-  function lock(on) {
-    speaking = on;
-    root.classList.toggle('time-hush', on);
-    if (!on) mark(null);
-  }
-  /* The speaker beside the text being said. */
-  function mark(el) {
-    if (saying === el) return;
-    if (saying) saying.classList.remove('saying', 'nudge');
-    saying = el;
-    if (el) el.classList.add('saying');
-  }
-  /* A tap while the voice speaks: its speaker bounces ("listen first"). */
-  function nudge() {
-    const el = saying || $('topic');
-    el.classList.remove('nudge');
-    void el.offsetWidth;
-    el.classList.add('nudge');
-  }
+  let voice = 0; // what a tap sets saying cuts the voice: what was waiting to be said is dropped
 
   const textOf = (entry) => (eg ? entry.masri || egyptian[entry.clip] : entry.text);
   /* Says a clip after whatever is being said has ended and a gap has passed.
      `kind` sets how long a clip not recorded yet holds its place. */
-  function say(clip, kind, gap = PACE.gap, el = null) {
+  function say(clip, kind, gap = PACE.gap) {
     const mine = token;
+    const spoken = voice;
+    const still = () => mine === token && spoken === voice;
     talk = talk.then(async () => {
-      if (mine !== token) return;
-      if (el) mark(el);
+      if (!still()) return;
       const name = eg ? `${clip}-masri` : clip;
       const buffer = await sound.buffer(name);
-      if (mine !== token) return;
+      if (!still()) return;
       if (buffer) await sound.play(name);
       else await wait(PACE.least[kind]);
-      if (mine === token && gap) await wait(gap);
+      if (still() && gap) await wait(gap);
     });
-    const mine2 = talk;
-    lock(true);
-    mine2.then(() => { if (talk === mine2) lock(false); });
     return talk;
+  }
+  /* What a tap sets saying: whatever is being said, or waits to be, is cut, and this is said now. */
+  function sayNow(clip, kind, gap = PACE.gap) {
+    voice += 1;
+    talk = Promise.resolve();
+    sound.stop();
+    return say(clip, kind, gap);
   }
   function hush() {
     token += 1;
+    voice += 1;
     talk = Promise.resolve();
-    lock(false);
     sound.stop();
   }
 
@@ -242,7 +223,6 @@
 
   async function play() {
     hush();
-    lock(true); // until the title has been said
     const mine = token;
     // Always from its start, so one returned to by an arrow is played again.
     rounds[at] = { ...plan(rounds[at].sequence), solved: rounds[at].solved };
@@ -256,12 +236,11 @@
     eg = await dialectFor(round.sequence);
     if (mine !== token) return;
     dress();
-    mark($('topic')); // the title's speaker shows while the screen settles
     await wait(PACE.settle);
     if (mine !== token) return;
     // The title at every round; the line after it at the first round of a level.
-    say(round.sequence.topic.clip, 'line', PACE.gap, $('topic'));
-    if (at === 0) await say(LINE.clip, 'line', PACE.gap, $('line'));
+    say(round.sequence.topic.clip, 'line', PACE.gap);
+    if (at === 0) await say(LINE.clip, 'line', PACE.gap);
   }
 
   /* The texts of the round, in its dialect. */
@@ -292,8 +271,7 @@
       slot.className = 'time-slot';
       slot.innerHTML = `<div class="time-place">${arabic(i + 1)}</div><span class="time-name"></span>`;
       slot.querySelector('.time-place').addEventListener('click', () => {
-        if (speaking) { nudge(); return; }
-        if (place.shown && !busy) say(place.step.clip, 'name', 0, slot.querySelector('.time-name'));
+        if (place.shown && !busy) sayNow(place.step.clip, 'name', 0);
       });
       slots.append(slot);
     });
@@ -328,7 +306,7 @@
     box.innerHTML = `<img src="${picture(place.step)}" alt=""><span class="time-num">${arabic(i + 1)}</span>`;
     place.shown = true;
     $('slots').children[i].querySelector('.time-name').textContent = textOf(place.step);
-    say(place.step.clip, 'name', PACE.gap, $('slots').children[i].querySelector('.time-name'));
+    sayNow(place.step.clip, 'name', PACE.gap);
   }
 
   /* ---------- moving a picture ---------- */
@@ -351,7 +329,7 @@
 
   /* A picture is offered to the place that is next. */
   async function offer(card, fly) {
-    if (busy || speaking) {
+    if (busy) {
       if (fly) { await glide(fly, card.getBoundingClientRect()); fly.remove(); card.classList.remove('gone'); }
       return;
     }
@@ -368,7 +346,6 @@
     const mine = token;
     const last = i === round.places.length - 1;
     round.places[i].taken = true;
-    lock(true); // from the tap: its name is said when it lands
     if (last) busy = true;
     const target = $('slots').children[i].querySelector('.time-place');
     const moving = fly || flyer(card);
@@ -398,7 +375,6 @@
   /* A tap offers a picture; a drag carries it, and letting go over the places offers it. */
   function hold(card) {
     card.addEventListener('pointerdown', (down) => {
-      if (speaking) { nudge(); return; }
       if (busy || card.classList.contains('gone')) return;
       down.preventDefault();
       const start = { x: down.clientX, y: down.clientY };
@@ -460,12 +436,10 @@
   $('next').addEventListener('click', () => go(1));
 
   $('line').addEventListener('click', () => {
-    if (speaking) { nudge(); return; }
-    if (round && !busy) say(LINE.clip, 'line', 0, $('line'));
+    if (round && !busy) sayNow(LINE.clip, 'line', 0);
   });
   $('topic').addEventListener('click', () => {
-    if (speaking) { nudge(); return; }
-    if (round && !busy) say(round.sequence.topic.clip, 'line', 0, $('topic'));
+    if (round && !busy) sayNow(round.sequence.topic.clip, 'line', 0);
   });
 
   /* ---------- the end of a level ---------- */
@@ -529,7 +503,7 @@
   if (['localhost', '127.0.0.1'].includes(location.hostname)) {
     window.orderGame = {
       LEVELS, begin, showMap, end, plan, go,
-      state: () => ({ level: level && level.n, at, rounds: rounds.length, eg, busy, speaking, sequence: round && round.sequence.id, topic: round && $('topic').textContent, places: round && round.places.map((p) => ({ step: p.step.clip, shown: p.shown })), tray: round && round.tray.map((s) => s.clip), saved }),
+      state: () => ({ level: level && level.n, at, rounds: rounds.length, eg, busy, sequence: round && round.sequence.id, topic: round && $('topic').textContent, places: round && round.places.map((p) => ({ step: p.step.clip, shown: p.shown })), tray: round && round.tray.map((s) => s.clip), saved }),
       /* The picture that belongs in the place that is next, offered as a tap would. */
       answer: () => { const i = nextPlace(); const card = [...$('tray').children].find((c) => c.step === round.places[i].step); offer(card, null); },
       wrongOne: () => { const i = nextPlace(); const card = [...$('tray').children].find((c) => c.step !== round.places[i].step && !c.classList.contains('gone')); if (card) offer(card, null); return !!card; },

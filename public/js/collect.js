@@ -35,7 +35,13 @@
    whatever happened, and the middle button plays this round again. The
    rounds won are kept on the device.
 
-   think.html loads this file too, to draw the game's card on the door. */
+   think.html loads this file too, to draw the game's card on the door.
+
+   What the train or the jar holds, counted aloud when tapped, runs to its
+   end (the father, 2026-12-07: one tap, a sequence of sounds): a tap on the
+   train or the jar meanwhile makes the speaker by it bounce (sound.lock).
+   Loading, catching or marking another shape still cuts the count, as any
+   single clip a tap sets playing does. */
 (() => {
   const $ = (id) => document.getElementById(id);
   const KEY = 'collect';
@@ -750,6 +756,7 @@
       no(b.node);
       return;
     }
+    stopCounting(); // a single clip a tap sets playing cuts the count
     b.popped = true;
     b.gone = true;
     const rect = b.node.getBoundingClientRect();
@@ -1050,9 +1057,14 @@
     else px(item.node, fieldBox(view, item));
   }
 
-  /* Counting aloud what the train or the jar holds, each shape lighting as its number is said. */
+  /* Counting aloud what the train or the jar holds, each shape lighting as
+     its number is said. The count holds the voice until its last number
+     (sound.lock): the train or the jar tapped again waits for it. */
+  let countHeld = null;
   function stopCounting() {
     counting += 1;
+    if (countHeld) countHeld();
+    countHeld = null;
     document.querySelectorAll('.co-lit').forEach((node) => node.classList.remove('co-lit'));
   }
   async function countLoad() {
@@ -1061,14 +1073,23 @@
     stopCounting();
     const mine = counting;
     const list = v.places.filter((p) => p.item).map((p) => p.item);
+    const by = v.mode === 'catch' ? slot.querySelector('.co-jar') : v.train;
+    const held = sound.lock && by ? sound.lock(by, { near: true }) : () => {};
+    countHeld = held;
     for (let k = 0; k < list.length; k++) {
       if (mine !== counting || view !== v) return;
       list[k].node.classList.add('co-lit');
       await Promise.race([Promise.all([sound.say(`count-${k + 1}`), wait(STEP)]), wait(PATIENCE)]);
     }
+    if (countHeld === held) {
+      countHeld = null;
+      held();
+    }
     await wait(900);
     if (mine === counting) stopCounting();
   }
+  /* A tap that would count the train or the jar again while it counts waits for it. */
+  const countWaits = (event) => Boolean(countHeld && sound.listenFirst && sound.listenFirst(event));
 
   /* A round won: the chime, the round's own ending, then the next round
      (further on when it had no mistake), or the praise after the last. */
@@ -1132,7 +1153,7 @@
         event.preventDefault();
         const b = v.bubbles[Number(node.dataset.b)];
         if (b && !b.gone) popBubble(b);
-      } else if (event.target.closest('.co-jar')) countLoad();
+      } else if (event.target.closest('.co-jar') && !countWaits(event)) countLoad();
       return;
     }
     if (!v.ready) return;
@@ -1193,7 +1214,9 @@
     const p = slotPoint(event);
     if (Math.hypot(p.x - start.x, p.y - start.y) > TAP * 3) return;
     if (item) {
-      if (item.in) countLoad();
+      if (item.in) {
+        if (!countWaits(event)) countLoad();
+      }
       else if (item.slot) {
         // A tap on a piece already set, with another taken up: the outline under the finger (a window on a wall).
         const sl = v.selected && slotAt(p, v.selected);
@@ -1206,7 +1229,9 @@
       return;
     }
     if (target.classList.contains('co-tile')) answer(v.tiles.find((t) => t.node === target));
-    else if (target.classList.contains('co-train')) countLoad();
+    else if (target.classList.contains('co-train')) {
+      if (!countWaits(event)) countLoad();
+    }
     else if (target.classList.contains('co-picture') && v.selected) {
       const sl = slotAt(p, v.selected);
       if (sl) setPiece(v.selected, sl);

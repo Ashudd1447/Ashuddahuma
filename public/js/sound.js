@@ -328,6 +328,164 @@ const sound = (() => {
     return active;
   }
 
+  /* One voice at a time. A new tap cuts the voice of the one before (play()
+     stops whatever plays), and clips never queue: the ordering game once
+     chained its names, so three quick taps said three names one after
+     another (the father, 2026-12-06). Cutting is right for one clip a tap (a
+     name, a word, a line): the child has moved on. It is wrong where one tap
+     sets a sequence of sounds playing (a group counted aloud: one, two,
+     three): the next tap cuts it and starts again, and all he hears is
+     «وَاحِد» (the father, 2026-12-07, in number matching). There, and only
+     there, the sequence runs to its end and holds the lock below; a general
+     lock on every tap was built and tried, and held the screen too long in
+     too many places (it is kept on the branch voice-lock-universal). The
+     lock is seen, never a silent refusal: while it is held the page carries
+     the class voice-lock, under which whatever waits for the voice
+     (.voice-wait, style.css) fades to grey and comes back in full color when
+     it ends; a speaker pulses beside what is being said (.saying); and a tap
+     on something faded makes that speaker bounce ("listen first"), never the
+     buzzer, which means a wrong answer.
+
+     speak(name, how) plays a recording, through say() when how.dialect is
+     set and play() otherwise (how.shaped and how.max as play() takes them),
+     and holds the lock from the call until it has ended and how.gap ms have
+     passed. how.el gets the speaker while it is said: beside its text, on
+     its corner with how.corner (a picture, a tile), on the corner of a
+     thing inside a drawing with how.near (an svg shape, which has no
+     ::after of its own: a badge over the page), or the element itself
+     pulsing with how.self (a button that is a speaker already). A recording
+     not made yet holds the lock for how.least ms, its placeholder time.
+     how.free plays it without the lock, with the speaker alone: a question
+     the child may answer while it is asked. The Promise ends when the
+     recording has ended (or its placeholder time has passed).
+     lock(el, how) holds the lock, and the speaker on el, until the function
+     it returns is called: a stretch of several recordings, or a picture on
+     its way to the place where its name is said. listenFirst(event) is what
+     a tap asks first: while the lock is held it bounces the speaker (or, when
+     nothing is marked, shows one where the finger is) and answers true, and
+     the tap is dropped; nudge(event) does the bounce alone, for a game that
+     keeps a tap of its own from interrupting a free voice. quiet() is a
+     Promise of the moment the lock is let go, for what the game itself is
+     to say next (a new question after a pause), so that it never cuts off
+     what a tap set saying meanwhile. hush() stops the voice and lets go of
+     every hold: the arrows and the other ways out stay live and call it. */
+  const holds = new Set();
+  let marked = null; // { el, by }: the element with the speaker, and the speak or hold that put it there
+  let voiceRun = 0; // hush() counts up; a speak from before it pads and holds nothing
+  let waiting = [];
+  function showLock() {
+    const on = holds.size > 0;
+    document.documentElement.classList.toggle('voice-lock', on);
+    if (!on && marked && !(marked.by.free && marked.by.playing)) unmark();
+    if (!on && waiting.length) {
+      const list = waiting;
+      waiting = [];
+      for (const done of list) done();
+    }
+  }
+  const quiet = () => (holds.size ? new Promise((done) => waiting.push(done)) : Promise.resolve());
+  function take() {
+    const hold = {};
+    holds.add(hold);
+    showLock();
+    return hold;
+  }
+  function release(hold) {
+    if (hold && holds.delete(hold)) showLock();
+  }
+  function mark(el, how, by) {
+    if (marked && marked.el !== el) marked.el.classList.remove('saying', 'nudge', 'voice-corner', 'voice-self', 'voice-near');
+    if (marked && marked.badge) marked.badge.remove();
+    marked = { el, by, badge: null };
+    el.classList.toggle('voice-corner', Boolean(how.corner));
+    el.classList.toggle('voice-self', Boolean(how.self));
+    el.classList.toggle('voice-near', Boolean(how.near));
+    el.classList.add('saying');
+    if (how.near) {
+      const r = el.getBoundingClientRect();
+      const size = Math.max(24, Math.min(38, Math.min(r.width, r.height) * 0.35));
+      const badge = document.createElement('span');
+      badge.className = 'voice-badge';
+      const inset = how.inset || 0; // into a round thing's box, toward its edge
+      Object.assign(badge.style, { left: `${r.left + r.width * inset - size * 0.3}px`, top: `${r.top + r.height * inset - size * 0.3}px`, width: `${size}px`, height: `${size}px` });
+      document.body.append(badge);
+      marked.badge = badge;
+    }
+  }
+  function unmark(by) {
+    if (!marked || (by && marked.by !== by)) return;
+    marked.el.classList.remove('saying', 'nudge', 'voice-corner', 'voice-self', 'voice-near');
+    if (marked.badge) marked.badge.remove();
+    marked = null;
+  }
+  const after = (ms) => new Promise((done) => setTimeout(done, ms));
+  function speak(name, how = {}) {
+    const run = voiceRun;
+    const me = { free: Boolean(how.free), playing: true };
+    const hold = me.free ? null : take();
+    /* A page that has not been touched yet plays nothing until it is: a
+       line said as it opens then holds the lock until the first touch and
+       its own end. Whatever happens, the lock is let go after how.most ms
+       (20 s), so a voice that never comes cannot leave the game dead. */
+    const most = hold ? setTimeout(() => release(hold), how.most || 20000) : 0;
+    if (how.el) mark(how.el, how, me);
+    const began = performance.now();
+    const options = how.shaped ? { shaped: true, max: how.max } : {};
+    /* Through the page's own sound.say and sound.play, so that a test that
+       stands in for them (tools/test-where.js) hears these too. */
+    const playing = how.dialect ? sound.say(name) : sound.play(name, options);
+    return playing.then(async () => {
+      const rest = (how.least || 0) - (performance.now() - began);
+      if (rest > 0 && run === voiceRun) await after(rest);
+      clearTimeout(most);
+      me.playing = false;
+      if (me.free || run !== voiceRun) {
+        unmark(me);
+        return;
+      }
+      const gap = how.gap === undefined ? 250 : how.gap;
+      if (gap > 0) setTimeout(() => release(hold), gap);
+      else release(hold);
+    });
+  }
+  function lock(el, how = {}) {
+    const hold = take();
+    if (el) mark(el, how, hold);
+    return () => {
+      if (marked && marked.by === hold) unmark(hold);
+      release(hold);
+    };
+  }
+  const locked = () => holds.size > 0;
+  function nudge(event) {
+    if (marked) {
+      const el = marked.badge || marked.el;
+      el.classList.remove('nudge');
+      void el.offsetWidth;
+      el.classList.add('nudge');
+      return;
+    }
+    if (!event || typeof event.clientX !== 'number') return;
+    const bubble = document.createElement('span');
+    bubble.className = 'voice-float';
+    bubble.style.left = `${event.clientX}px`;
+    bubble.style.top = `${event.clientY}px`;
+    document.body.append(bubble);
+    setTimeout(() => bubble.remove(), 950);
+  }
+  function listenFirst(event) {
+    if (!holds.size) return false;
+    nudge(event);
+    return true;
+  }
+  function hush() {
+    voiceRun += 1;
+    holds.clear();
+    stop();
+    unmark();
+    showLock();
+  }
+
   /* Dialect: 'fusha' (the default) or 'masri', kept on the device. */
   function dialect() {
     try {
@@ -992,7 +1150,7 @@ const sound = (() => {
   });
 
   return {
-    preload, preloadPrompts, buffer, play, say, stop, pause, resume, paused, current, dialect, setDialect, masri, caption, uses, twoDialects, unlock: warm,
+    preload, preloadPrompts, buffer, play, say, stop, pause, resume, paused, current, speak, lock, locked, quiet, listenFirst, nudge, hush, dialect, setDialect, masri, caption, uses, twoDialects, unlock: warm,
     chime, buzz, tick, click, honk, pop, blink, eagle, knock, ratchet, thud, splash, backup, drill, spray, pour, rev, zip, spark, ambience, engine, engineOff, wrong,
     /* The two building blocks, for a game that makes a sound of its own in its own file:
        tone(frequency, startsIn, length, volume, type, slideTo) and rush(frequency, startsIn, length, volume, q, slideTo). */
