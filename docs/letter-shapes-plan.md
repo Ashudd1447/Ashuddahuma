@@ -149,6 +149,8 @@ When the letters gather they greet and shake hands; each holds out a hand in gre
 - *A tune in notes*, if he wants one written to try: first half-line (do) mi mi sol sol mi mi re; second half-line (do) mi mi sol sol mi re do; the same for each line. A sketch, to be changed by ear.
 - A guide that plays a tune as plain tones on this computer, for his ear only and never on the site, is possible if he asks for it; it has not been made.
 
+**Who sings it.** The father will not sing the lines himself (2026-12-06), and a try with Suno, an AI music generator, gave music whatever he asked of it. How the lines can get a voice with no instrument anywhere (a munshid who works without music, a child who sings the munshid's tune, or a generated singer of our own), with prices and sources, is in `voice-only-songs.md`. He set the matter aside on 2026-12-07, so for now the lines have no voice and the activity is built without them.
+
 **The kuttab's dot chant** he asked about is the sung form of a sentence reported from al-Khalil ibn Ahmad in Abu Amr al-Dani's «المحكم في نقط المصاحف»: «الألف ليس عليها شيء من النقط … والباء تحتها واحدة، والتاء فوقها اثنتان، والثاء ثلاث، والجيم تحتها واحدة، والخاء فوقها واحدة …» ([ص ٣٥](https://shamela.ws/book/5552/35)). The sung wording («أَلِفٌ لَا شَيْءَ عَلَيْهَا، وَالْبَاءُ وَاحِدَةٌ مِنْ تَحْتِهَا …») is from Claude's memory, and no recording of it was found to link. It is about dots, not shapes, so it has no place in this activity (it would suit a later one on the dots).
 
 The three lines set aside, should he want them back: «وَالذَّيْلُ يَعْلُو وَيَقِلّْ … لِلسَّطْرِ حَتَّى يَعْتَدِلْ», «وَمَنْ أَتَى فِي الْآخِرِ … فَذَيْلُهُ لَمْ يُقْصَرِ», «وَسِتَّةٌ تُعْطِي يَدَا … وَاحِدَةً لِمَنْ مَضَى».
@@ -162,7 +164,7 @@ The three lines set aside, should he want them back: «وَالذَّيْلُ ي
 
 ## What it needs from the parents
 
-- The narration, in the father's words, then recorded; the 27 letter names; the song, sung; about 15 new words. All Fusha.
+- The narration, in the father's words, then recorded; the 27 letter names; the song, sung by someone other than the father (`voice-only-songs.md`); about 15 new words. All Fusha.
 - A look at about 15 new word pictures (Recraft, the path's look and rules).
 
 ## Build order
@@ -177,6 +179,6 @@ The three lines set aside, should he want them back: «وَالذَّيْلُ ي
 
 1. The cover's word: يَد, or one of the others.
 2. The order of the sittings, and the words of each.
-3. The narration's wording (his), and which way he sings the three lines.
+3. The narration's wording (his), and who sings the three lines, to which tune (`voice-only-songs.md`; set aside on 2026-12-07).
 4. A letter that follows one of the six simply stands beside it (no hand offered, so no hand is refused): right?
 5. The hands: the test's plain gloves, or a drawn hand from Recraft.
