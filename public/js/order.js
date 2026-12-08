@@ -1,42 +1,59 @@
-/* The three games of التَّرْتِيبُ (ordering.html), the first activity of the
-   door الْوَقْتُ وَالزَّمَنُ (the father's request of 2026-12-02; the plan and
-   his decisions are in docs/time-plan.md), one page, order.html?g=<game>,
-   over the sequences of time-words.js:
+/* التَّرْتِيبُ, putting the pictures of a sequence in order, the first
+   activity of the door الْوَقْتُ وَالزَّمَنُ (the father's request of
+   2026-12-02; the plan and his decisions are in docs/time-plan.md), over the
+   sequences of time-words.js. It was one of three games; on 2026-12-06 he
+   kept only this one ("I don't see value added over رتب الصور"), so the
+   door's card opens it directly.
 
-   - first, أَيُّهُمَا أَوَّلًا؟: two pictures of one sequence; he puts the one
-     that happens first in the first place, and the other goes to the second;
-   - near, الصُّورَةُ النَّاقِصَةُ: one picture stands in its place, with an empty
-     place before it or after it, and the question says which: «مَاذَا يَحْدُثُ
-     قَبْلَ هَذَا؟» or «… بَعْدَ هَذَا؟»; the wrong pictures offered are only
-     those on the other side of it, so exactly one is right;
-   - all, رَتِّبِ الصُّوَرَ: the whole sequence, shuffled, into its places.
+   Numbered empty places, read from right to left like the words (the first
+   on the right), filled one after another (the one to fill breathes in
+   gold), and the sequence's pictures, shuffled, under them. A picture is
+   tapped, or dragged and let go over the places; it goes to the place that is
+   next if it belongs there, and its name shows and is said, the last one
+   too; else it wobbles with the buzzer (a vibration on glass) and goes back:
+   nothing is lost. When the sequence is whole, a chime, and the next round.
+   Nothing is said twice (his rule of 2026-12-06: a name is heard as its card
+   is put, not again when all are in place); a tap on a placed card says its
+   name again.
 
-   One way of playing for all three: numbered empty places, read from right
-   to left like the words (the first on the right), filled one after another
-   (the one to fill breathes in gold), and the pictures under them. A
-   picture is tapped, or dragged and let go over the places; it goes to the
-   place that is next, if it belongs there, else it wobbles with the buzzer
-   (a vibration on glass) and goes back: nothing is lost. When a sequence is
-   whole, a chime, and it is told in order, each place lit while its words
-   are said: «أَوَّلًا …، ثُمَّ …، وَأَخِيرًا …».
+   Over the round, its title (the sequence's `topic`: «الْوُضُوءُ»,
+   «فِي الْحَقْلِ»), what is put in order without giving the order away (his
+   request of 2026-12-06), shown and said as each round opens; under it the
+   line «رَتِّبِ الصُّوَرَ», said after the title at a level's first round. A
+   tap on either says it again. On either side of them, the arrows (his
+   request of 2026-12-06): the sequence before (on the right) and the next
+   (green, on the left), whatever happened, through every sequence of every
+   level, a level's last leading to the next level's first. A sequence
+   returned to is played again from its start; the order of a level's
+   sequences is kept while the page is open.
 
    Five levels (TIME_LEVELS), all open; the one to play next breathes and a
-   finished one shows a tick. A level is one round per sequence, in a new
-   order each time. After the last, أحسنت. Kept as
-   { v: 1, first: [levels], near: [...], all: [...] } under `time`.
+   finished one shows a tick (every one of its sequences put in order). A
+   level is one round per sequence, in a new order each time it is opened from
+   the map. After the last, أحسنت. Kept as { v: 1, all: [levels] }
+   under `time` (older saves also held the two games he dropped).
 
    Dialect: a round speaks one dialect, whole (as in أَيْنَ؟): Egyptian when
    the switch is on Egyptian, the sequence is not Fusha only, and every clip
-   the round says (the question, the joining words, each step) is recorded
-   in Egyptian with its Egyptian text; then every text of the round shows in
-   Egyptian. Any other round is all Fusha, text and voice. A sequence marked
-   fusha (the prayer, wudu, the prayer times, the story) is always Fusha.
+   the round says (the title, the line, each step) is recorded in Egyptian with its
+   Egyptian text; then every text of the round shows in Egyptian. Any other
+   round is all Fusha, text and voice. A sequence marked fusha (the prayer,
+   wudu, the prayer times) is always Fusha.
 
    The pace is the father's rule of 2026-12-02 (no "train of sounds"): a new
    screen settles before its first sound, no sound starts before the one
-   before it has ended and a gap has passed, a place is lit exactly while its
-   words are said, and a finished round is held before the next. A clip not
-   recorded yet stays silent for as long as a recorded one would take.
+   before it has ended, and a finished round is held before the next. A clip
+   not recorded yet stays silent for as long as a recorded one would take.
+   And while anything is being said, no tap is taken (his rule of
+   2026-12-06, when three pictures tapped quickly said their three names one
+   after another): a picture, the title, the line or a placed picture waits
+   until the voice has ended; only the arrows, which stop it, still work.
+   The lock is seen, so it never feels like a fault (his word the same
+   night): the pictures waiting in the tray fade to grey while the voice
+   speaks and come back in full color when it ends; a speaker beside what is
+   being said (the title, the line, the name under a picture) pulses while
+   it is said; and a tap on a faded picture makes that speaker bounce, with
+   no buzzer, as a wrong answer would have.
 
    On localhost, window.orderGame. */
 (() => {
@@ -47,15 +64,12 @@
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const picture = (step) => `images/${step.picture}.webp`;
   const touch = matchMedia('(pointer: coarse)').matches;
-
-  const asked = new URLSearchParams(location.search).get('g');
-  const MODE = TIME_GAMES[asked] ? asked : 'all';
-  const GAME = TIME_GAMES[MODE];
-  document.title = GAME.title;
+  const LINE = TIME_LINES.order;
+  const TITLE = 'التَّرْتِيبُ';
 
   /* The pace, in milliseconds. `least`: how long a clip not recorded yet
-     holds its place, so the lighting can be seen before the recordings exist. */
-  const PACE = { settle: 700, gap: 450, join: 120, after: 350, hold: 1600, back: 380, least: { line: 1400, name: 1000, join: 500 } };
+     holds its place. */
+  const PACE = { settle: 700, gap: 450, after: 350, hold: 1600, back: 380, least: { line: 1400, name: 1000 } };
 
   /* Only the sequences whose pictures are made; a level with none is left out. */
   const LEVELS = TIME_LEVELS
@@ -67,25 +81,22 @@
   let egyptian = {};
   fetch('/egyptian.json').then((r) => (r.ok ? r.json() : {})).then((all) => { egyptian = all || {}; }).catch(() => {});
 
-  /* Every clip the door can say, so the page's dialect switch is there from the start. */
-  sound.uses([
-    ...Object.values(TIME_LINES).map((line) => line.clip),
-    ...LEVELS.flatMap((level) => level.list.flatMap((s) => s.steps.map((step) => step.clip))),
-  ]);
+  /* Every clip the activity can say, so the page's dialect switch is there from the start. */
+  sound.uses([LINE.clip, ...LEVELS.flatMap((level) => level.list.flatMap((s) => [s.topic.clip, ...s.steps.map((step) => step.clip)]))]);
 
   /* ---------- what is kept ---------- */
   let saved = read();
   function read() {
     try {
       const value = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (value && value.v === 1) return { v: 1, first: value.first || [], near: value.near || [], all: value.all || [] };
+      if (value && value.v === 1 && Array.isArray(value.all)) return { v: 1, all: value.all };
     } catch { /* nothing readable */ }
-    return { v: 1, first: [], near: [], all: [] };
+    return { v: 1, all: [] };
   }
   function write() {
     try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* private browsing */ }
   }
-  const done = () => saved[MODE];
+  const done = () => saved.all;
 
   function shuffle(list) {
     const out = [...list];
@@ -107,14 +118,39 @@
   let token = 0; // each new round or screen; what an older one planned is dropped
   let talk = Promise.resolve();
   let eg = false; // this round speaks Egyptian
+  let speaking = false; // something is being said (or a clip not recorded yet holds its place)
+  const root = document.querySelector('.time-game');
+  let saying = null; // the text whose words are being said, with its speaker
+
+  /* The lock, seen: the tray fades while anything is said. */
+  function lock(on) {
+    speaking = on;
+    root.classList.toggle('time-hush', on);
+    if (!on) mark(null);
+  }
+  /* The speaker beside the text being said. */
+  function mark(el) {
+    if (saying === el) return;
+    if (saying) saying.classList.remove('saying', 'nudge');
+    saying = el;
+    if (el) el.classList.add('saying');
+  }
+  /* A tap while the voice speaks: its speaker bounces ("listen first"). */
+  function nudge() {
+    const el = saying || $('topic');
+    el.classList.remove('nudge');
+    void el.offsetWidth;
+    el.classList.add('nudge');
+  }
 
   const textOf = (entry) => (eg ? entry.masri || egyptian[entry.clip] : entry.text);
   /* Says a clip after whatever is being said has ended and a gap has passed.
      `kind` sets how long a clip not recorded yet holds its place. */
-  function say(clip, kind, gap = PACE.gap) {
+  function say(clip, kind, gap = PACE.gap, el = null) {
     const mine = token;
     talk = talk.then(async () => {
       if (mine !== token) return;
+      if (el) mark(el);
       const name = eg ? `${clip}-masri` : clip;
       const buffer = await sound.buffer(name);
       if (mine !== token) return;
@@ -122,26 +158,31 @@
       else await wait(PACE.least[kind]);
       if (mine === token && gap) await wait(gap);
     });
+    const mine2 = talk;
+    lock(true);
+    mine2.then(() => { if (talk === mine2) lock(false); });
     return talk;
   }
   function hush() {
     token += 1;
     talk = Promise.resolve();
+    lock(false);
     sound.stop();
   }
 
   /* Whether a round can be said in Egyptian: see the note at the top. */
-  async function dialectFor(sequence, clips, entries) {
+  async function dialectFor(sequence) {
     if (sequence.fusha || sound.dialect() !== 'masri') return false;
+    const clips = [LINE.clip, sequence.topic.clip, ...sequence.steps.map((step) => step.clip)];
     const yes = await Promise.all(clips.map((clip) => sound.masri(clip)));
-    return yes.every(Boolean) && entries.every((entry) => entry.masri || egyptian[entry.clip]);
+    return yes.every(Boolean) && [sequence.topic, ...sequence.steps].every((entry) => entry.masri || egyptian[entry.clip]);
   }
 
   /* ---------- the map ---------- */
   function showMap() {
     hush();
     show('map');
-    $('map-title').textContent = GAME.title;
+    $('map-title').textContent = TITLE;
     const box = $('levels');
     box.textContent = '';
     const next = LEVELS.find((level) => !done().includes(level.n));
@@ -163,48 +204,28 @@
   let level = null;
   let rounds = [];
   let at = 0;
-  let round = null; // { sequence, places: [{ step, fixed }], tray: [step], fill: [place index], line }
+  let round = null; // { sequence, places: [{ step, taken, shown }], tray: [step], solved }
+  const plans = {}; // each level's rounds in their order, kept while the page is open
   let busy = false;
 
-  function begin(chosen) {
+  /* A level from the map, in a new order; from an arrow (`from`), where the
+     arrow leads, in the order it already had. */
+  function begin(chosen, from) {
     level = chosen;
-    const sequences = shuffle(level.list);
-    const sides = shuffle(sequences.map((_, i) => (i % 2 ? 'after' : 'before')));
-    rounds = sequences.map((sequence, i) => plan(sequence, sides[i]));
-    at = 0;
-    for (const s of level.list) sound.preload(s.steps.map((step) => step.clip));
+    if (!from || !plans[level.n]) plans[level.n] = shuffle(level.list).map(plan);
+    rounds = plans[level.n];
+    at = from ? from.at : 0;
+    for (const s of level.list) sound.preload([s.topic.clip, ...s.steps.map((step) => step.clip)]);
     show('play');
     play();
   }
 
-  /* One round of the game for a sequence. */
-  function plan(sequence, side) {
+  /* One round: the whole sequence, shuffled so it never starts in order. */
+  function plan(sequence) {
     const steps = sequence.steps;
-    const n = steps.length;
-    if (MODE === 'first') {
-      // The first and the last in the first two levels; later any two, often side by side.
-      let i = 0;
-      let j = n - 1;
-      if (level.n > 2) {
-        i = Math.floor(Math.random() * (n - 1));
-        j = Math.random() < 0.6 ? i + 1 : i + 1 + Math.floor(Math.random() * (n - 1 - i));
-      }
-      return { sequence, places: [{ step: steps[i] }, { step: steps[j] }], tray: shuffle([steps[i], steps[j]]), fill: [0], line: 'first' };
-    }
-    if (MODE === 'near') {
-      // The picture shown is never the first or the last, so that there is
-      // always a step on the other side to offer as a wrong choice.
-      const a = 1 + Math.floor(Math.random() * (n - 2));
-      if (side === 'before') {
-        const wrong = shuffle(steps.slice(a + 1)).slice(0, 3);
-        return { sequence, places: [{ step: steps[a - 1] }, { step: steps[a], fixed: true }], tray: shuffle([steps[a - 1], ...wrong]), fill: [0], line: 'before' };
-      }
-      const wrong = shuffle(steps.slice(0, a)).slice(0, 3);
-      return { sequence, places: [{ step: steps[a], fixed: true }, { step: steps[a + 1] }], tray: shuffle([steps[a + 1], ...wrong]), fill: [1], line: 'after' };
-    }
     let tray = shuffle(steps);
     while (tray.every((step, i) => step === steps[i])) tray = shuffle(steps);
-    return { sequence, places: steps.map((step) => ({ step })), tray, fill: steps.map((_, i) => i), line: 'order' };
+    return { sequence, places: steps.map((step) => ({ step, taken: false, shown: false })), tray, solved: false };
   }
 
   function dots() {
@@ -213,48 +234,43 @@
     rounds.forEach((_, i) => {
       const dot = document.createElement('span');
       dot.className = 'time-dot';
-      dot.classList.toggle('done', i < at);
+      dot.classList.toggle('done', !!rounds[i].solved && i !== at);
       dot.classList.toggle('now', i === at);
       box.append(dot);
     });
   }
 
-  /* The joining words of a told sequence: first, then, and last. */
-  function joiner(i, n) {
-    if (i === 0) return TIME_LINES.firstly;
-    if (i === n - 1 && n >= 3) return TIME_LINES.lastly;
-    return TIME_LINES.then;
-  }
-
   async function play() {
     hush();
+    lock(true); // until the title has been said
     const mine = token;
+    // Always from its start, so one returned to by an arrow is played again.
+    rounds[at] = { ...plan(rounds[at].sequence), solved: rounds[at].solved };
     round = rounds[at];
     busy = false;
     dots();
-    const line = TIME_LINES[round.line];
-    const n = round.places.length;
-    const joins = round.places.map((_, i) => joiner(i, n));
-    const steps = round.places.map((place) => place.step);
+    arrows();
     $('line').classList.add('wait');
+    $('topic').classList.add('wait');
     build();
-    eg = await dialectFor(round.sequence, [line.clip, ...joins.map((j) => j.clip), ...steps.map((s) => s.clip)], steps);
+    eg = await dialectFor(round.sequence);
     if (mine !== token) return;
     dress();
+    mark($('topic')); // the title's speaker shows while the screen settles
     await wait(PACE.settle);
     if (mine !== token) return;
-    // The question is said at the first round of a level and whenever it changes
-    // (before and after take turns); a tap on it says it again.
-    const before = at > 0 ? rounds[at - 1].line : '';
-    if (at === 0 || before !== round.line) await say(line.clip, 'line');
+    // The title at every round; the line after it at the first round of a level.
+    say(round.sequence.topic.clip, 'line', PACE.gap, $('topic'));
+    if (at === 0) await say(LINE.clip, 'line', PACE.gap, $('line'));
   }
 
   /* The texts of the round, in its dialect. */
   function dress() {
-    const line = $('line');
-    line.textContent = textOf(TIME_LINES[round.line]);
-    line.classList.remove('wait');
-    if (eg) line.setAttribute('lang', 'arz'); else line.removeAttribute('lang');
+    for (const [el, entry] of [[$('topic'), round.sequence.topic], [$('line'), LINE]]) {
+      el.textContent = textOf(entry);
+      el.classList.remove('wait');
+      if (eg) el.setAttribute('lang', 'arz'); else el.removeAttribute('lang');
+    }
     round.places.forEach((place, i) => {
       const name = $('slots').children[i] && $('slots').children[i].querySelector('.time-name');
       if (name && place.shown) name.textContent = textOf(place.step);
@@ -262,10 +278,7 @@
   }
   addEventListener('dialectchange', () => {
     if (!round || views.play.hidden) return;
-    const n = round.places.length;
-    const steps = round.places.map((place) => place.step);
-    dialectFor(round.sequence, [TIME_LINES[round.line].clip, ...round.places.map((_, i) => joiner(i, n).clip), ...steps.map((s) => s.clip)], steps)
-      .then((yes) => { eg = yes; dress(); });
+    dialectFor(round.sequence).then((yes) => { eg = yes; dress(); });
   });
 
   /* The places and the pictures of a round. */
@@ -279,11 +292,10 @@
       slot.className = 'time-slot';
       slot.innerHTML = `<div class="time-place">${arabic(i + 1)}</div><span class="time-name"></span>`;
       slot.querySelector('.time-place').addEventListener('click', () => {
-        if (place.shown && !busy) say(place.step.clip, 'name', 0);
+        if (speaking) { nudge(); return; }
+        if (place.shown && !busy) say(place.step.clip, 'name', 0, slot.querySelector('.time-name'));
       });
       slots.append(slot);
-      place.shown = false;
-      if (place.fixed) put(i, false);
     });
     round.tray.forEach((step) => {
       const card = document.createElement('button');
@@ -298,24 +310,25 @@
     fit();
   }
 
-  /* The place to fill now breathes. */
-  const nextPlace = () => round.fill.find((i) => !round.places[i].shown);
+  /* The place to fill next. A place is taken as soon as its picture is
+     accepted, before it has flown there, so a quick second tap goes on to the
+     place after it rather than buzzing. */
+  const nextPlace = () => round.places.findIndex((place) => !place.taken);
   function glow() {
     const next = nextPlace();
     [...$('slots').children].forEach((slot, i) => slot.querySelector('.time-place').classList.toggle('next', i === next && !busy));
   }
 
-  /* A picture shown in its place, with its number and its words. */
-  function put(i, speak) {
+  /* A picture shown in its place, with its number and its words, its name said. */
+  function put(i) {
     const place = round.places[i];
     const box = $('slots').children[i].querySelector('.time-place');
     box.classList.remove('next');
     box.classList.add('full');
     box.innerHTML = `<img src="${picture(place.step)}" alt=""><span class="time-num">${arabic(i + 1)}</span>`;
     place.shown = true;
-    const name = $('slots').children[i].querySelector('.time-name');
-    name.textContent = textOf(place.step);
-    if (speak) say(place.step.clip, 'name');
+    $('slots').children[i].querySelector('.time-name').textContent = textOf(place.step);
+    say(place.step.clip, 'name', PACE.gap, $('slots').children[i].querySelector('.time-name'));
   }
 
   /* ---------- moving a picture ---------- */
@@ -338,24 +351,24 @@
 
   /* A picture is offered to the place that is next. */
   async function offer(card, fly) {
-    if (busy) {
+    if (busy || speaking) {
       if (fly) { await glide(fly, card.getBoundingClientRect()); fly.remove(); card.classList.remove('gone'); }
       return;
     }
     const i = nextPlace();
-    if (i === undefined) return;
-    const place = round.places[i];
-    if (card.step !== place.step) {
+    if (i < 0) return;
+    if (card.step !== round.places[i].step) {
       if (fly) { await glide(fly, card.getBoundingClientRect()); fly.remove(); }
       card.classList.remove('gone', 'wobble');
       void card.offsetWidth;
       card.classList.add('wobble');
-      if (MODE === 'near') card.classList.add('wrong');
       sound.wrong();
       return;
     }
     const mine = token;
-    const last = round.fill.every((k) => k === i || round.places[k].shown);
+    const last = i === round.places.length - 1;
+    round.places[i].taken = true;
+    lock(true); // from the tap: its name is said when it lands
     if (last) busy = true;
     const target = $('slots').children[i].querySelector('.time-place');
     const moving = fly || flyer(card);
@@ -363,44 +376,18 @@
     await glide(moving, target.getBoundingClientRect(), 320);
     moving.remove();
     if (mine !== token) return;
-    put(i, MODE === 'all' && !last);
+    put(i);
     glow();
-    if (!last) return;
-    // The second picture of «which first» goes to its place by itself.
-    if (MODE === 'first') {
-      const other = [...$('tray').children].find((c) => c !== card);
-      await wait(PACE.after);
-      if (mine !== token) return;
-      const f2 = flyer(other);
-      other.classList.add('gone');
-      await glide(f2, $('slots').children[1].querySelector('.time-place').getBoundingClientRect(), 420);
-      f2.remove();
-      if (mine !== token) return;
-      put(1, false);
-    }
-    // In «the missing picture» the other offers fade away.
-    if (MODE === 'near') for (const c of $('tray').children) if (c !== card) c.classList.add('wrong');
-    finish(mine);
+    if (last) finish(mine);
   }
 
-  /* The sequence is whole: a chime, then it is told in order. */
+  /* The sequence is whole: once the last name has been said, a chime, and the next round. */
   async function finish(mine) {
-    await talk; // the last name said in «put the pictures in order»
+    round.solved = true;
+    await talk;
     if (mine !== token) return;
     await wait(PACE.after);
     sound.chime();
-    await wait(900);
-    const n = round.places.length;
-    const boxes = [...$('slots').children].map((slot) => slot.querySelector('.time-place'));
-    for (let i = 0; i < n; i++) {
-      if (mine !== token) return;
-      boxes[i].classList.add('lit');
-      await say(joiner(i, n).clip, 'join', PACE.join);
-      await say(round.places[i].step.clip, 'name', 0);
-      boxes[i].classList.remove('lit');
-      await wait(PACE.gap);
-    }
-    if (mine !== token) return;
     await wait(PACE.hold);
     if (mine !== token) return;
     at += 1;
@@ -411,7 +398,8 @@
   /* A tap offers a picture; a drag carries it, and letting go over the places offers it. */
   function hold(card) {
     card.addEventListener('pointerdown', (down) => {
-      if (busy || card.classList.contains('gone') || card.classList.contains('wrong')) return;
+      if (speaking) { nudge(); return; }
+      if (busy || card.classList.contains('gone')) return;
       down.preventDefault();
       const start = { x: down.clientX, y: down.clientY };
       const rect = card.getBoundingClientRect();
@@ -454,15 +442,37 @@
     });
   }
 
+  /* ---------- the arrows ---------- */
+  const neighbour = (d) => LEVELS[LEVELS.indexOf(level) + d];
+  function arrows() {
+    $('prev').disabled = at === 0 && !neighbour(-1);
+    $('next').disabled = at === rounds.length - 1 && !neighbour(1);
+  }
+  function go(d) {
+    if (!level) return;
+    if (at + d >= 0 && at + d < rounds.length) { at += d; play(); return; }
+    const other = neighbour(d);
+    if (!other) return;
+    if (!plans[other.n]) plans[other.n] = shuffle(other.list).map(plan);
+    begin(other, { at: d > 0 ? 0 : plans[other.n].length - 1 });
+  }
+  $('prev').addEventListener('click', () => go(-1));
+  $('next').addEventListener('click', () => go(1));
+
   $('line').addEventListener('click', () => {
-    if (round && !busy) say(TIME_LINES[round.line].clip, 'line', 0);
+    if (speaking) { nudge(); return; }
+    if (round && !busy) say(LINE.clip, 'line', 0, $('line'));
+  });
+  $('topic').addEventListener('click', () => {
+    if (speaking) { nudge(); return; }
+    if (round && !busy) say(round.sequence.topic.clip, 'line', 0, $('topic'));
   });
 
   /* ---------- the end of a level ---------- */
   async function end() {
     hush();
     const mine = token;
-    if (!done().includes(level.n)) done().push(level.n);
+    if (rounds.every((r) => r.solved) && !done().includes(level.n)) done().push(level.n);
     write();
     eg = false;
     show('done');
@@ -470,7 +480,7 @@
     $('to-next').hidden = !after;
     sound.chime();
     await wait(600);
-    if (mine === token) say('well-done', 'name', 0);
+    if (mine === token) say('well-done', 'name', 0, document.querySelector('.time-praise'));
   }
   $('to-map').addEventListener('click', showMap);
   $('to-next').addEventListener('click', () => {
@@ -480,7 +490,7 @@
 
   /* ---------- sizes ---------- */
   /* The cards take the largest size that lets the places (with their words
-     under them) and the pictures fit the room under the question, keeping the
+     under them) and the pictures fit the room under the line, keeping the
      places in one row when that costs little. */
   function fit() {
     if (views.play.hidden) return;
@@ -518,8 +528,8 @@
 
   if (['localhost', '127.0.0.1'].includes(location.hostname)) {
     window.orderGame = {
-      MODE, LEVELS, begin, showMap, end, plan,
-      state: () => ({ level: level && level.n, at, rounds: rounds.length, eg, busy, sequence: round && round.sequence.id, places: round && round.places.map((p) => ({ step: p.step.clip, shown: p.shown, fixed: !!p.fixed })), tray: round && round.tray.map((s) => s.clip), saved }),
+      LEVELS, begin, showMap, end, plan, go,
+      state: () => ({ level: level && level.n, at, rounds: rounds.length, eg, busy, speaking, sequence: round && round.sequence.id, topic: round && $('topic').textContent, places: round && round.places.map((p) => ({ step: p.step.clip, shown: p.shown })), tray: round && round.tray.map((s) => s.clip), saved }),
       /* The picture that belongs in the place that is next, offered as a tap would. */
       answer: () => { const i = nextPlace(); const card = [...$('tray').children].find((c) => c.step === round.places[i].step); offer(card, null); },
       wrongOne: () => { const i = nextPlace(); const card = [...$('tray').children].find((c) => c.step !== round.places[i].step && !c.classList.contains('gone')); if (card) offer(card, null); return !!card; },

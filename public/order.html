@@ -14,7 +14,7 @@
 </head>
 <body>
 <div class="game time-game">
-  <header class="top"><a href="ordering.html" aria-label="التَّرْتِيبُ"><img class="logo" src="images/logo.webp" alt=""></a></header>
+  <header class="top"><a href="time.html" aria-label="الْوَقْتُ وَالزَّمَنُ"><img class="logo" src="images/logo.webp" alt=""></a></header>
 
   <section class="time-view" id="view-map">
     <h1 class="hub-title" id="map-title"></h1>
@@ -23,7 +23,18 @@
 
   <section class="time-view" id="view-play" hidden>
     <div class="time-dots" id="dots"></div>
-    <button type="button" class="time-line" id="line"></button>
+    <div class="time-head">
+      <button type="button" class="time-step" id="prev" aria-label="السَّابِقُ">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 11l13 13-13 13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="time-titles">
+        <button type="button" class="time-topic" id="topic"></button>
+        <button type="button" class="time-line" id="line"></button>
+      </div>
+      <button type="button" class="time-step go" id="next" aria-label="التَّالِي">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 11L17 24l13 13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
     <div class="time-stage" id="stage">
       <div class="time-slots" id="slots"></div>
       <div class="time-tray" id="tray"></div>

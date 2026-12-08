@@ -1,6 +1,6 @@
 # The Egyptian wording, for review
 
-Every prompt the site can say in Egyptian: 256 of them. When the switch is on Egyptian and a line's Egyptian recording exists, that recording plays and its Egyptian text, exactly as on the card, shows in place of the Fusha (the father, 2026-11-26): record each line as the card reads, or change the card first. The salah door is Fusha only. All of the Egyptian lines are Claude's drafts until a parent corrects them.
+Every prompt the site can say in Egyptian: 271 of them. When the switch is on Egyptian and a line's Egyptian recording exists, that recording plays and its Egyptian text, exactly as on the card, shows in place of the Fusha (the father, 2026-11-26): record each line as the card reads, or change the card first. The salah door is Fusha only. All of the Egyptian lines are Claude's drafts until a parent corrects them.
 
 Where they live: the recording cards in `public/js/record.js` (each `-masri` card, and the lists `COUNT_MASRI` and `HOURS_MASRI` at its top), shown on the Record page (`/admin` → Record audio) beside their Fusha cards. Tell Claude what to change, or change the card; then `node tools/list-egyptian.js` writes this list again.
 
@@ -274,100 +274,120 @@ A prompt with no Egyptian card is said the same way in both settings (one record
 | Round 48 of 50. Catch the bubbles | اِلْتَقِطْ ثَمَانِيَةَ أَشْكَالٍ كَبِيرَةٍ | امسك تمن أشكال كبيرة | `catch-8-shape-large-masri` |
 | Round 50 of 50. Which are more (or fewer)? (night sky) | أَيُّهُمَا أَكْثَرُ: الْأَشْكَالُ الْحَمْرَاءُ أَمِ الْبَنَفْسَجِيَّةُ؟ | مين أكتر: الأشكال الحمرا ولا البنفسجي؟ | `more-red-purple-masri` |
 
-## Before and after: level 1
+## Ordering (التَّرْتِيبُ): level 1
 
 | Said when | On screen (Fusha) | Egyptian, to say | Clip |
 |---|---|---|---|
-| Waking up, breakfast, sleeping, step 1 of 3 | يَسْتَيْقِظُ | بيصحى | `order-day-1-masri` |
-| Waking up, breakfast, sleeping, step 2 of 3 | يُفْطِرُ | بيفطر | `order-day-2-masri` |
-| Waking up, breakfast, sleeping, step 3 of 3 | يَنَامُ | بينام | `order-day-3-masri` |
-| Planting a seed, watering it, the plant grows, step 1 of 3 | يَزْرَعُ الْبِذْرَةَ | بيزرع البدرة | `order-plant-1-masri` |
-| Planting a seed, watering it, the plant grows, step 2 of 3 | يَسْقِيهَا | بيسقيها | `order-plant-2-masri` |
-| Planting a seed, watering it, the plant grows, step 3 of 3 | تَكْبُرُ النَّبْتَةُ | الزرعة بتكبر | `order-plant-3-masri` |
-| Sunrise, noon, sunset, night, step 1 of 4 | شُرُوقُ الشَّمْسِ | الشمس بتطلع | `order-sun-1-masri` |
-| Sunrise, noon, sunset, night, step 2 of 4 | الظُّهْرُ | الضهر | `order-sun-2-masri` |
-| Sunrise, noon, sunset, night, step 3 of 4 | غُرُوبُ الشَّمْسِ | الشمس بتغرب | `order-sun-3-masri` |
-| Sunrise, noon, sunset, night, step 4 of 4 | اللَّيْلُ | الليل | `order-sun-4-masri` |
-| Uncooked food, the oven, cooked food, step 1 of 3 | يَخْلِطُ | بيخلط | `order-cake-1-masri` |
-| Uncooked food, the oven, cooked food, step 2 of 3 | فِي الْفُرْنِ | في الفرن | `order-cake-2-masri` |
-| Uncooked food, the oven, cooked food, step 3 of 3 | نَضِجَتِ الْكَعْكَةُ | الكيكة استوت | `order-cake-3-masri` |
-| Study, test, prize, step 1 of 3 | يُذَاكِرُ | بيذاكر | `order-study-1-masri` |
-| Study, test, prize, step 2 of 3 | الِامْتِحَانُ | الامتحان | `order-study-2-masri` |
-| Study, test, prize, step 3 of 3 | الْجَائِزَةُ | الجايزة | `order-study-3-masri` |
-| Training, the race, the winner, step 1 of 3 | يَتَدَرَّبُ | بيتمرن | `order-race-1-masri` |
-| Training, the race, the winner, step 2 of 3 | السِّبَاقُ | السباق | `order-race-2-masri` |
-| Training, the race, the winner, step 3 of 3 | يَفُوزُ | بيكسب | `order-race-3-masri` |
+| Waking up, breakfast, going to school, picture 1 of 3, said as the child puts it in its place | يَسْتَيْقِظُ | بيصحى | `order-day-1-masri` |
+| Waking up, breakfast, going to school, picture 2 of 3, said as the child puts it in its place | يُفْطِرُ | بيفطر | `order-day-2-masri` |
+| Waking up, breakfast, going to school, picture 3 of 3, said as the child puts it in its place | يَذْهَبُ إِلَى الْمَدْرَسَةِ | بيروح المدرسة | `order-day-3-masri` |
+| Planting a seed, watering it, the plant grows, picture 1 of 3, said as the child puts it in its place | يَزْرَعُ الْبِذْرَةَ | بيزرع البدرة | `order-plant-1-masri` |
+| Planting a seed, watering it, the plant grows, picture 2 of 3, said as the child puts it in its place | يَسْقِيهَا | بيسقيها | `order-plant-2-masri` |
+| Planting a seed, watering it, the plant grows, picture 3 of 3, said as the child puts it in its place | تَكْبُرُ النَّبْتَةُ | الزرعة بتكبر | `order-plant-3-masri` |
+| Sunrise, noon, sunset, night, picture 1 of 4, said as the child puts it in its place | شُرُوقُ الشَّمْسِ | الشمس بتطلع | `order-sun-1-masri` |
+| Sunrise, noon, sunset, night, picture 2 of 4, said as the child puts it in its place | الظُّهْرُ | الضهر | `order-sun-2-masri` |
+| Sunrise, noon, sunset, night, picture 3 of 4, said as the child puts it in its place | غُرُوبُ الشَّمْسِ | الشمس بتغرب | `order-sun-3-masri` |
+| Sunrise, noon, sunset, night, picture 4 of 4, said as the child puts it in its place | اللَّيْلُ | الليل | `order-sun-4-masri` |
+| Mixing the dough, the oven (the father puts it in), the cake, picture 1 of 3, said as the child puts it in its place | يَخْلِطُ الْعَجِينَ | بيخلط العجينة | `order-cake-1-masri` |
+| Mixing the dough, the oven (the father puts it in), the cake, picture 2 of 3, said as the child puts it in its place | فِي الْفُرْنِ | في الفرن | `order-cake-2-masri` |
+| Mixing the dough, the oven (the father puts it in), the cake, picture 3 of 3, said as the child puts it in its place | نَضِجَتِ الْكَعْكَةُ | الكيكة استوت | `order-cake-3-masri` |
+| Study, test, prize, picture 1 of 3, said as the child puts it in its place | يُذَاكِرُ | بيذاكر | `order-study-1-masri` |
+| Study, test, prize, picture 2 of 3, said as the child puts it in its place | الِامْتِحَانُ | الامتحان | `order-study-2-masri` |
+| Study, test, prize, picture 3 of 3, said as the child puts it in its place | الْجَائِزَةُ | الجايزة | `order-study-3-masri` |
+| Training, the race, the winner, picture 1 of 3, said as the child puts it in its place | يَتَدَرَّبُ | بيتمرن | `order-race-1-masri` |
+| Training, the race, the winner, picture 2 of 3, said as the child puts it in its place | السِّبَاقُ | السباق | `order-race-2-masri` |
+| Training, the race, the winner, picture 3 of 3, said as the child puts it in its place | يَفُوزُ | بيكسب | `order-race-3-masri` |
 
-## Before and after: level 2
-
-| Said when | On screen (Fusha) | Egyptian, to say | Clip |
-|---|---|---|---|
-| Bedtime: teeth, du'a, sleep on the right side, step 1 of 3 | يُنَظِّفُ أَسْنَانَهُ | بيغسل سنانه | `order-bedtime-1-masri` |
-| Bedtime: teeth, du'a, sleep on the right side, step 2 of 3 | يَدْعُو قَبْلَ النَّوْمِ | بيدعي قبل ما ينام | `order-bedtime-2-masri` |
-| Bedtime: teeth, du'a, sleep on the right side, step 3 of 3 | يَنَامُ عَلَى جَنْبِهِ الْأَيْمَنِ | بينام على جنبه اليمين | `order-bedtime-3-masri` |
-| Caterpillar, chrysalis, butterfly, step 1 of 3 | الْيَرَقَةُ | الدودة | `order-butterfly-1-masri` |
-| Caterpillar, chrysalis, butterfly, step 2 of 3 | الشَّرْنَقَةُ | الشرنقة | `order-butterfly-2-masri` |
-| Caterpillar, chrysalis, butterfly, step 3 of 3 | الْفَرَاشَةُ | الفراشة | `order-butterfly-3-masri` |
-| Ice melts into water, step 1 of 3 | مُكَعَّبُ الثَّلْجِ | مكعب التلج | `order-ice-1-masri` |
-| Ice melts into water, step 2 of 3 | يَذُوبُ | بيدوب | `order-ice-2-masri` |
-| Ice melts into water, step 3 of 3 | صَارَ مَاءً | بقى مية | `order-ice-3-masri` |
-
-## Before and after: level 3
+## Ordering (التَّرْتِيبُ): level 2
 
 | Said when | On screen (Fusha) | Egyptian, to say | Clip |
 |---|---|---|---|
-| Socks, shoes, out to play, step 1 of 3 | يَلْبَسُ الْجَوْرَبَ | بيلبس الشراب | `order-shoes-1-masri` |
-| Socks, shoes, out to play, step 2 of 3 | يَلْبَسُ الْحِذَاءَ | بيلبس الجزمة | `order-shoes-2-masri` |
-| Socks, shoes, out to play, step 3 of 3 | يَخْرُجُ لِيَلْعَبَ | بيخرج يلعب | `order-shoes-3-masri` |
-| Dry land, rain, the land turns green, step 1 of 3 | أَرْضٌ جَافَّةٌ | أرض ناشفة | `order-rain-1-masri` |
-| Dry land, rain, the land turns green, step 2 of 3 | الْمَطَرُ | المطر | `order-rain-2-masri` |
-| Dry land, rain, the land turns green, step 3 of 3 | تَخْضَرُّ الْأَرْضُ | الأرض بتخضر | `order-rain-3-masri` |
-| Dirty clothes, the washing machine running, clean clothes, step 1 of 3 | مَلَابِسُ مُتَّسِخَةٌ | هدوم وسخة | `order-laundry-1-masri` |
-| Dirty clothes, the washing machine running, clean clothes, step 2 of 3 | فِي الْغَسَّالَةِ | في الغسالة | `order-laundry-2-masri` |
-| Dirty clothes, the washing machine running, clean clothes, step 3 of 3 | مَلَابِسُ نَظِيفَةٌ | هدوم نضيفة | `order-laundry-3-masri` |
-| The moon grows: crescent, gibbous, full, step 1 of 3 | الْهِلَالُ | الهلال | `order-moon-1-masri` |
-| The moon grows: crescent, gibbous, full, step 2 of 3 | الْقَمَرُ الْأَحْدَبُ | القمر قرّب يبقى بدر | `order-moon-2-masri` |
-| The moon grows: crescent, gibbous, full, step 3 of 3 | الْبَدْرُ | البدر | `order-moon-3-masri` |
-| Wash the hands, eat with the right hand, take the plate away, step 1 of 3 | يَغْسِلُ يَدَيْهِ | بيغسل إيديه | `order-meal-1-masri` |
-| Wash the hands, eat with the right hand, take the plate away, step 2 of 3 | يَأْكُلُ بِيَمِينِهِ | بياكل بإيده اليمين | `order-meal-2-masri` |
-| Wash the hands, eat with the right hand, take the plate away, step 3 of 3 | يَحْمِلُ طَبَقَهُ إِلَى الْمَطْبَخِ | بيودّي طبقه المطبخ | `order-meal-3-masri` |
-| Archery: draw, shoot, hit, step 1 of 3 | يَشُدُّ الْقَوْسَ | بيشد القوس | `order-archery-1-masri` |
-| Archery: draw, shoot, hit, step 2 of 3 | يَرْمِي السَّهْمَ | بيرمي السهم | `order-archery-2-masri` |
-| Archery: draw, shoot, hit, step 3 of 3 | يُصِيبُ الْهَدَفَ | بيصيب الهدف | `order-archery-3-masri` |
+| Bedtime: teeth, du'a, sleep on the right side, picture 1 of 3, said as the child puts it in its place | يُنَظِّفُ أَسْنَانَهُ | بيغسل سنانه | `order-bedtime-1-masri` |
+| Bedtime: teeth, du'a, sleep on the right side, picture 2 of 3, said as the child puts it in its place | يَدْعُو قَبْلَ النَّوْمِ | بيدعي قبل ما ينام | `order-bedtime-2-masri` |
+| Bedtime: teeth, du'a, sleep on the right side, picture 3 of 3, said as the child puts it in its place | يَنَامُ عَلَى جَنْبِهِ الْأَيْمَنِ | بينام على جنبه اليمين | `order-bedtime-3-masri` |
+| Caterpillar, chrysalis, butterfly, picture 1 of 3, said as the child puts it in its place | الْيَرَقَةُ | الدودة | `order-butterfly-1-masri` |
+| Caterpillar, chrysalis, butterfly, picture 2 of 3, said as the child puts it in its place | الشَّرْنَقَةُ | الشرنقة | `order-butterfly-2-masri` |
+| Caterpillar, chrysalis, butterfly, picture 3 of 3, said as the child puts it in its place | الْفَرَاشَةُ | الفراشة | `order-butterfly-3-masri` |
+| Ice melts into water, picture 1 of 3, said as the child puts it in its place | مُكَعَّبُ الثَّلْجِ | مكعب التلج | `order-ice-1-masri` |
+| Ice melts into water, picture 2 of 3, said as the child puts it in its place | يَذُوبُ | بيدوب | `order-ice-2-masri` |
+| Ice melts into water, picture 3 of 3, said as the child puts it in its place | صَارَ مَاءً | بقى مية | `order-ice-3-masri` |
 
-## Before and after: level 4
+## Ordering (التَّرْتِيبُ): level 3
 
 | Said when | On screen (Fusha) | Egyptian, to say | Clip |
 |---|---|---|---|
-| Egg, chick, hen, step 1 of 3 | الْبَيْضَةُ | البيضة | `order-egg-1-masri` |
-| Egg, chick, hen, step 2 of 3 | الْكَتْكُوتُ | الكتكوت | `order-egg-2-masri` |
-| Egg, chick, hen, step 3 of 3 | الدَّجَاجَةُ | الفرخة | `order-egg-3-masri` |
-| Oranges, squeezing, drinking with the right hand, step 1 of 3 | الْبُرْتُقَالُ | البرتقان | `order-juice-1-masri` |
-| Oranges, squeezing, drinking with the right hand, step 2 of 3 | يَعْصِرُهُ | بيعصره | `order-juice-2-masri` |
-| Oranges, squeezing, drinking with the right hand, step 3 of 3 | يَشْرَبُ بِيَمِينِهِ | بيشرب بإيده اليمين | `order-juice-3-masri` |
-| The seat belt, arriving at the grandmother's, greeting her, step 1 of 3 | يَرْبِطُ حِزَامَ الْأَمَانِ | بيربط الحزام | `order-car-1-masri` |
-| The seat belt, arriving at the grandmother's, greeting her, step 2 of 3 | يَصِلُ إِلَى بَيْتِ جَدَّتِهِ | بيوصل بيت أنَّه | `order-car-2-masri` |
-| The seat belt, arriving at the grandmother's, greeting her, step 3 of 3 | يُسَلِّمُ عَلَى جَدَّتِهِ | بيسلّم على أنَّه | `order-car-3-masri` |
+| Socks, shoes, out to play, picture 1 of 3, said as the child puts it in its place | يَلْبَسُ الْجَوْرَبَ | بيلبس الشراب | `order-shoes-1-masri` |
+| Socks, shoes, out to play, picture 2 of 3, said as the child puts it in its place | يَلْبَسُ الْحِذَاءَ | بيلبس الجزمة | `order-shoes-2-masri` |
+| Socks, shoes, out to play, picture 3 of 3, said as the child puts it in its place | يَخْرُجُ لِيَلْعَبَ | بيخرج يلعب | `order-shoes-3-masri` |
+| Dry land, rain, the land turns green, picture 1 of 3, said as the child puts it in its place | أَرْضٌ جَافَّةٌ | أرض ناشفة | `order-rain-1-masri` |
+| Dry land, rain, the land turns green, picture 2 of 3, said as the child puts it in its place | الْمَطَرُ | المطر | `order-rain-2-masri` |
+| Dry land, rain, the land turns green, picture 3 of 3, said as the child puts it in its place | تَخْضَرُّ الْأَرْضُ | الأرض بتخضر | `order-rain-3-masri` |
+| Dirty clothes, the washing machine running, clean clothes, picture 1 of 3, said as the child puts it in its place | مَلَابِسُ مُتَّسِخَةٌ | هدوم وسخة | `order-laundry-1-masri` |
+| Dirty clothes, the washing machine running, clean clothes, picture 2 of 3, said as the child puts it in its place | فِي الْغَسَّالَةِ | في الغسالة | `order-laundry-2-masri` |
+| Dirty clothes, the washing machine running, clean clothes, picture 3 of 3, said as the child puts it in its place | مَلَابِسُ نَظِيفَةٌ | هدوم نضيفة | `order-laundry-3-masri` |
+| The moon grows: crescent, gibbous, full, picture 1 of 3, said as the child puts it in its place | الْهِلَالُ | الهلال | `order-moon-1-masri` |
+| The moon grows: crescent, gibbous, full, picture 2 of 3, said as the child puts it in its place | الْقَمَرُ الْأَحْدَبُ | القمر قرّب يبقى بدر | `order-moon-2-masri` |
+| The moon grows: crescent, gibbous, full, picture 3 of 3, said as the child puts it in its place | الْبَدْرُ | البدر | `order-moon-3-masri` |
+| Wash the hands, eat with the right hand, take the plate away, picture 1 of 3, said as the child puts it in its place | يَغْسِلُ يَدَيْهِ | بيغسل إيديه | `order-meal-1-masri` |
+| Wash the hands, eat with the right hand, take the plate away, picture 2 of 3, said as the child puts it in its place | يَأْكُلُ بِيَمِينِهِ | بياكل بإيده اليمين | `order-meal-2-masri` |
+| Wash the hands, eat with the right hand, take the plate away, picture 3 of 3, said as the child puts it in its place | يَحْمِلُ طَبَقَهُ إِلَى الْمَطْبَخِ | بيودّي طبقه المطبخ | `order-meal-3-masri` |
+| Archery: draw, shoot, hit, picture 1 of 3, said as the child puts it in its place | يَشُدُّ الْقَوْسَ | بيشد القوس | `order-archery-1-masri` |
+| Archery: draw, shoot, hit, picture 2 of 3, said as the child puts it in its place | يَرْمِي السَّهْمَ | بيرمي السهم | `order-archery-2-masri` |
+| Archery: draw, shoot, hit, picture 3 of 3, said as the child puts it in its place | يُصِيبُ الْهَدَفَ | بيصيب الهدف | `order-archery-3-masri` |
 
-## Before and after: level 5
-
-| Said when | On screen (Fusha) | Egyptian, to say | Clip |
-|---|---|---|---|
-| A baby, a young man, a grandfather, step 1 of 3 | الرَّضِيعُ | النونو | `order-growing-1-masri` |
-| A baby, a young man, a grandfather, step 2 of 3 | الشَّابُّ | الشاب | `order-growing-2-masri` |
-| A baby, a young man, a grandfather, step 3 of 3 | الْجَدُّ | الجد | `order-growing-3-masri` |
-| Wheat, flour, bread, step 1 of 3 | الْقَمْحُ | القمح | `order-bread-1-masri` |
-| Wheat, flour, bread, step 2 of 3 | الدَّقِيقُ | الدقيق | `order-bread-2-masri` |
-| Wheat, flour, bread, step 3 of 3 | الْخُبْزُ | العيش | `order-bread-3-masri` |
-
-## Before and after: lines
+## Ordering (التَّرْتِيبُ): level 4
 
 | Said when | On screen (Fusha) | Egyptian, to say | Clip |
 |---|---|---|---|
-| Which first: two pictures, which happens first? | أَيُّهُمَا يَحْدُثُ أَوَّلًا؟ | أنهي اللي بيحصل الأول؟ | `order-first-masri` |
-| The missing picture, when the empty place is before the picture: what happens before this? | مَاذَا يَحْدُثُ قَبْلَ هَذَا؟ | إيه اللي بيحصل قبل ده؟ | `order-before-masri` |
-| The missing picture, when the empty place is after the picture: what happens after this? | مَاذَا يَحْدُثُ بَعْدَ هَذَا؟ | إيه اللي بيحصل بعد ده؟ | `order-after-masri` |
-| Put the pictures in order | رَتِّبِ الصُّوَرَ | رتّب الصور | `order-order-masri` |
-| Said before the first step when a sequence is told in order: first | أَوَّلًا | الأول | `order-firstly-masri` |
-| Said before each middle step when a sequence is told in order: then | ثُمَّ | وبعدين | `order-then-masri` |
-| Said before the last step when a sequence is told in order: and last | وَأَخِيرًا | وفي الآخر | `order-lastly-masri` |
+| The hen on her egg, the egg hatches, the chick, picture 1 of 3, said as the child puts it in its place | الدَّجَاجَةُ تَبِيضُ | الفرخة بتبيض | `order-egg-1-masri` |
+| The hen on her egg, the egg hatches, the chick, picture 2 of 3, said as the child puts it in its place | تَفْقِسُ الْبَيْضَةُ | البيضة بتفقس | `order-egg-2-masri` |
+| The hen on her egg, the egg hatches, the chick, picture 3 of 3, said as the child puts it in its place | الصُّوصُ | الكتكوت | `order-egg-3-masri` |
+| Oranges, squeezing, drinking with the right hand, picture 1 of 3, said as the child puts it in its place | الْبُرْتُقَالُ | البرتقان | `order-juice-1-masri` |
+| Oranges, squeezing, drinking with the right hand, picture 2 of 3, said as the child puts it in its place | يَعْصِرُهُ | بيعصره | `order-juice-2-masri` |
+| Oranges, squeezing, drinking with the right hand, picture 3 of 3, said as the child puts it in its place | يَشْرَبُ بِيَمِينِهِ | بيشرب بإيده اليمين | `order-juice-3-masri` |
+| The field: plowing, sowing, picking the corn, picture 1 of 3, said as the child puts it in its place | يَحْرُثُ الْأَرْضَ | بيحرت الأرض | `order-farm-1-masri` |
+| The field: plowing, sowing, picking the corn, picture 2 of 3, said as the child puts it in its place | يَزْرَعُ الْبُذُورَ | بيزرع البدور | `order-farm-2-masri` |
+| The field: plowing, sowing, picking the corn, picture 3 of 3, said as the child puts it in its place | يَجْمَعُ الذُّرَةَ | بيجمع الدرة | `order-farm-3-masri` |
+
+## Ordering (التَّرْتِيبُ): level 5
+
+| Said when | On screen (Fusha) | Egyptian, to say | Clip |
+|---|---|---|---|
+| A boy, a young man, an old man, picture 1 of 3, said as the child puts it in its place | صَبِيٌّ | طفل | `order-growing-1-masri` |
+| A boy, a young man, an old man, picture 2 of 3, said as the child puts it in its place | شَابٌّ | شاب | `order-growing-2-masri` |
+| A boy, a young man, an old man, picture 3 of 3, said as the child puts it in its place | شَيْخٌ | رجل كبير | `order-growing-3-masri` |
+| Wheat, flour, bread, picture 1 of 3, said as the child puts it in its place | الْقَمْحُ | القمح | `order-bread-1-masri` |
+| Wheat, flour, bread, picture 2 of 3, said as the child puts it in its place | الدَّقِيقُ | الدقيق | `order-bread-2-masri` |
+| Wheat, flour, bread, picture 3 of 3, said as the child puts it in its place | الْخُبْزُ | العيش | `order-bread-3-masri` |
+
+## Ordering (التَّرْتِيبُ): titles
+
+| Said when | On screen (Fusha) | Egyptian, to say | Clip |
+|---|---|---|---|
+| The title over the round, said as it opens: Waking up, breakfast, going to school | الصَّبَاحُ | الصبح | `order-topic-morning-masri` |
+| The title over the round, said as it opens: Planting a seed, watering it, the plant grows | النَّبْتَةُ | الزرعة | `order-topic-plant-masri` |
+| The title over the round, said as it opens: Sunrise, noon, sunset, night | الشَّمْسُ | الشمس | `order-topic-sun-masri` |
+| The title over the round, said as it opens: Mixing the dough, the oven (the father puts it in), the cake | الْكَعْكَةُ | الكيكة | `order-topic-cake-masri` |
+| The title over the round, said as it opens: Study, test, prize | النَّجَاحُ | النجاح | `order-topic-success-masri` |
+| The title over the round, said as it opens: Training, the race, the winner | الْجَرْيُ | الجري | `order-topic-running-masri` |
+| The title over the round, said as it opens: Bedtime: teeth, du'a, sleep on the right side | وَقْتُ النَّوْمِ | وقت النوم | `order-topic-bedtime-masri` |
+| The title over the round, said as it opens: Caterpillar, chrysalis, butterfly | حَيَاةُ الْفَرَاشَةِ | حياة الفراشة | `order-topic-butterfly-masri` |
+| The title over the round, said as it opens: Ice melts into water | الثَّلْجُ | التلج | `order-topic-ice-masri` |
+| The title over the round, said as it opens: Socks, shoes, out to play | الْخُرُوجُ لِلَّعِبِ | الخروج للعب | `order-topic-outside-masri` |
+| The title over the round, said as it opens: Dry land, rain, the land turns green | الْأَرْضُ الْعَطْشَى | الأرض العطشانة | `order-topic-land-masri` |
+| The title over the round, said as it opens: Dirty clothes, the washing machine running, clean clothes | الْغَسِيلُ | الغسيل | `order-topic-laundry-masri` |
+| The title over the round, said as it opens: The moon grows: crescent, gibbous, full | الْقَمَرُ | القمر | `order-topic-moon-masri` |
+| The title over the round, said as it opens: Wash the hands, eat with the right hand, take the plate away | وَقْتُ الطَّعَامِ | وقت الأكل | `order-topic-meal-masri` |
+| The title over the round, said as it opens: Archery: draw, shoot, hit | الرِّمَايَةُ | الرماية | `order-topic-archery-masri` |
+| The title over the round, said as it opens: The hen on her egg, the egg hatches, the chick | فِي قُنِّ الدَّجَاجِ | في عشة الفراخ | `order-topic-coop-masri` |
+| The title over the round, said as it opens: Oranges, squeezing, drinking with the right hand | الْعَصِيرُ | العصير | `order-topic-juice-masri` |
+| The title over the round, said as it opens: The field: plowing, sowing, picking the corn | فِي الْحَقْلِ | في الغيط | `order-topic-field-masri` |
+| The title over the round, said as it opens: A boy, a young man, an old man | عُمْرُ الْإِنْسَانِ | عمر الإنسان | `order-topic-age-masri` |
+| The title over the round, said as it opens: The car factory: chassis, body, wheels | مَصْنَعُ السَّيَّارَاتِ | مصنع العربيات | `order-topic-factory-masri` |
+| The title over the round, said as it opens: Wheat, flour, bread | رِحْلَةُ الْقَمْحِ | رحلة القمح | `order-topic-wheat-masri` |
+
+## Ordering (التَّرْتِيبُ): line
+
+| Said when | On screen (Fusha) | Egyptian, to say | Clip |
+|---|---|---|---|
+| Said after the title at the first round of a level, and when the line is tapped: put the pictures in order | رَتِّبِ الصُّوَرَ | رتّب الصور | `order-line-masri` |

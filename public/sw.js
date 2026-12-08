@@ -14,7 +14,7 @@
    costs a quick question per file rather than the whole site again.
    A page asked for with a query (story.html?s=<id>) is found offline even if
    it was never opened online: the saved page without the query is used. */
-const CACHE = 'ashudd-2026-12-06T18:20Z'; // the version: the time of the deploy, stamped by tools/prepare-deploy.py; the home page shows it as a date
+const CACHE = 'ashudd-2026-12-07T04:07Z'; // the version: the time of the deploy, stamped by tools/prepare-deploy.py; the home page shows it as a date
 const FILES = [
   '/',
   '/arabic.html',
@@ -35,7 +35,6 @@ const FILES = [
   '/js/scene.js',
   '/css/sounds.css',
   '/time.html',
-  '/ordering.html',
   '/order.html',
   '/js/time-words.js',
   '/js/order.js',
@@ -52,9 +51,9 @@ const FILES = [
   '/images/time/cake-1.webp',
   '/images/time/cake-2.webp',
   '/images/time/cake-3.webp',
-  '/images/time/car-1.webp',
-  '/images/time/car-2.webp',
-  '/images/time/car-3.webp',
+  '/images/time/farm-1.webp',
+  '/images/time/farm-2.webp',
+  '/images/time/farm-3.webp',
   '/images/time/day-1.webp',
   '/images/time/day-2.webp',
   '/images/time/day-3.webp',
@@ -79,10 +78,6 @@ const FILES = [
   '/images/time/masjid-1.webp',
   '/images/time/masjid-2.webp',
   '/images/time/masjid-3.webp',
-  '/images/time/masjid-go-1.webp',
-  '/images/time/masjid-go-2.webp',
-  '/images/time/masjid-go-3.webp',
-  '/images/time/masjid-go-4.webp',
   '/images/time/meal-1.webp',
   '/images/time/meal-2.webp',
   '/images/time/meal-3.webp',

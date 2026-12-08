@@ -67,9 +67,7 @@ The subjects: Quran, Islamic studies, Arabic, Math, Thinking, Science, The world
 | أَكْمِلِ الرَّسْمَ (Complete the picture (from the books)) | `sheet-complete`: `sheet.html?g=complete` | 4 rounds | 3 | Copying the missing half of a drawing |
 | الْمَتَاهَاتُ (Mazes) | `mazes`: `mazes.html` | 50 mazes in 3 sections | 5 | Finding a way; finger control |
 | الْمُكَعَّبَاتُ (The block puzzle) | `blocks`: `blocks.html` | No levels: free play | 10 | Fitting shapes into a space |
-| أَيُّهُمَا أَوَّلًا؟ (Which comes first?) | `order-first`: `order.html?g=first` | 5 levels over 28 sequences | 5 | Before and after |
-| الصُّورَةُ النَّاقِصَةُ (The missing picture) | `order-near`: `order.html?g=near` | 5 levels over 28 sequences | 5 | What happens before and after |
-| رَتِّبِ الصُّوَرَ (Put the pictures in order) | `order-all`: `order.html?g=all` | 5 levels over 28 sequences | 5 | The order of events |
+| التَّرْتِيبُ (Ordering: put the pictures in order) | `order`: `order.html` | 5 levels over 26 sequences | 5 | The order of events |
 
 ## Science
 
