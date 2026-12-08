@@ -80,7 +80,7 @@
 .q-ask:empty{visibility:hidden}
 .q-ask.named{background:var(--gold);color:#fff;border-radius:24px;font-size:clamp(1.2rem,min(4.2cqh,5.8cqw),2.2rem)}
 .q-choices{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:clamp(10px,3cqw,28px);container-type:size}
-.q-choice{flex:none;width:min(calc((100cqw - 2 * clamp(10px,3cqw,28px)) / 3),100cqh,330px);padding:0;border:0;border-radius:17%;background:none;box-shadow:var(--shadow);transition:transform .18s ease,opacity .3s ease,box-shadow .2s ease}
+.q-choice{flex:none;width:min(calc((100cqw - 2 * clamp(10px,3cqw,28px)) / 3),100cqh,330px);padding:0;border:0;border-radius:17%;background:none;box-shadow:var(--shadow);transition:transform .18s ease,opacity .3s ease,box-shadow .2s ease,filter .3s ease}
 .q-choices[data-count="2"] .q-choice{width:min(calc((100cqw - clamp(10px,3cqw,28px)) / 2),100cqh,330px)}
 .q-choice:active{transform:scale(.97)}
 .q-choice.no{opacity:.34;filter:grayscale(.8);box-shadow:none;animation:s-no .42s ease-in-out}
@@ -197,3 +197,9 @@
 .qibla[data-side] .head{width:min(34vw,300px)}
 .qibla[data-side] .qb-bar{width:min(34vw,300px);padding:0 .6em}
 .qibla[data-side] .qb-place,.qibla[data-side] .qb-ask{white-space:normal;text-align:center;line-height:1.35}
+
+/* One voice at a time (the father, 2026-12-06): while something is said the
+   pictures to choose fade (.voice-wait in style.css), but the one chosen
+   stays as it is, and one gone stays gone. */
+.voice-lock .q-choice.right{opacity:1;filter:none}
+.voice-lock .q-choice.gone{opacity:0}

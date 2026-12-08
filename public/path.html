@@ -33,15 +33,15 @@
 
   <section class="view" id="view-tap" hidden>
     <button class="prompt prompt-button" id="tap-prompt" type="button">اِضْغَطْ عَلَى مَا تَسْمَعُ</button>
-    <button class="listen-big" id="tap-listen" type="button" aria-label="اِسْتَمِعْ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="listen-big voice-wait" id="tap-listen" type="button" aria-label="اِسْتَمِعْ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <div class="sound-tiles" id="tap-tiles"></div>
   </section>
 
   <section class="view" id="view-blend" hidden>
     <button class="prompt prompt-button" id="blend-prompt" type="button">اِسْحَبِ الدَّائِرَةَ تَحْتَ الْكَلِمَةِ</button>
     <div class="blend" id="blend">
-      <img class="blend-pic" id="blend-pic" src="" alt="" hidden>
-      <canvas id="blend-word"></canvas>
+      <img class="blend-pic voice-wait" id="blend-pic" src="" alt="" hidden>
+      <canvas class="voice-wait" id="blend-word"></canvas>
       <div class="blend-track" id="blend-track"><div class="blend-knob" id="blend-knob"></div></div>
     </div>
     <button class="next-round" id="blend-next" type="button" aria-label="التَّالِي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -54,7 +54,7 @@
       <span class="read-word" id="read-word"></span>
     </div>
     <div class="read-row">
-      <button class="listen-big" id="read-listen" type="button" aria-label="اِسْتَمِعْ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button class="listen-big voice-wait" id="read-listen" type="button" aria-label="اِسْتَمِعْ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <button class="next-round" id="read-next" type="button" aria-label="التَّالِي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="parent-marks" aria-label="لِلْوَالِدَيْنِ">
@@ -67,8 +67,8 @@
     <div class="dots" id="build-dots" aria-hidden="true" hidden></div>
     <button class="prompt prompt-button" id="build-prompt" type="button">رَكِّبِ الْكَلِمَةَ</button>
     <div class="build">
-      <img class="build-pic" id="build-pic" src="" alt="" hidden>
-      <button class="listen-big" id="build-listen" type="button" aria-label="اِسْتَمِعْ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <img class="build-pic voice-wait" id="build-pic" src="" alt="" hidden>
+      <button class="listen-big voice-wait" id="build-listen" type="button" aria-label="اِسْتَمِعْ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <div class="build-work">
         <div class="letter-slots" id="slots"></div>
         <div class="letter-tray" id="tray"></div>
@@ -80,8 +80,8 @@
     <div class="dots" id="trace-dots" aria-hidden="true" hidden></div>
     <button class="prompt prompt-button" id="trace-prompt" type="button">اُكْتُبِ الْكَلِمَةَ</button>
     <div class="trace">
-      <img class="trace-pic" id="trace-pic" src="" alt="" hidden>
-      <button class="listen-big" id="trace-listen" type="button" aria-label="اِسْتَمِعْ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <img class="trace-pic voice-wait" id="trace-pic" src="" alt="" hidden>
+      <button class="listen-big voice-wait" id="trace-listen" type="button" aria-label="اِسْتَمِعْ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <div class="trace-board" id="trace-board">
         <canvas id="trace-paint"></canvas>
         <canvas id="trace-guide"></canvas>

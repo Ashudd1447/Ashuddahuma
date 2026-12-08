@@ -27,7 +27,7 @@
 
 /* tiles of sounds and words */
 .sound-tiles{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(12px,3vw,24px);flex:1;align-content:center;max-width:900px}
-.sound-tile{min-width:2.2em;border:3px solid transparent;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);font:inherit;font-weight:700;font-size:clamp(2.8rem,min(13vw,10vh),5rem);line-height:1.5;color:var(--ink);padding:.05em .45em .15em;cursor:pointer;transition:background .2s ease,color .2s ease,opacity .2s ease}
+.sound-tile{position:relative;min-width:2.2em;border:3px solid transparent;border-radius:22px;background:var(--surface);box-shadow:var(--shadow);font:inherit;font-weight:700;font-size:clamp(2.8rem,min(13vw,10vh),5rem);line-height:1.5;color:var(--ink);padding:.05em .45em .15em;cursor:pointer;transition:background .2s ease,color .2s ease,opacity .3s ease,filter .3s ease}
 .sound-tile.word,.words .sound-tile{font-size:clamp(2.2rem,min(10vw,8vh),4rem)}
 .sound-tile.heard{border-color:var(--line)}
 .sound-tile.lit,.sound-tile.right{background:var(--gold);color:#fff}
@@ -62,3 +62,9 @@
 .parent-mark.chosen{border-color:#3f8f5a;color:#3f8f5a}
 
 #view-meet,#view-tap,#view-blend,#view-read{gap:clamp(10px,2.2vh,22px)}
+
+/* One voice at a time (the father, 2026-12-06): while something is said, the
+   circle under the word waits with the rest (.voice-wait in style.css), and
+   rests from breathing, but for while it is held. */
+.blend-knob{transition:opacity .3s ease,filter .3s ease}
+.voice-lock .blend-knob:not(.held){animation:none;opacity:.4;filter:grayscale(.7)}

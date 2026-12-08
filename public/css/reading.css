@@ -20,12 +20,13 @@
 .letter-slots.over{background:rgba(201,138,69,.12)}
 .letter-slot{width:var(--slot-w,70px);height:var(--slot-h,80px);border:3px dashed var(--line);border-radius:18px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .letter-slot.next{border-color:var(--gold);animation:breathe 1.6s ease-in-out infinite}
+.voice-lock .letter-slot.next{animation:none}
 .letter-slot.full{border-style:solid;border-color:transparent}
 .letter-slot.lit .letter-piece{background:var(--gold);color:#fff}
 .letter-slots.joined{gap:0}
 .built{font-weight:700;font-size:clamp(3rem,min(13vw,12vh),6.2rem);line-height:1.5;color:var(--deep);animation:rise .45s cubic-bezier(.2,.8,.2,1)}
 .letter-tray{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,18px);width:100%}
-.letter-piece{display:flex;align-items:center;justify-content:center;min-width:1.5em;box-sizing:border-box;padding:0 .3em;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);font-weight:700;font-size:clamp(2.4rem,min(11vw,8.5vh),4.6rem);line-height:1.55;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;transition:background .2s ease,color .2s ease}
+.letter-piece{position:relative;display:flex;align-items:center;justify-content:center;min-width:1.5em;box-sizing:border-box;padding:0 .3em;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);font-weight:700;font-size:clamp(2.4rem,min(11vw,8.5vh),4.6rem);line-height:1.55;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;transition:background .2s ease,color .2s ease,opacity .3s ease,filter .3s ease}
 .letter-piece.lifted{opacity:.3}
 .letter-piece.in-slot{box-shadow:none;cursor:default;width:100%;height:100%}
 .letter-piece.ghost{position:fixed;z-index:30;pointer-events:none}
@@ -49,3 +50,7 @@
   .trace{flex-direction:row;align-items:stretch}
   .trace-pic{width:min(22vw,32svh);align-self:center}
 }
+
+/* One voice at a time (the father, 2026-12-06): a pair already matched says
+   nothing when touched, so it does not fade with the rest. */
+.voice-lock .item.done{opacity:1;filter:none}

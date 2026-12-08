@@ -7,15 +7,31 @@
    first time it takes a sound in a round. Wrong: the place wobbles with the
    buzzer and the picture stays. A pass shows each sound once, in rounds of at
    most four over two places (three from the third round when there is room),
-   a dot per round; then أحسنت and a button to play again. Fusha only. On
-   localhost, window.placesGame. */
+   a dot per round; then أحسنت and a button to play again. Fusha only.
+
+   One voice at a time (the father, 2026-12-06): the question and a place's
+   name hold the voice until they have ended; meanwhile the places and the
+   picture fade to grey, a speaker pulses beside what is said, and a tap on
+   something faded makes it bounce (sound.speak, sound.lock). A picture's
+   own sound may be answered while it plays, as before: its speaker pulses
+   on the listen button, and only a tap that would play it again waits for
+   it. On localhost, window.placesGame. */
 (() => {
   const $ = (id) => document.getElementById(id);
   const picture = (path) => `images/${path}.webp`;
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   let files = {};
   const ready = soundFiles().then((found) => { files = found; });
-  const playSound = (s) => (files[s.id] ? sound.play(files[s.id], { shaped: true, max: s.max || 5 }) : Promise.resolve());
+  /* A picture's sound may be answered while it plays: it holds no lock; a
+     tap that would play it again waits for it. */
+  let asking = 0;
+  const playSound = (s) => {
+    if (!files[s.id]) return Promise.resolve();
+    const mine = ++asking;
+    return sound.speak(files[s.id], { shaped: true, max: s.max || 5, el: $('listen'), self: true, free: true })
+      .then(() => { if (mine === asking) asking = 0; });
+  };
+  const sayLine = () => sound.speak(SOUND_LINES.where.clip, { el: $('line'), least: 1200 });
 
   function shuffle(list) {
     const out = [...list];
@@ -89,8 +105,9 @@
     rounds = planPass();
     roundNo = 0;
     $('again').hidden = true;
+    sound.hush();
     const mine = ++token;
-    ready.then(() => sound.play(SOUND_LINES.where.clip)).then(() => wait(300)).then(() => { if (mine === token) newRound(); });
+    ready.then(sayLine).then(() => wait(300)).then(() => { if (mine === token) newRound(); });
   }
 
   function dots() {
@@ -120,10 +137,10 @@
       const p = SOUND_PLACES[key];
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'place-card';
+      card.className = 'place-card voice-wait';
       card.dataset.place = key;
       card.innerHTML = `<img class="place-art" src="${picture(p.picture)}" alt=""><span class="place-name">${p.name}</span><span class="place-kept"></span>`;
-      card.addEventListener('click', () => { if (current) answer(card); });
+      card.addEventListener('click', (event) => { if (current && !sound.listenFirst(event)) answer(card); });
       row.append(card);
     }
     fit();
@@ -151,13 +168,15 @@
       return;
     }
     const card = document.createElement('div');
-    card.className = 'place-item home';
+    card.className = 'place-item home voice-wait';
     card.innerHTML = `<img src="${picture(current.picture)}" alt="">`;
     card.style.animation = 'deal .35s ease-out';
     hold.append(card);
     drag(card);
     fit();
-    playSound(current);
+    // Its sound waits for anything a tap set saying meanwhile.
+    const s = current;
+    sound.quiet().then(() => { if (mine === token && current === s) playSound(s); });
   }
 
   function answer(placeCard) {
@@ -178,10 +197,15 @@
     placeCard.querySelector('.place-kept').append(thumb);
     placeCard.classList.add('took');
     $('hold').textContent = '';
-    sound.stop();
+    sound.hush();
+    asking = 0;
     sound.chime();
-    const say = named.has(s.place) ? Promise.resolve() : wait(400).then(() => sound.play(SOUND_PLACES[s.place].clip));
+    // The voice is held from the right answer: the place's name follows the chime.
+    const name = placeCard.querySelector('.place-name');
+    const free = named.has(s.place) ? () => {} : sound.lock(name);
+    const say = named.has(s.place) ? Promise.resolve() : wait(400).then(() => sound.speak(SOUND_PLACES[s.place].clip, { el: name, least: 900 }));
     named.add(s.place);
+    say.then(free);
     say.then(() => wait(500)).then(() => {
       placeCard.classList.remove('took');
       if (mine === token) next();
@@ -196,7 +220,7 @@
     let moved = false;
     const placeAt = (x, y) => document.elementsFromPoint(x, y).map((el) => el.closest && el.closest('.place-card')).find(Boolean);
     card.addEventListener('pointerdown', (event) => {
-      if (busy) return;
+      if (busy || sound.listenFirst(event)) return;
       start = { x: event.clientX, y: event.clientY };
       moved = false;
       card.setPointerCapture(event.pointerId);
@@ -223,7 +247,8 @@
       if (!moved) {
         card.classList.add('home');
         card.style.transform = '';
-        if (current) playSound(current);
+        if (asking) sound.nudge(event);
+        else if (current) playSound(current);
         return;
       }
       if (over && answer(over)) return;
@@ -238,8 +263,14 @@
     card.addEventListener('pointercancel', end);
   }
 
-  $('listen').addEventListener('click', () => { if (current) playSound(current); });
-  $('line').addEventListener('click', () => sound.play(SOUND_LINES.where.clip));
+  $('listen').addEventListener('click', (event) => {
+    if (!current || sound.listenFirst(event)) return;
+    if (asking) sound.nudge(event);
+    else playSound(current);
+  });
+  $('line').addEventListener('click', (event) => {
+    if (!sound.listenFirst(event)) sayLine();
+  });
   $('again').addEventListener('click', newPass);
 
   function fit() {

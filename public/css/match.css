@@ -8,7 +8,7 @@
 .mt-tray{position:absolute;border-radius:20px;background:#F2F4F6}
 
 /* A group: its things, and the place its number goes */
-.mt-card{position:absolute;border-radius:20px;background:#F7FBF8;box-shadow:inset 0 0 0 2px #E1ECE4;cursor:pointer;transition:background .15s ease,box-shadow .15s ease}
+.mt-card{position:absolute;border-radius:20px;background:#F7FBF8;box-shadow:inset 0 0 0 2px #E1ECE4;cursor:pointer;transition:background .15s ease,box-shadow .15s ease,opacity .3s ease,filter .3s ease}
 .mt-card.mt-over{background:var(--accent-pale);box-shadow:inset 0 0 0 3px var(--accent)}
 .mt-card.mt-done{background:#fff;box-shadow:inset 0 0 0 2px var(--accent-pale)}
 .mt-card.mt-no{animation:mt-no .44s ease-in-out}
@@ -30,7 +30,7 @@
 .mt-card.mt-done .mt-badge{border-color:transparent}
 
 /* A number to carry */
-.mt-tile{position:absolute;z-index:2;display:grid;place-items:center;box-sizing:border-box;border-radius:24%;border:3px solid var(--accent);background:#fff;box-shadow:0 4px 0 var(--accent-deep),0 6px 14px rgba(31,36,51,.14);color:#1F2433;font-family:"Noto Naskh Arabic","Geeza Pro",serif;font-weight:700;font-size:calc(var(--tile) * .62);line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .26s cubic-bezier(.2,.8,.2,1),top .26s cubic-bezier(.2,.8,.2,1),transform .15s ease,background .2s ease,color .2s ease}
+.mt-tile{position:absolute;z-index:2;display:grid;place-items:center;box-sizing:border-box;border-radius:24%;border:3px solid var(--accent);background:#fff;box-shadow:0 4px 0 var(--accent-deep),0 6px 14px rgba(31,36,51,.14);color:#1F2433;font-family:"Noto Naskh Arabic","Geeza Pro",serif;font-weight:700;font-size:calc(var(--tile) * .62);line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .26s cubic-bezier(.2,.8,.2,1),top .26s cubic-bezier(.2,.8,.2,1),transform .15s ease,background .2s ease,color .2s ease,opacity .3s ease,filter .3s ease}
 .mt-tile span{display:block;pointer-events:none}
 .mt-tile.mt-two{font-size:calc(var(--tile) * .5)}
 /* 1 2 3 in a plain round face: the Naskh font has none of its own */

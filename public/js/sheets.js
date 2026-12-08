@@ -11,7 +11,14 @@
    right answer chimes and the next round comes by itself; a wrong one wobbles
    with a soft buzz, nothing is lost, and he tries again. After the last round
    comes the praise, with a button back to the door and one to play again.
-   Which games are finished, and how far along each is, is kept on the device. */
+   Which games are finished, and how far along each is, is kept on the device.
+
+   One voice at a time (the father, 2026-12-06): while a thing counted, a
+   crayon's color or the line is said, nothing that would say something
+   when tapped is taken: the things to count and the crayons fade to grey,
+   a speaker pulses on the corner of what is said (beside the line when it
+   is the line), and a tap on something faded makes it bounce. What says
+   nothing (an answer, a part to color, the dot-to-dot line) stays live. */
 (() => {
   const $ = (id) => document.getElementById(id);
 
@@ -99,6 +106,15 @@
   const ping = () => beep('tone', 740, 0, 0.13, 0.06, 'sine', 980);
   /* A recorded line, in the family's dialect; silent while it is not recorded. */
   const say = (clip) => sound.say(clip);
+  /* A recorded line said with its speaker beside el: the things that would
+     speak wait for it (sound.speak). */
+  const speak = (clip, el, how = {}) => sound.speak(clip, { dialect: true, el, least: 600, ...how });
+  /* Whether a tap on this part would say something: a thing to count, a crayon. */
+  const speaks = (v, name) => {
+    if (!name) return false;
+    const [what] = parse(name);
+    return what === 'crayon' || (what === 'thing' && ['count', 'add'].includes(v.kind));
+  };
 
   /* Waits that end with the round: a later round never hears from an earlier one. */
   function later(run, ms) {
@@ -390,7 +406,7 @@
       const [x, y, w, h] = place;
       const room = Math.min(w * SPACE, 12);
       v.geo.things[k] = place;
-      v.svg.append(svg('g', { 'data-hit': `thing:${k}`, class: 'sh-thing' }, [
+      v.svg.append(svg('g', { 'data-hit': `thing:${k}`, class: ['count', 'add'].includes(v.kind) ? 'sh-thing voice-wait' : 'sh-thing' }, [
         hit([x - room / 2, y - room / 2, w + room, h + room]),
         image(picture, x, y, w, h),
       ]));
@@ -420,7 +436,7 @@
       n = counted.length;
       badge(v, k, n, true);
     }
-    if (n <= SAID) say(`count-${n}`);
+    if (n <= SAID) speak(`count-${n}`, part(v, `thing:${k}`), { near: true });
     beep('tick');
   }
 
@@ -461,7 +477,7 @@
     key.forEach((entry, k) => {
       const [x, y, cw, ch] = cells[k];
       const held = state.crayon === entry.color;
-      const node = svg('g', { 'data-hit': `crayon:${k}`, class: `sh-crayon${held ? ' sh-held' : ''}${state.crayon === null ? ' sh-breathe' : ''}` }, [
+      const node = svg('g', { 'data-hit': `crayon:${k}`, class: `sh-crayon voice-wait${held ? ' sh-held' : ''}${state.crayon === null ? ' sh-breathe' : ''}` }, [
         svg('rect', { class: 'sh-cell', x, y, width: cw, height: ch, rx: Math.min(cw, ch) * 0.16 }),
         sign(entry, [x + cw * 0.12, y + ch * 0.1, cw * 0.76, ch * 0.46]),
         crayon(x + cw * 0.15, y + ch * 0.66, cw * 0.7, Math.min(ch * 0.22, cw * 0.2), data.colors[entry.color].hex),
@@ -478,7 +494,7 @@
       node.classList.remove('sh-breathe');
       node.classList.toggle('sh-held', i === k);
     });
-    say(`color-${key[k].color}`);
+    speak(`color-${key[k].color}`, part(v, `crayon:${k}`), { near: true });
     beep('tick');
   }
 
@@ -1624,6 +1640,7 @@
 
   function openRound(index) {
     forget();
+    sound.hush();
     const round = game.rounds[index];
     view = { kind: game.id, round, index, state: KINDS[game.id].fresh(round), hold: {}, locked: false, still: false, w: 0, h: 0 };
     ended = false;
@@ -1639,7 +1656,7 @@
       // the line is still the button that says it again.
       if (typeof sound.caption === 'function') sound.caption($('line'), now.line, now.clip);
       else $('line').textContent = now.line;
-      say(now.clip);
+      speak(now.clip, $('line'), { least: 1500 });
     }
     showMarks(index);
     redraw();
@@ -1717,6 +1734,8 @@
         press = null;
       }
       if (press) return;
+      // While something is said, what would say something waits for it.
+      if (speaks(view, under(event.target)) && sound.listenFirst(event)) return;
       press = { id: event.pointerId, hit: under(event.target) };
       try {
         slot.setPointerCapture(event.pointerId);
@@ -1754,8 +1773,8 @@
     slot.addEventListener('contextmenu', (event) => event.preventDefault());
     slot.addEventListener('dragstart', (event) => event.preventDefault());
 
-    $('line').addEventListener('click', () => {
-      if (line) say(line);
+    $('line').addEventListener('click', (event) => {
+      if (line && !sound.listenFirst(event)) speak(line, $('line'), { least: 1500 });
     });
     $('again').addEventListener('click', () => {
       line = '';

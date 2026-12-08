@@ -13,10 +13,16 @@
    (recraft/balance-raw/v2/cut-parts.js), and the cups and their water drawn
    here. The beam turns about its pivot; each tray stands level on its post
    at the beam's end, so its cups ride up and down with it. Lengths are in
-   the balance picture's pixels ("units"), scaled to the screen by L.s. */
+   the balance picture's pixels ("units"), scaled to the screen by L.s.
+
+   One voice at a time (the father, 2026-12-06): while the line is said, a
+   tap on it waits and its speaker bounces; it is the one thing here that
+   speaks when tapped, so nothing else waits for it (sound.speak). */
 (() => {
   const E = balanceEngine;
   const $ = (id) => document.getElementById(id);
+  /* The line, said with its speaker beside it (sound.speak). */
+  const sayLine = () => sound.speak(TEXT.line.clip, { dialect: true, el: $('line'), least: 1500 });
   const KEY = 'balance';
   const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 
@@ -225,7 +231,7 @@
     showLine();
     if (!saidLine) {
       saidLine = true;
-      sound.say(TEXT.line.clip);
+      sayLine();
     }
   }
 
@@ -763,7 +769,9 @@
   }
 
   $('begin').addEventListener('click', begin);
-  $('line').addEventListener('click', () => sound.say(TEXT.line.clip));
+  $('line').addEventListener('click', (event) => {
+    if (!sound.listenFirst(event)) sayLine();
+  });
   $('prev').addEventListener('click', () => openLevel(at - 1));
   $('next').addEventListener('click', () => openLevel(at + 1));
   $('replay').addEventListener('click', () => openLevel(at));

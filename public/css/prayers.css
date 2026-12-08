@@ -141,7 +141,7 @@ button.pr-time::after,.pr-follow .pr-ask::after,.pr-reached-name::after{content:
 /* The pictures: prayers.js sets their size (--tile) and how many stand in a row, so they are as large as the box allows */
 .pr-choices{flex:1;min-height:0;min-width:0;width:100%;display:flex;align-items:center;justify-content:center}
 .pr-tiles{flex:none;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:var(--tile-gap,12px);max-width:100%}
-.pr-tile{flex:none;width:var(--tile,120px);padding:0;border:0;border-radius:12%;background:none;box-shadow:var(--shadow);transition:transform .18s ease,opacity .3s ease,box-shadow .2s ease}
+.pr-tile{flex:none;width:var(--tile,120px);padding:0;border:0;border-radius:12%;background:none;box-shadow:var(--shadow);transition:transform .18s ease,opacity .3s ease,box-shadow .2s ease,filter .3s ease}
 .pr-tile .pr-pic{animation:pr-rise .35s cubic-bezier(.2,.8,.2,1)}
 .pr-tile:active{transform:scale(.97)}
 .pr-tile.no{opacity:.34;filter:grayscale(.8);box-shadow:none;cursor:default;animation:pr-no .42s ease-in-out}
@@ -176,3 +176,9 @@ button.pr-time::after,.pr-follow .pr-ask::after,.pr-reached-name::after{content:
   .pr-nav .round.hint{animation:none;box-shadow:0 0 0 6px rgba(242,184,75,.8),var(--shadow)}
   .pr-tile.hint,.pr-tile.no,.pr-tile .pr-pic,.pr-reached-pic .pr-pic,.pr-answer.on,.pr-star{animation:none}
 }
+
+/* One voice at a time (the father, 2026-12-06): while something is said the
+   pictures to choose fade (.voice-wait in style.css), but the one chosen
+   stays as it is, and one gone stays gone. */
+.voice-lock .pr-tile.right{opacity:1;filter:none}
+.voice-lock .pr-tile.gone{opacity:0}

@@ -14,6 +14,12 @@
    the English names (en-1 …), which the father records; nothing English is
    ever written. After the last round: أحسنت.
 
+   One voice at a time (the father, 2026-12-06): while a name, a count or
+   the line is said, no other tap is taken. The numbers and the groups fade
+   to grey meanwhile, a speaker pulses on the corner of the number or the
+   group being said (beside the line when it is the line), and a tap on
+   something faded makes it bounce (sound.speak, sound.lock).
+
    The hands are pictures (images/hands); chairs and the cards' art are drawn
    here; every other picture is the books' own clip art (sheets/img).
    numbers.html loads this file too, to draw the two cards and mark a finished
@@ -56,8 +62,8 @@
   /* 1 2 3 in a plain round face: the Naskh font has none of its own. */
   const LATIN = 'system-ui, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif';
   const BATCHES = {
-    ar: { digits: (n) => String(n).replace(/\d/g, (d) => INDIC[d]), name: (n) => sound.say(`count-${n}`) },
-    en: { digits: (n) => String(n), name: (n) => sound.play(`en-${n}`) },
+    ar: { digits: (n) => String(n).replace(/\d/g, (d) => INDIC[d]), name: (n, how) => sound.speak(`count-${n}`, { dialect: true, least: 600, ...how }) },
+    en: { digits: (n) => String(n), name: (n, how) => sound.speak(`en-${n}`, { least: 600, ...how }) },
   };
 
   const ROUNDS = 8; // rounds in a batch
@@ -380,7 +386,7 @@
     tray.className = 'mt-tray';
     const cards = round.groups.map((g, i) => {
       const card = document.createElement('div');
-      card.className = 'mt-card';
+      card.className = 'mt-card voice-wait';
       card.dataset.i = i;
       const badge = document.createElement('div');
       badge.className = 'mt-badge';
@@ -397,7 +403,7 @@
     });
     const tiles = round.tray.map((n, i) => {
       const tile = document.createElement('div');
-      tile.className = n > 9 ? 'mt-tile mt-two' : 'mt-tile';
+      tile.className = n > 9 ? 'mt-tile mt-two voice-wait' : 'mt-tile voice-wait';
       tile.dataset.n = n;
       tile.dataset.i = i;
       const text = document.createElement('span');
@@ -531,7 +537,11 @@
     return Boolean(L && L.s >= 36);
   }
 
+  /* The line, said with its speaker beside it; the numbers wait for it. */
+  const sayLine = () => sound.speak(TEXT.line.clip, { dialect: true, el: $('line'), least: 1500 });
+
   function startBatch() {
+    sound.hush();
     // The paper is shown before it is measured: "again" comes from the praise, where it is hidden.
     $('sheet').classList.remove('ended');
     $('end').hidden = true;
@@ -552,10 +562,16 @@
     const items = card.kind === 'hands'
       ? [...card.things.querySelectorAll('.mt-finger')].sort((a, b) => a.dataset.i - b.dataset.i)
       : [...card.things.children];
-    for (let k = 0; k < items.length; k++) {
-      if (mine !== counting) return;
-      items[k].classList.add('mt-lit');
-      await Promise.race([Promise.all([sayName(k + 1), wait(STEP)]), wait(PATIENCE)]);
+    // The whole count holds the voice, its speaker on the group's corner.
+    const free = sound.lock(card.node, { corner: true });
+    try {
+      for (let k = 0; k < items.length; k++) {
+        if (mine !== counting) return;
+        items[k].classList.add('mt-lit');
+        await Promise.race([Promise.all([sayName(k + 1, { gap: 0 }), wait(STEP)]), wait(PATIENCE)]);
+      }
+    } finally {
+      free();
     }
     await wait(LIT);
     if (mine === counting) stopCounting();
@@ -604,11 +620,16 @@
     if (!view || busy || drag) return;
     const tileNode = event.target.closest('.mt-tile');
     const cardNode = event.target.closest('.mt-card');
+    // While a name, a count or the line is said, no number or group is taken.
+    if ((tileNode || cardNode) && sound.listenFirst(event)) {
+      event.preventDefault();
+      return;
+    }
     if (tileNode) {
       const tile = view.tiles[Number(tileNode.dataset.i)];
       event.preventDefault();
       if (tile.placed) {
-        sayName(tile.n);
+        sayName(tile.n, { el: tile.node, corner: true });
         return;
       }
       stopCounting();
@@ -639,7 +660,7 @@
     tile.node.classList.remove('mt-held');
     if (!moved) {
       px(tile.node, home(tile));
-      if (!lost) sayName(tile.n);
+      if (!lost) sayName(tile.n, { el: tile.node, corner: true });
       return;
     }
     const card = over >= 0 ? view.cards[over] : null;
@@ -662,7 +683,10 @@
     tile.node.classList.add('mt-placed');
     px(tile.node, home(tile));
     sound.chime();
-    const said = Promise.race([Promise.all([wait(250).then(() => sayName(tile.n)), wait(500)]), wait(PATIENCE)]);
+    // The voice is held from the drop: the name follows the chime.
+    const free = sound.lock(tile.node, { corner: true });
+    const said = Promise.race([Promise.all([wait(250).then(() => sayName(tile.n, { el: tile.node, corner: true })), wait(500)]), wait(PATIENCE)]);
+    said.then(free);
     if (view.tiles.every((t) => t.placed)) roundDone(said);
   }
 
@@ -705,7 +729,9 @@
     slot.addEventListener('pointercancel', (event) => drop(event, true));
     slot.addEventListener('contextmenu', (event) => event.preventDefault());
     slot.addEventListener('dragstart', (event) => event.preventDefault());
-    $('line').addEventListener('click', () => sound.say(TEXT.line.clip));
+    $('line').addEventListener('click', (event) => {
+      if (!sound.listenFirst(event)) sayLine();
+    });
     $('again').addEventListener('click', startBatch);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden || !drag) return;
@@ -765,6 +791,6 @@
   else sound.preload(Array.from({ length: 10 }, (_, i) => `en-${i + 1}`));
   sound.preloadPrompts(clips);
   showLine();
-  sound.say(TEXT.line.clip);
   startBatch();
+  sayLine();
 })();

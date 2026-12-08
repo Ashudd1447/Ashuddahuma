@@ -557,7 +557,11 @@ async function run(width, height, mouse, half, way) {
       for (const what of list) await fail(title, moment, what);
     };
     /* A tap on a text of the step, to make it speak. */
+    /* One voice at a time (the father, 2026-12-06): a tap while something
+       is said is not taken, so the test waits for the voice, as a child must. */
+    const quietly = () => page.until("!(typeof sound !== 'undefined' && sound.locked && sound.locked())", 15000).catch(() => {});
     const hear = async (id) => {
+      await quietly();
       const at = await page.eval(`(() => { const el = document.getElementById('${id}'); const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 4 && r.height > 4 && cs.visibility !== 'hidden' && (el.textContent.trim() || el.querySelector('.w-mark')) ? [r.left + r.width / 2, r.top + r.height / 2] : null; })()`);
       if (!at) return;
       await page.tap(at[0], at[1]);
@@ -763,6 +767,7 @@ async function run(width, height, mouse, half, way) {
       /* The answer. */
       await page.eval('(whereGame.pace = 1, 1)');
       if (step.kind === 'fill') {
+        await quietly();
         const at = await page.eval(`(() => { const b = document.getElementById('choices').children[1].getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()`);
         if (half === 'fusha' && !timed.has('fill')) await clock();
         await page.tap(at[0], at[1]);

@@ -22,10 +22,16 @@
    the boat is drawn in three parts, its plain middle stretched to the length
    of each boat's deck. The water, the quay, the mast, the places and the sky
    are drawn here. Lengths are in crate widths ("units"), y up from the
-   water's surface. */
+   water's surface.
+
+   One voice at a time (the father, 2026-12-06): while the line is said, a
+   tap on it waits and its speaker bounces; it is the one thing here that
+   speaks when tapped, so nothing else waits for it (sound.speak). */
 (() => {
   const E = boatEngine;
   const $ = (id) => document.getElementById(id);
+  /* The line, said with its speaker beside it (sound.speak). */
+  const sayLine = () => sound.speak(TEXT.line.clip, { dialect: true, el: $('line'), least: 1500 });
   const KEY = 'boat';
   const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 
@@ -272,7 +278,7 @@
     showLine();
     if (!saidLine) {
       saidLine = true;
-      sound.say(TEXT.line.clip);
+      sayLine();
     }
   }
 
@@ -785,7 +791,9 @@
     requestAnimationFrame(frame);
   }
 
-  $('line').addEventListener('click', () => sound.say(TEXT.line.clip));
+  $('line').addEventListener('click', (event) => {
+    if (!sound.listenFirst(event)) sayLine();
+  });
   $('prev').addEventListener('click', () => openLevel(at - 1));
   $('next').addEventListener('click', () => openLevel(at + 1));
   $('replay').addEventListener('click', () => openLevel(at));

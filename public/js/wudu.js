@@ -71,7 +71,8 @@ function openStation(i) {
   washed = 0;
   press = null;
   const station = WUDU[at];
-  sound.stop();
+  if (sound.hush) sound.hush();
+  else sound.stop();
   const old = pic.querySelector('.s-pic');
   if (old) old.remove();
   pic.prepend(salah.picture(station));
@@ -88,7 +89,7 @@ function openStation(i) {
   }));
   salah.dots($('dots'), WUDU.length, at);
   busy = false;
-  spoken = salah.hear(station.clip, { prompt: true, still: () => mine === turn });
+  spoken = salah.hear(station.clip, { prompt: true, still: () => mine === turn, el: label });
 }
 
 /* One washing, where the finger is. The last one of a station chimes, and
@@ -156,10 +157,10 @@ pic.addEventListener('lostpointercapture', lift);
 root.addEventListener('contextmenu', (event) => event.preventDefault());
 
 /* A tap on the words says them again. */
-label.addEventListener('click', () => {
-  if (busy) return;
+label.addEventListener('click', (event) => {
+  if ((sound.listenFirst && sound.listenFirst(event)) || busy) return;
   const mine = turn;
-  spoken = salah.hear(WUDU[at].clip, { prompt: true, still: () => mine === turn });
+  spoken = salah.hear(WUDU[at].clip, { prompt: true, still: () => mine === turn, el: label });
 });
 
 /* On a computer, Enter or Space is a washing. */

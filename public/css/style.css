@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* Picture grid */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:560px}
-.card{position:relative;padding:0;border:0;background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.card{position:relative;padding:0;border:0;background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .3s ease,filter .3s ease}
 .card img{width:100%;aspect-ratio:1;object-fit:cover}
 .card .word{display:block}
 .word{font-weight:700;font-size:clamp(2rem,8vw,3rem);line-height:1.7;text-align:center}
@@ -274,7 +274,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 .clock-game .head{display:flex;justify-content:center}
 .clock-game .head .logo{width:56px;height:56px}
-.target{display:inline-flex;align-items:center;gap:.4em;max-width:100%;border:0;border-radius:999px;background:var(--surface);color:var(--deep);padding:.12em .9em .22em;font-weight:700;font-size:clamp(1.5rem,min(5vh,7.4vw),2.6rem);line-height:1.6;box-shadow:var(--shadow);transition:background .25s ease,color .25s ease}
+.target{display:inline-flex;align-items:center;gap:.4em;max-width:100%;border:0;border-radius:999px;background:var(--surface);color:var(--deep);padding:.12em .9em .22em;font-weight:700;font-size:clamp(1.5rem,min(5vh,7.4vw),2.6rem);line-height:1.6;box-shadow:var(--shadow);transition:background .25s ease,color .25s ease,opacity .3s ease,filter .3s ease}
 .target .icon{width:.72em;height:.72em;flex:none;fill:currentColor;transform:scaleX(-1)}
 .target.invite{animation:breathe 1.6s ease-in-out infinite}
 .target.won{background:var(--gold);color:#fff}
@@ -299,7 +299,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hand.hour path{fill:#A9603A;stroke:#A9603A}
 .hand.minute path{fill:#2A9D8F;stroke:#2A9D8F}
 .hand.held path{stroke-width:6}
+.hand{transition:opacity .3s ease,filter .3s ease}
 .dial.settling .hand{transition:transform .42s cubic-bezier(.3,1.45,.55,1)}
+/* One voice at a time: while the card's hour is said, the hands wait with the rest; the card stops breathing. */
+.voice-lock .dial:not(.saying) .hand{opacity:.4;filter:grayscale(.7)}
+.voice-lock .target.invite{animation:none}
 .dial .cap{fill:var(--ink)}
 .dial .pin{fill:#C98A45}
 .clock-game .fly-star{position:fixed}
@@ -757,3 +761,34 @@ button{font:inherit;color:inherit;cursor:pointer}
 html[lang="ar"]{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html[lang="ar"] body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html[lang="ar"] :is(input,textarea,select,[contenteditable="true"]){user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+
+/* One voice at a time (the father, 2026-12-06; sound.speak and sound.lock in
+   sound.js): while a recording that a tap set playing is said, whatever waits
+   for the voice (.voice-wait) fades to grey and comes back in full color when
+   it ends, but for the one being said; a speaker pulses beside the text
+   being said (.saying: it takes no room, so the text never moves or wraps
+   when it comes), on the corner of a picture or a tile
+   (.voice-corner), or the button that is a speaker itself pulses
+   (.voice-self), or a badge on a shape inside a drawing (.voice-badge); a
+   tap on something faded makes the speaker bounce
+   (.nudge), or shows one where the finger is (.voice-float). */
+.voice-wait{transition:opacity .3s ease,filter .3s ease}
+.voice-lock .voice-wait:not(.saying){opacity:.4;filter:grayscale(.7);cursor:default}
+.voice-lock .voice-wait:has(.saying){opacity:1;filter:none}
+.saying:not(.voice-near):not(.voice-self)::after{content:"";display:inline-block;width:.85em;height:.85em;margin-inline-start:.3em;margin-inline-end:-1.15em;vertical-align:-.08em;background:var(--gold);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 8.5h3.5L21 4v16l-4.5-4.5H13z'/%3E%3Cpath d='M9.5 9a4.2 4.2 0 0 0 0 6M6.2 6.2a8.2 8.2 0 0 0 0 11.6' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 8.5h3.5L21 4v16l-4.5-4.5H13z'/%3E%3Cpath d='M9.5 9a4.2 4.2 0 0 0 0 6M6.2 6.2a8.2 8.2 0 0 0 0 11.6' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;animation:voice-say 1s ease-in-out infinite;pointer-events:none}
+.saying.nudge:not(.voice-near):not(.voice-self)::after{animation:voice-nudge .5s ease,voice-say 1s ease-in-out .5s infinite}
+.saying.voice-corner::after,.voice-float,.voice-badge{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='white' stroke='%23C98A45' stroke-width='2'/%3E%3Cg transform='translate(4.5 4)' fill='%23C98A45'%3E%3Cpath d='M13 8.5h3.5L21 4v16l-4.5-4.5H13z'/%3E%3Cpath d='M9.5 9a4.2 4.2 0 0 0 0 6M6.2 6.2a8.2 8.2 0 0 0 0 11.6' fill='none' stroke='%23C98A45' stroke-width='2.2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;-webkit-mask:none;mask:none}
+.saying.voice-corner::after{position:absolute;top:4px;left:4px;z-index:5;width:clamp(26px,22%,40px);height:auto;aspect-ratio:1;margin:0;filter:drop-shadow(0 1px 2px rgba(74,52,36,.25))}
+.saying.voice-self{animation:voice-self 1s ease-in-out infinite}
+.saying.voice-self.nudge{animation:voice-self-nudge .5s ease,voice-self 1s ease-in-out .5s infinite}
+.voice-badge{position:fixed;z-index:60;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(74,52,36,.25));animation:voice-say 1s ease-in-out infinite}
+.voice-badge.nudge{animation:voice-nudge .5s ease,voice-say 1s ease-in-out .5s infinite}
+.voice-float{position:fixed;z-index:80;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;animation:voice-float .9s ease forwards}
+@keyframes voice-say{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes voice-nudge{0%{transform:scale(1)}35%{transform:scale(1.9)}70%{transform:scale(.85)}100%{transform:scale(1)}}
+@keyframes voice-self{0%,100%{box-shadow:0 0 0 0 rgba(201,138,69,.15),var(--shadow)}50%{box-shadow:0 0 0 7px rgba(201,138,69,.5),var(--shadow)}}
+@keyframes voice-self-nudge{0%{transform:scale(1)}35%{transform:scale(1.3)}70%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes voice-float{0%{opacity:0;transform:scale(.5)}25%{opacity:1;transform:scale(1.6)}55%{transform:scale(.9)}75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  .saying:not(.voice-near):not(.voice-self)::after,.saying.voice-self,.voice-badge{animation:none}
+}

@@ -29,7 +29,13 @@ sound.preload([
 /* The steps, in order: read, match, build, trace. The buttons under the
    pictures open any one of them; each leads on to the next, and the last
    ends with the praise. */
+/* One voice at a time (the father, 2026-12-06): a word said when its card
+   is tapped, or when a name and its picture are matched, holds the voice;
+   meanwhile the other cards fade to grey, a speaker pulses beside the word
+   being said, and a tap on something faded makes it bounce (sound.speak,
+   sound.lock). The steps' buttons and the next arrow stay live and stop it. */
 function goStep(step) {
+  sound.hush();
   readingBuild.stop();
   readingTrace.stop();
   shrinkCard();
@@ -60,8 +66,6 @@ for (const button of document.querySelectorAll('.step')) {
     goStep(button.dataset.step);
   });
 }
-$('build-prompt').addEventListener('click', () => play('build-word'));
-$('trace-prompt').addEventListener('click', () => play('trace-word'));
 
 /* Step 1: picture grid */
 let bigCard = null;
@@ -84,16 +88,18 @@ async function growCard(card, entry) {
   card.classList.add('big');
   $('scrim').classList.add('on');
   bigCard = card;
-  await Promise.all([play(entry.id), delay(1500)]);
+  await Promise.all([sound.speak(entry.id, { el: card.querySelector('.word'), least: 900 }), delay(1500)]);
   if (bigCard === card) shrinkCard();
 }
 
 for (const entry of WORDS) {
   const card = document.createElement('button');
   card.type = 'button';
-  card.className = 'card';
+  card.className = 'card voice-wait';
   card.innerHTML = `<img src="images/reading/${entry.id}.webp" alt=""><span class="word">${entry.word}</span>`;
-  card.addEventListener('click', () => growCard(card, entry));
+  card.addEventListener('click', (event) => {
+    if (!sound.listenFirst(event)) growCard(card, entry);
+  });
   $('grid').append(card);
 }
 
@@ -109,17 +115,18 @@ function showPicture() {
   $('solo-img').src = `images/reading/${entry.id}.webp`;
   $('solo-word').textContent = entry.word;
   $('dots').innerHTML = WORDS.map((_, i) => `<i class="${i <= practiceIndex ? 'on' : ''}"></i>`).join('');
-  play(entry.id);
+  sound.speak(entry.id, { el: $('solo-word'), least: 900 });
 }
 
 $('practice').addEventListener('click', () => goStep('practice'));
 
 $('next').addEventListener('click', () => {
+  sound.hush();
   if (!reading) {
     reading = true;
     $('solo').classList.add('reading');
     $('read-prompt').hidden = false;
-    play('read');
+    sound.speak('read', { el: $('read-prompt'), least: 900 });
     return;
   }
   practiceIndex += 1;
@@ -147,12 +154,12 @@ function startMatching() {
     board.append(makeItem(entry, 'picture', 2, row + 1, `<img src="images/reading/${entry.id}.webp" alt="" draggable="false">`));
   });
   show('view-match');
-  play('match');
+  sound.speak('match', { least: 1200 });
 }
 
 function makeItem(entry, kind, column, row, content) {
   const item = document.createElement('div');
-  item.className = 'item';
+  item.className = 'item voice-wait';
   item.dataset.id = entry.id;
   item.dataset.kind = kind;
   item.style.gridColumn = column;
@@ -173,6 +180,7 @@ function targetAt(x, y, source) {
 
 function startDrag(event, item) {
   if (item.classList.contains('done') || document.querySelector('.ghost')) return;
+  if (sound.listenFirst(event)) return;
   event.preventDefault();
   sound.unlock();
   const rect = item.getBoundingClientRect();
@@ -247,8 +255,13 @@ async function lockPair(first, second) {
   matched += 1;
   sound.chime();
   const finished = matched === WORDS.length;
+  /* the voice is held from the match: the word follows the chime */
+  const word = name.querySelector('.word');
+  const free = sound.lock(word);
   await delay(220);
-  await Promise.all([play(name.dataset.id), delay(finished ? 1000 : 0)]);
+  const said = sound.speak(name.dataset.id, { el: word, least: 900 });
+  free();
+  await Promise.all([said, delay(finished ? 1000 : 0)]);
   if (finished) {
     sound.chime();
     await delay(600);

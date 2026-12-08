@@ -123,7 +123,8 @@
 .sheet-paper .sh-cell-letter.sh-found text{fill:var(--accent-deep)}
 /* The key of a coloring page, with its crayons */
 .sheet-paper .sh-crayon .sh-cell{fill:#fff;stroke:#C5CCD4;stroke-width:2.5}
-.sheet-paper .sh-crayon{transition:transform .18s ease}
+.sheet-paper .sh-crayon{transition:transform .18s ease,opacity .3s ease,filter .3s ease}
+.voice-lock .sheet-paper .sh-crayon.sh-breathe{animation:none}
 .sheet-paper .sh-crayon.sh-breathe{animation:sheet-breathe 1.7s ease-in-out infinite}
 .sheet-paper .sh-crayon.sh-pop{animation:sheet-pop .32s ease-out}
 .sheet-paper .sh-crayon.sh-held{transform:translateY(-6px)}

@@ -8,7 +8,13 @@
    lights and sounds again in turn, the pieces close up into the word as it
    is written, and the word is said. From the fourth word on, the tray also
    holds one piece too many: a letter of the word in another of its shapes
-   (ـسَ beside سَـ), which buzzes and goes back. Nothing is lost. */
+   (ـسَ beside سَـ), which buzzes and goes back. Nothing is lost.
+
+   One voice at a time (the father, 2026-12-06): the line, the word, a
+   piece's sound and the word sounded out at the end each hold the voice;
+   meanwhile the pieces in the tray fade to grey, a speaker pulses beside
+   what is said, and a piece touched makes it bounce (sound.speak,
+   sound.lock). */
 const readingBuild = (() => {
   const $ = (id) => document.getElementById(id);
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -72,6 +78,7 @@ const readingBuild = (() => {
      word, the default; 'mark' with `vowels`; or none). */
   let options = {};
   function start(list, done, opts = {}) {
+    sound.hush();
     words = list;
     finished = done;
     options = { prompt: true, decoy: 'form', vowels: [], ...opts };
@@ -85,8 +92,18 @@ const readingBuild = (() => {
 
   function stop() {
     run += 1;
+    sound.hush();
     document.querySelector('.ghost')?.remove();
   }
+
+  /* The word, said again when its picture (or the listen button) is tapped,
+     and the line when it is tapped: each waits for what is being said. */
+  const sayWord = (entry) => sound.speak(clipOf(entry), $('build-pic').hidden
+    ? { el: $('build-listen'), self: true, least: 900 }
+    : { el: $('build-pic'), near: true, least: 900 });
+  $('build-prompt').onclick = (event) => {
+    if (!sound.listenFirst(event)) sound.speak('build-word', { el: $('build-prompt'), least: 1200 });
+  };
 
   async function show(first) {
     const mine = run;
@@ -100,7 +117,9 @@ const readingBuild = (() => {
     $('build-pic').hidden = !pic;
     $('build-listen').hidden = Boolean(pic);
     if (pic) $('build-pic').src = `images/${pic.includes('/') ? pic : `reading/${pic}`}.webp`;
-    $('build-pic').onclick = $('build-listen').onclick = () => sound.play(clipOf(entry));
+    $('build-pic').onclick = $('build-listen').onclick = (event) => {
+      if (!sound.listenFirst(event)) sayWord(entry);
+    };
 
     const slots = $('slots');
     slots.className = 'letter-slots';
@@ -111,20 +130,27 @@ const readingBuild = (() => {
     tray.innerHTML = '';
     for (const p of shuffle(extra ? [...pieces, extra] : pieces)) {
       const tile = document.createElement('div');
-      tile.className = 'letter-piece';
+      tile.className = 'letter-piece voice-wait';
       tile.textContent = p.text;
       tile.dataset.text = p.text;
       tile.addEventListener('pointerdown', (event) => grab(event, tile));
       tray.append(tile);
     }
     fitSlots();
-    await delay(PACE.SETTLE);
-    if (mine !== run) return;
-    if (first) {
-      await sound.play('build-word');
-      await delay(PACE.GAP);
+    /* The line and the word hold the voice from the screen's start: the
+       pieces wait until the word has been said. */
+    const free = sound.lock(first ? $('build-prompt') : null);
+    try {
+      await delay(PACE.SETTLE);
+      if (mine !== run) return;
+      if (first) {
+        await sound.speak('build-word', { el: $('build-prompt'), least: 1200, gap: 0 });
+        await delay(PACE.GAP);
+      }
+      if (mine === run) await sayWord(entry);
+    } finally {
+      free();
     }
-    if (mine === run) sound.play(clipOf(entry));
   }
 
   /* Every slot as wide as the widest piece, so a slot's shape gives nothing away. */
@@ -144,6 +170,7 @@ const readingBuild = (() => {
 
   function grab(event, tile) {
     if (busy || tile.classList.contains('placed') || document.querySelector('.ghost')) return;
+    if (sound.listenFirst(event)) return;
     event.preventDefault();
     sound.unlock();
     const rect = tile.getBoundingClientRect();
@@ -219,12 +246,13 @@ const readingBuild = (() => {
     slot.classList.add('full');
     if (filled < pieces.length) $('slots').children[filled].classList.add('next');
     sound.tick();
+    /* the voice is held from the landing: the piece's sound follows */
+    const free = sound.lock(landed, { corner: true });
     await delay(240);
-    if (filled < pieces.length) {
-      sound.play(piece.clip);
-      return;
-    }
-    await sound.play(piece.clip);
+    const said = sound.speak(piece.clip, { el: landed, corner: true, least: 500 });
+    free();
+    if (filled < pieces.length) return;
+    await said;
     complete();
   }
 
@@ -248,24 +276,30 @@ const readingBuild = (() => {
   async function complete() {
     const mine = run;
     busy = true;
-    await delay(PACE.GAP);
-    const slots = [...$('slots').children];
-    for (let i = 0; i < slots.length; i++) {
-      if (mine !== run) return;
-      slots[i].classList.add('lit');
-      await sound.play(pieces[i].clip);
-      slots[i].classList.remove('lit');
+    /* the pieces sounded again, then the word: the voice is held throughout */
+    const free = sound.lock($('slots'), { near: true });
+    try {
       await delay(PACE.GAP);
+      const slots = [...$('slots').children];
+      for (let i = 0; i < slots.length; i++) {
+        if (mine !== run) return;
+        slots[i].classList.add('lit');
+        await sound.play(pieces[i].clip);
+        slots[i].classList.remove('lit');
+        await delay(PACE.GAP);
+      }
+      if (mine !== run) return;
+      const entry = words[at];
+      const row = $('slots');
+      row.classList.add('joined');
+      row.innerHTML = `<span class="built">${entry.word}</span>`;
+      sound.chime();
+      await delay(PACE.AFTER_CHIME);
+      if (mine !== run) return;
+      await sound.speak(clipOf(entry), { el: row.firstChild, least: 900 });
+    } finally {
+      free();
     }
-    if (mine !== run) return;
-    const entry = words[at];
-    const row = $('slots');
-    row.classList.add('joined');
-    row.innerHTML = `<span class="built">${entry.word}</span>`;
-    sound.chime();
-    await delay(PACE.AFTER_CHIME);
-    if (mine !== run) return;
-    await sound.play(clipOf(entry));
     await delay(PACE.HOLD);
     if (mine !== run) return;
     at += 1;

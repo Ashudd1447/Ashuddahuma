@@ -6,7 +6,14 @@
    picture lights in the strip below, its name shows and is said. A tap on
    another thing in the picture is the buzzer; a tap on nothing is nothing.
    When all are found, a chime and أحسنت, and the green arrow to the next
-   scene. The scene reached is kept under `scene`. Fusha only. On localhost,
+   scene. The scene reached is kept under `scene`. Fusha only.
+
+   One voice at a time (the father, 2026-12-06): the question and a name
+   said hold the voice until they have ended; meanwhile the picture fades to
+   grey, a speaker pulses beside what is said, and a tap on it makes the
+   speaker bounce (sound.speak, sound.lock). A thing's own sound may be
+   answered while it plays, as before: its speaker pulses on the listen
+   button, and only a tap on that button waits for it. On localhost,
    window.sceneGame. */
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -15,7 +22,16 @@
   const byId = Object.fromEntries(SOUNDS.map((s) => [s.id, s]));
   let files = {};
   const ready = soundFiles().then((found) => { files = found; });
-  const playSound = (s) => (files[s.id] ? sound.play(files[s.id], { shaped: true, max: s.max || 5 }) : Promise.resolve());
+  /* A thing's sound may be answered while it plays: it holds no lock; a tap
+     on the listen button waits for it. */
+  let asking = 0;
+  const playSound = (s) => {
+    if (!files[s.id]) return Promise.resolve();
+    const mine = ++asking;
+    return sound.speak(files[s.id], { shaped: true, max: s.max || 5, el: $('listen'), self: true, free: true })
+      .then(() => { if (mine === asking) asking = 0; });
+  };
+  const sayLine = () => sound.speak(SOUND_LINES.find.clip, { el: $('line'), least: 1200 });
 
   function shuffle(list) {
     const out = [...list];
@@ -36,6 +52,8 @@
   let token = 0;
 
   function open(i) {
+    sound.hush();
+    asking = 0;
     const mine = ++token;
     index = ((i % SOUND_SCENES.length) + SOUND_SCENES.length) % SOUND_SCENES.length;
     try { localStorage.setItem(KEY, JSON.stringify({ v: 1, at: index })); } catch { /* private browsing */ }
@@ -63,7 +81,7 @@
     fit();
     ready.then(() => {
       sound.preload(scene.spots.map((spot) => files[spot.id]).filter(Boolean));
-      return sound.play(SOUND_LINES.find.clip);
+      return sayLine();
     }).then(() => wait(300)).then(() => { if (mine === token) next(); });
   }
 
@@ -78,7 +96,9 @@
     }
     $('line').textContent = SOUND_LINES.find.name;
     $('line').classList.remove('answer');
-    playSound(byId[target]);
+    // Its sound waits for anything a tap set saying meanwhile.
+    const now = target;
+    sound.quiet().then(() => { if (mine === token && target === now) playSound(byId[now]); });
   }
 
   /* Which things of the picture are under a tap, by their ellipses. */
@@ -90,7 +110,7 @@
   }
 
   $('box').addEventListener('click', (event) => {
-    if (!target || busy) return;
+    if (sound.listenFirst(event) || !target || busy) return;
     const under = hits(event);
     const spot = under.find((s) => s.id === target);
     if (!spot) {
@@ -117,13 +137,24 @@
     const s = byId[target];
     $('line').textContent = s.name;
     $('line').classList.add('answer');
-    sound.stop();
+    sound.hush();
+    asking = 0;
     sound.chime();
-    wait(400).then(() => sound.play(soundName(s.id))).then(() => wait(900)).then(() => { if (mine === token) next(); });
+    // The voice is held from the right answer: the name follows the chime.
+    const free = sound.lock($('line'));
+    const said = wait(400).then(() => sound.speak(soundName(s.id), { el: $('line'), least: 900 }));
+    said.then(free);
+    said.then(() => wait(900)).then(() => { if (mine === token) next(); });
   });
 
-  $('listen').addEventListener('click', () => { if (target) playSound(byId[target]); });
-  $('line').addEventListener('click', () => { if (!$('line').classList.contains('answer')) sound.play(SOUND_LINES.find.clip); });
+  $('listen').addEventListener('click', (event) => {
+    if (!target || sound.listenFirst(event)) return;
+    if (asking) sound.nudge(event);
+    else playSound(byId[target]);
+  });
+  $('line').addEventListener('click', (event) => {
+    if (!$('line').classList.contains('answer') && !sound.listenFirst(event)) sayLine();
+  });
   $('next').addEventListener('click', () => open(index + 1));
 
   function fit() {

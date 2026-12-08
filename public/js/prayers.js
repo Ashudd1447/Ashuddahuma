@@ -105,7 +105,13 @@
   const beep = (name) => {
     if (typeof sound !== 'undefined' && typeof sound[name] === 'function') sound[name]();
   };
-  const quiet = () => beep('stop');
+  /* Stops the voice and lets go of its lock (a page turned, a part opened). */
+  const quiet = () => (typeof sound !== 'undefined' && sound.hush ? sound.hush() : beep('stop'));
+  /* One voice at a time (the father, 2026-12-06): while a line is said, a
+     tap on anything that says something waits, and the speaker by the line
+     bounces; the pictures to choose fade meanwhile. The name to find in
+     «أَيُّ صَلَاةٍ؟» is the question and may be answered while it is said. */
+  const waits = (event) => Boolean(typeof sound !== 'undefined' && sound.listenFirst && sound.listenFirst(event));
 
   /* Says a recording to its end and tells whether there was one. Fusha only,
      as the whole salah door is (the father, 2026-11-26): <name>-masri is never
@@ -114,7 +120,7 @@
      says nothing, and neither does a hidden one. begin() is called as the
      sound starts. The wait is never longer than the recording and a moment
      more. */
-  function hear(name, { prompt = true, still = () => true, begin = null } = {}) {
+  function hear(name, { prompt = true, still = () => true, begin = null, el = null, near = false, free = false } = {}) {
     if (typeof sound === 'undefined' || !name) return Promise.resolve(false);
     const found = [name].reduce(
       (chain, one) => chain.then((hit) => hit || sound.buffer(one).then((buffer) => (buffer ? { name: one, buffer } : null))),
@@ -125,7 +131,8 @@
       .then((hit) => {
         if (!hit || !still() || document.hidden) return false;
         if (begin) begin();
-        return Promise.race([sound.play(hit.name), delay((hit.buffer.duration + 1.5) * 1000)]).then(() => true);
+        const how = { el, near, free, most: (hit.buffer.duration + 1.5) * 1000 };
+        return Promise.race([sound.speak ? sound.speak(hit.name, how) : sound.play(hit.name), delay((hit.buffer.duration + 1.5) * 1000)]).then(() => true);
       })
       .catch(() => false);
   }
@@ -135,14 +142,14 @@
      the one before, and each saying takes away only its own mark when it ends.
      prompt: kept from when a prompt had an Egyptian twin; it changes nothing. */
   let marked = null; // { line, by }: the line marked now, and the saying that marked it
-  function sayLine(line, clip, still, prompt = true) {
+  function sayLine(line, clip, still, prompt = true, how = {}) {
     const mine = {};
     const begin = () => {
       if (marked) marked.line.classList.remove('now');
       marked = { line, by: mine };
       line.classList.add('now');
     };
-    return hear(clip, { prompt, still, begin }).then((heard) => {
+    return hear(clip, { prompt, still, begin, el: line, near: true, ...how }).then((heard) => {
       if (marked && marked.by === mine) {
         line.classList.remove('now');
         marked = null;
@@ -250,10 +257,12 @@
     box.replaceChildren(...offered.map((time, i) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'pr-tile';
+      button.className = 'pr-tile voice-wait';
       button.setAttribute('aria-label', time.time);
       button.append(picture(time));
-      button.addEventListener('click', () => choose(i));
+      button.addEventListener('click', (event) => {
+        if (!waits(event)) choose(i);
+      });
       return button;
     }));
     fit(box.parentElement);
@@ -361,11 +370,15 @@
 
   el.forward.addEventListener('click', () => turnPage(1));
   el.back.addEventListener('click', () => turnPage(-1));
-  el.again.addEventListener('click', () => {
-    if (where === 'day') readPage();
+  el.again.addEventListener('click', (event) => {
+    if (where === 'day' && !waits(event)) readPage();
   });
-  el.dayName.addEventListener('click', () => readLine(el.dayName, TIMES[page].clip, false));
-  el.dayTime.addEventListener('click', () => readLine(el.dayTime, TIMES[page].timeClip, true));
+  el.dayName.addEventListener('click', (event) => {
+    if (!waits(event)) readLine(el.dayName, TIMES[page].clip, false);
+  });
+  el.dayTime.addEventListener('click', (event) => {
+    if (!waits(event)) readLine(el.dayTime, TIMES[page].timeClip, true);
+  });
   /* The picture: a tap says the page again; a swipe across it turns the page
      as a hand turns an Arabic book's page, from left to right goes forward. */
   let swipe = null;
@@ -382,8 +395,8 @@
   el.scene.addEventListener('pointercancel', () => {
     swipe = null;
   });
-  el.scene.addEventListener('click', () => {
-    if (where === 'day' && performance.now() - turned >= TURN_LEAST) readPage();
+  el.scene.addEventListener('click', (event) => {
+    if (where === 'day' && performance.now() - turned >= TURN_LEAST && !waits(event)) readPage();
   });
   /* On a computer: the arrows as in the stories (left goes forward), Space or Enter says the page again. */
   addEventListener('keydown', (event) => {
@@ -427,7 +440,16 @@
     dots(el.whichDots, which.order.length, which.n);
     which.shown = performance.now();
     which.busy = false;
-    which.said = sayLine(el.whichName, time.clip, () => mine === run, false);
+    ask(time, mine);
+  }
+
+  /* The name to find is the question: it may be answered while it is said,
+     and only a tap that would say it again waits for it. */
+  function ask(time, mine) {
+    which.asking = true;
+    which.said = sayLine(el.whichName, time.clip, () => mine === run, false, { free: true });
+    const said = which.said;
+    said.then(() => { if (which.said === said) which.asking = false; });
   }
 
   function chooseWhich(i) {
@@ -445,7 +467,7 @@
       const mine = run;
       const again = ++which.again;
       Promise.all([delay(SAY_AGAIN), which.said]).then(() => {
-        if (mine === run && again === which.again) which.said = sayLine(el.whichName, right.clip, () => mine === run, false);
+        if (mine === run && again === which.again) ask(right, mine);
       });
       return;
     }
@@ -459,7 +481,10 @@
     });
     el.whichName.classList.add('named');
     el.whichTime.classList.add('on');
+    /* the voice is held from the right answer: the time follows the chime */
+    const free = sound.lock ? sound.lock(el.whichTime, { near: true }) : () => {};
     const said = delay(450).then(() => sayLine(el.whichTime, right.timeClip, still));
+    said.then(free, free);
     Promise.all([delay(AFTER_WHICH), said]).then(() => {
       if (!still()) return;
       which.n += 1;
@@ -484,11 +509,15 @@
   }
 
   /* A tap on the name says it again. */
-  el.whichName.addEventListener('click', () => {
-    if (where !== 'which' || which.busy) return;
+  el.whichName.addEventListener('click', (event) => {
+    if (where !== 'which' || waits(event) || which.busy) return;
+    if (which.asking) {
+      if (sound.nudge) sound.nudge(event);
+      return;
+    }
     const mine = run;
     which.again += 1;
-    which.said = sayLine(el.whichName, which.order[which.n].clip, () => mine === run, false);
+    ask(which.order[which.n], mine);
   });
 
   /* 3. What comes next? */
@@ -548,7 +577,10 @@
     /* Its name shows where the question was, and is said. */
     el.nextAsk.textContent = right.name;
     el.nextAsk.classList.add('named');
-    const said = delay(450).then(() => hear(right.clip, { prompt: false, still }));
+    /* the voice is held from the right answer: the name follows the chime */
+    const free = sound.lock ? sound.lock(el.nextAsk, { near: true }) : () => {};
+    const said = delay(450).then(() => hear(right.clip, { prompt: false, still, el: el.nextAsk, near: true }));
+    said.then(free, free);
     Promise.all([delay(AFTER_NEXT), said]).then(() => {
       if (!still()) return;
       next.at += 1;
@@ -580,13 +612,13 @@
   }
 
   /* A tap on the question says it again; on the name of the time reached, its name. */
-  el.nextAsk.addEventListener('click', () => {
-    if (where !== 'next' || next.busy) return;
+  el.nextAsk.addEventListener('click', (event) => {
+    if (where !== 'next' || waits(event) || next.busy) return;
     const mine = run;
     sayLine(el.nextAsk, ASK.clip, () => mine === run);
   });
-  el.nextName.addEventListener('click', () => {
-    if (where !== 'next' || next.busy) return;
+  el.nextName.addEventListener('click', (event) => {
+    if (where !== 'next' || waits(event) || next.busy) return;
     const mine = run;
     sayLine(el.nextName, ROUND[next.at].clip, () => mine === run, false);
   });

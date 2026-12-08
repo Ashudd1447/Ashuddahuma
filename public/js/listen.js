@@ -19,6 +19,14 @@
    set against each other. Fusha only, text and voice: the page never calls
    say(), so no Egyptian clip plays and no dialect switch shows.
 
+   One voice at a time (the father, 2026-12-06): a line said, a name said
+   after a right answer and a card of the revision tapped each hold the
+   voice until they have ended; meanwhile the pictures fade to grey, a
+   speaker pulses beside what is said, and a tap on something faded makes it
+   bounce (sound.speak, sound.lock). The question itself, the sound or the
+   name to find, may be answered while it is asked, as before: its speaker
+   pulses on the listen button, and only a tap on that button waits for it.
+
    Kept as { v: 1, done: [levels] } under `listen`. On localhost,
    window.listenGame. */
 (() => {
@@ -34,12 +42,16 @@
 
   let files = {};
   const ready = soundFiles().then((found) => { files = found; });
-  const playSound = (s) => (files[s.id] ? sound.play(files[s.id], { shaped: true, max: s.max || 5 }) : Promise.resolve());
+  const playSound = (s, how = {}) => (files[s.id] ? sound.speak(files[s.id], { shaped: true, max: s.max || 5, ...how }) : Promise.resolve());
   /* A recording that is not made yet stays silent; the game waits as if it had played. */
-  const sayTimed = (clip, least) => {
-    const started = performance.now();
-    return sound.play(clip).then(() => wait(Math.max(0, least - (performance.now() - started))));
-  };
+  const sayTimed = (clip, least, how = {}) => sound.speak(clip, { least, ...how });
+  /* The question, the sound or the name to find: it may be answered while it
+     is asked, so it holds no lock; a tap on the listen button waits for it. */
+  let asking = 0;
+  function ask(playing) {
+    const mine = ++asking;
+    playing.then(() => { if (mine === asking) asking = 0; });
+  }
 
   let saved = read();
   function read() {
@@ -73,7 +85,7 @@
   /* ---------- the map ---------- */
   function showMap() {
     token += 1;
-    sound.stop();
+    sound.hush();
     show('map');
     const box = $('levels');
     box.textContent = '';
@@ -91,7 +103,9 @@
       box.append(card);
     });
   }
-  $('map-title').addEventListener('click', () => sound.play(SOUND_LINES.what.clip));
+  $('map-title').addEventListener('click', (event) => {
+    if (!sound.listenFirst(event)) sound.speak(SOUND_LINES.what.clip, { el: $('map-title'), least: 900 });
+  });
 
   /* ---------- a level ---------- */
   let level = 1;
@@ -102,6 +116,7 @@
   let shownChoices = [];
 
   function begin(n) {
+    sound.hush();
     level = n;
     const list = SOUND_LEVELS[n - 1];
     plan = [...shuffle(list).map((s) => ({ kind: 'sound', s })), ...shuffle(list).map((s) => ({ kind: 'name', s }))];
@@ -167,42 +182,49 @@
     for (const x of shownChoices) {
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'sound-choice';
+      card.className = 'sound-choice voice-wait';
       card.dataset.id = x.id;
       card.innerHTML = `<img src="${picture(x)}" alt="">`;
-      card.addEventListener('click', () => choose(card, x));
+      card.addEventListener('click', (event) => choose(card, x, event));
       box.append(card);
     }
     fit();
     const first = at === 0 || at === 7;
-    let intro = Promise.resolve();
+    // The question waits for anything a tap set saying meanwhile.
+    let intro = sound.quiet();
     if (step.kind === 'sound') {
       setLine(SOUND_LINES.what.name, false);
-      if (first) intro = sayTimed(SOUND_LINES.what.clip, 300).then(() => wait(250));
-      intro.then(() => { if (mine === token) playSound(s); });
+      if (first) intro = intro.then(() => sayTimed(SOUND_LINES.what.clip, 300, { el: $('line'), gap: 0 })).then(() => wait(250));
+      intro.then(() => { if (mine === token) ask(playSound(s, { el: $('listen'), self: true, free: true })); });
     } else {
       if (first) {
         setLine(SOUND_LINES.pick.name, false);
-        intro = sayTimed(SOUND_LINES.pick.clip, 900).then(() => wait(300));
+        intro = intro.then(() => sayTimed(SOUND_LINES.pick.clip, 900, { el: $('line'), gap: 0 })).then(() => wait(300));
       }
       intro.then(() => {
         if (mine !== token) return;
         setLine(s.name, false);
-        sound.play(soundName(s.id));
+        ask(sound.speak(soundName(s.id), { el: $('line'), free: true }));
       });
     }
   }
 
-  $('listen').addEventListener('click', () => {
+  $('listen').addEventListener('click', (event) => {
     const step = plan[at];
-    if (!step || views.play.hidden) return;
-    if (step.kind === 'sound' || busy) playSound(step.s);
-    else sound.play(soundName(step.s.id));
+    if (!step || views.play.hidden || sound.listenFirst(event)) return;
+    if (asking) {
+      sound.nudge(event);
+      return;
+    }
+    if (busy) playSound(step.s, { el: $('listen'), self: true });
+    else if (step.kind === 'sound') ask(playSound(step.s, { el: $('listen'), self: true, free: true }));
+    else ask(sound.speak(soundName(step.s.id), { el: $('line'), free: true }));
   });
 
-  function choose(card, x) {
+  function choose(card, x, event) {
     const step = plan[at];
     if (!step || busy || card.classList.contains('wrong')) return;
+    if (event && sound.listenFirst(event)) return;
     if (x.id !== step.s.id) {
       card.classList.remove('wobble');
       void card.offsetWidth;
@@ -214,15 +236,21 @@
     const mine = token;
     card.classList.add('right');
     for (const other of $('choices').children) if (other !== card) other.classList.add('faded');
-    sound.stop();
+    sound.hush();
+    asking = 0;
     sound.chime();
     let after;
+    // The voice is held from the right answer: the name, or the sound, follows the chime.
+    let free;
     if (step.kind === 'sound') {
       setLine(x.name, true);
-      after = wait(350).then(() => sayTimed(soundName(x.id), 1400));
+      free = sound.lock($('line'));
+      after = wait(350).then(() => sayTimed(soundName(x.id), 1400, { el: $('line') }));
     } else {
-      after = wait(350).then(() => playSound(x)).then(() => wait(300));
+      free = sound.lock(card, { corner: true });
+      after = wait(350).then(() => playSound(x, { el: card, corner: true })).then(() => wait(300));
     }
+    after.then(free);
     after.then(() => wait(700)).then(() => {
       if (mine !== token) return;
       at += 1;
@@ -243,23 +271,34 @@
     for (const s of SOUND_LEVELS[level - 1]) {
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'sound-card';
+      card.className = 'sound-card voice-wait';
       card.innerHTML = `<img src="${picture(s)}" alt=""><span class="sound-card-name">${s.name}</span>`;
-      card.addEventListener('click', () => {
+      card.addEventListener('click', (event) => {
+        if (sound.listenFirst(event)) return;
         const tap = ++token;
         for (const other of box.children) other.classList.toggle('playing', other === card);
-        playSound(s).then(() => (tap === token ? wait(250).then(() => sound.play(soundName(s.id))) : null))
-          .then(() => { if (tap === token) card.classList.remove('playing'); });
+        // The sound and then its name hold the voice, its speaker on the card's corner.
+        const free = sound.lock(card, { corner: true });
+        playSound(s).then(() => (tap === token ? wait(250).then(() => sound.speak(soundName(s.id), { least: 900 })) : null))
+          .then(() => {
+            free();
+            if (tap === token) card.classList.remove('playing');
+          });
       });
       box.append(card);
     }
     $('to-next').hidden = level >= SOUND_LEVELS.length;
     fit();
     sound.chime();
+    // The praise and the line hold the voice: the cards wait for them.
+    const free = sound.lock();
     wait(500).then(() => (mine === token ? sayTimed('well-done', 900) : null))
-      .then(() => (mine === token ? sound.play(SOUND_LINES.review.clip) : null));
+      .then(() => (mine === token ? sound.speak(SOUND_LINES.review.clip, { el: $('review-line'), least: 1200 }) : null))
+      .then(free);
   }
-  $('review-line').addEventListener('click', () => sound.play(SOUND_LINES.review.clip));
+  $('review-line').addEventListener('click', (event) => {
+    if (!sound.listenFirst(event)) sound.speak(SOUND_LINES.review.clip, { el: $('review-line'), least: 1200 });
+  });
   $('to-map').addEventListener('click', showMap);
   $('to-next').addEventListener('click', () => begin(Math.min(level + 1, SOUND_LEVELS.length)));
 

@@ -665,13 +665,17 @@ function refresh() {
   raf = requestAnimationFrame(loop);
 }
 
-/* A recorded line, in the family's dialect; silent while it is not recorded. */
+/* A recorded line, in the family's dialect; silent while it is not recorded.
+   Each holds the voice while it is said, its speaker beside the words
+   (sound.speak): a tap on them meanwhile waits and makes it bounce (the
+   father, 2026-12-06). Turning the boy says nothing and stays live. */
+const textOf = (clip) => (clip === salah.TEXT.takbir.clip ? $('takbir') : Object.values(PLACES).some((place) => place.nameClip === clip) ? $('place') : $('ask'));
 function speak(clips) {
   const mine = ++turn;
   const still = () => mine === turn;
   said = false;
   clips
-    .reduce((chain, clip) => chain.then(() => (still() ? salah.hear(clip, { prompt: true, still }) : false)), Promise.resolve())
+    .reduce((chain, clip) => chain.then(() => (still() ? salah.hear(clip, { prompt: true, still, el: textOf(clip) }) : false)), Promise.resolve())
     .then(() => {
       if (still()) said = true;
     });
@@ -826,7 +830,8 @@ addEventListener('keyup', (event) => {
 });
 
 /* A tap on the words says them again. */
-bar.addEventListener('click', () => {
+bar.addEventListener('click', (event) => {
+  if (sound.listenFirst && sound.listenFirst(event)) return;
   if (phase === 'turn') speak([PLACES[here().place].askClip]);
 });
 $('again').addEventListener('click', () => {

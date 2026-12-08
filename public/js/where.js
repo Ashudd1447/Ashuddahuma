@@ -802,33 +802,67 @@
      recording, the Fusha one is asked for directly, with no wait for the one
      that is not there. */
   let speech = 0;
-  function speak(name) {
-    if (!masriOn()) return sound.play(name);
-    if (!current) return isEgyptian(name) ? sound.say(name) : sound.play(name);
+  function speak(name, how = { free: true }) {
+    const fusha = () => sound.speak(name, how);
+    const masri = () => sound.speak(name, { ...how, dialect: true });
+    if (!masriOn()) return fusha();
+    if (!current) return isEgyptian(name) ? masri() : fusha();
     const sentence = clipOf.sentence(current.step.s);
-    if (egyptian.has(sentence)) return stepSaid() && egyptian.get(name) !== false ? sound.say(name) : sound.play(name);
+    if (egyptian.has(sentence)) return stepSaid() && egyptian.get(name) !== false ? masri() : fusha();
     const mine = current;
     const voice = speech;
-    return learn([sentence, name], { voices: false }).then(() => (current === mine && voice === speech ? speak(name) : undefined));
+    return learn([sentence, name], { voices: false }).then(() => (current === mine && voice === speech ? speak(name, how) : undefined));
+  }
+
+  /* One voice at a time (the father, 2026-12-06). What a tap sets saying
+     (the large word, the sentence again, a word chosen, a word at the end of
+     a stage) and what is said after a right answer hold the voice until it
+     has ended: the words to choose and the button that plays a step again
+     fade, a speaker pulses beside what is said, and a tap on anything that
+     would say something makes it bounce (sound.speak, sound.lock). The
+     question itself (the sentence to find or to put, «أَيْنَ الْكُرَةُ؟» and
+     the words read out after it) may be answered while it is asked, as
+     before; only a tap that would ask it again waits for it. The arrows stay
+     live and stop the voice. */
+  let voiceHeld = null; // the lock a run of clips holds, let go when it ends
+  let asking = false; // a question is being asked
+  const letGo = () => {
+    if (voiceHeld) voiceHeld();
+    voiceHeld = null;
+  };
+  /* A tap that would ask the question again while it is asked: its speaker bounces. */
+  function askAgain(event, ask) {
+    if (sound.listenFirst(event)) return;
+    if (asking) sound.nudge(event);
+    else ask();
   }
 
   /* Says clips one after another and then calls done: each clip as long as
      it lasts, a missing one a short pause (a longer one while it is not
      known to be missing), never longer than PATIENCE in all. Only the
      latest call ever calls its done. */
-  function say(names, done) {
+  function say(names, done, how = {}) {
     const mine = ++speech;
     const list = [].concat(names);
     const began = Date.now();
+    /* how.lock: the run holds the voice, its speaker beside how.el; how.ask:
+       it asks the question, which may be answered meanwhile. */
+    letGo();
+    if (how.lock) voiceHeld = sound.lock(how.el || null);
+    const mineVoice = voiceHeld;
+    asking = Boolean(how.ask);
+    const each = { el: how.el || null, free: !how.lock };
     const next = (i) => {
       if (mine !== speech) return;
       if (i >= list.length || Date.now() - began > PATIENCE) {
+        if (voiceHeld === mineVoice) letGo();
+        if (how.ask) asking = false;
         if (done) done();
         return;
       }
       const started = Date.now();
       const fallback = later(() => next(i + 1), PATIENCE);
-      Promise.resolve(speak(list[i])).then(() => {
+      Promise.resolve(speak(list[i], each)).then(() => {
         clearTimeout(fallback);
         timers.delete(fallback);
         if (mine !== speech) return;
@@ -842,7 +876,9 @@
 
   function hush() {
     speech++;
-    sound.stop();
+    voiceHeld = null;
+    asking = false;
+    sound.hush();
   }
 
   function load() {
@@ -1148,22 +1184,25 @@
     const sc = scene(thing, word, place, { hidden: true });
     const box = frame(sc);
     $('stage').append(box);
-    const tell = () => say(clipOf.sentence(step.s), () => $('next').classList.add('call'));
+    const tell = () => say(clipOf.sentence(step.s), () => $('next').classList.add('call'), { lock: true, el: $('line') });
+    /* the thing moving to its place and its sentence hold the voice */
     const run = () => {
       hush();
       mine.shown = false;
       dress();
       $('next').classList.remove('call');
+      const moving = sound.lock($('line'));
       sc.arrive(word, MOVE, () => {
         mine.shown = true;
         dress();
         tell();
+        moving();
       });
     };
-    box.addEventListener('click', (event) => { if (sc.inside(event)) run(); });
-    $('again').onclick = run;
-    $('head').onclick = () => say(clipOf.word(word));
-    $('line').onclick = () => { if (mine.shown) tell(); };
+    box.addEventListener('click', (event) => { if (sc.inside(event) && !sound.listenFirst(event)) run(); });
+    $('again').onclick = (event) => { if (!sound.listenFirst(event)) run(); };
+    $('head').onclick = (event) => { if (!sound.listenFirst(event)) say(clipOf.word(word), null, { lock: true, el: $('head') }); };
+    $('line').onclick = (event) => { if (mine.shown && !sound.listenFirst(event)) tell(); };
     whenDrawn(sc, () => later(run, 350));
   }
 
@@ -1184,16 +1223,16 @@
     for (const w of step.choices) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'w-choice';
+      b.className = 'w-choice voice-wait';
       b.dataset.w = w;
       b.style.setProperty('--c', words[w].color);
-      b.addEventListener('click', () => {
-        if (busy || b.classList.contains('tried')) return;
+      b.addEventListener('click', (event) => {
+        if (busy || b.classList.contains('tried') || sound.listenFirst(event)) return;
         hush();
         unlight();
         const name = clipOf.word(w);
         if (w !== word) {
-          speak(name);
+          speak(name, { el: b, corner: true, least: 500 });
           return no(b);
         }
         busy = true;
@@ -1203,17 +1242,25 @@
         sound.chime();
         for (const other of buttons) if (other !== b) other.classList.add('away');
         const on = () => later(advance, AFTER);
-        if (heard(name)) say([name, clipOf.sentence(step.s)], on);
-        else later(() => say(clipOf.sentence(step.s), on), 500);
+        const answer = { lock: true, el: $('line') };
+        if (heard(name)) say([name, clipOf.sentence(step.s)], on, answer);
+        else {
+          const hold = sound.lock($('line')); // from the tap: the sentence follows
+          later(() => { say(clipOf.sentence(step.s), on, answer); hold(); }, 500);
+        }
       });
       buttons.push(b);
       $('choices').append(b);
     }
     const readOut = () => {
       const voice = speech;
+      asking = true;
       const next = (i) => {
         unlight();
-        if (voice !== speech || busy || i >= buttons.length) return;
+        if (voice !== speech || busy || i >= buttons.length) {
+          if (voice === speech) asking = false;
+          return;
+        }
         const name = clipOf.word(step.choices[i]);
         if (!heard(name) || buttons[i].classList.contains('tried')) return next(i + 1);
         buttons[i].classList.add('w-lit');
@@ -1225,14 +1272,15 @@
       hush();
       unlight();
       const voice = speech;
+      asking = true;
       learn(namesOf(step)).then(() => {
         if (voice !== speech || current !== mine) return;
-        if (heard(clipOf.ask(thing))) say(clipOf.ask(thing), readOut);
+        if (heard(clipOf.ask(thing))) say(clipOf.ask(thing), readOut, { ask: true, el: $('head') });
         else readOut();
       });
     };
-    $('head').onclick = prompt;
-    $('again').onclick = prompt;
+    $('head').onclick = (event) => askAgain(event, prompt);
+    $('again').onclick = (event) => askAgain(event, prompt);
     later(prompt, 300);
   }
 
@@ -1254,23 +1302,25 @@
       const box = frame(sc);
       box.classList.add('w-pick');
       box.addEventListener('click', (event) => {
-        if (busy || box.classList.contains('tried') || !sc.inside(event)) return;
+        if (busy || box.classList.contains('tried') || !sc.inside(event) || sound.listenFirst(event)) return;
         if (w !== word) return no(box);
         busy = true;
         box.classList.add('right');
         sc.ring(true);
         for (const other of grid.children) if (other !== box) other.classList.add('away');
         sound.chime();
-        later(() => say(clipOf.sentence(step.s), () => later(advance, AFTER)), 500);
+        hush();
+        const hold = sound.lock($('line')); // from the tap: the sentence follows
+        later(() => { say(clipOf.sentence(step.s), () => later(advance, AFTER), { lock: true, el: $('line') }); hold(); }, 500);
       });
       grid.append(box);
     }
-    const prompt = () => say(clipOf.sentence(step.s));
-    $('again').onclick = prompt;
-    $('line').onclick = prompt;
+    const prompt = () => say(clipOf.sentence(step.s), null, { ask: true, el: $('line') });
+    $('again').onclick = (event) => askAgain(event, prompt);
+    $('line').onclick = (event) => askAgain(event, prompt);
     const first = !saidWhich;
     saidWhich = true;
-    later(() => say(first ? [clipOf.which, clipOf.sentence(step.s)] : clipOf.sentence(step.s)), 300);
+    later(() => say(first ? [clipOf.which, clipOf.sentence(step.s)] : clipOf.sentence(step.s), null, { ask: true, el: $('line') }), 300);
   }
 
   /* Put: the sentence is said; the thing waits on its tray at the side,
@@ -1352,12 +1402,14 @@
         box.classList.add('right');
         sc.ring(true);
         sc.tray();
-        later(() => say(clipOf.sentence(step.s), () => later(advance, AFTER)), 400);
+        hush();
+        const hold = sound.lock($('line')); // from the drop: the sentence follows
+        later(() => { say(clipOf.sentence(step.s), () => later(advance, AFTER), { lock: true, el: $('line') }); hold(); }, 400);
       });
     };
     sc.piece.addEventListener('pointerdown', (event) => {
       const q = sc.point(event);
-      if (busy || !q) return;
+      if (busy || !q || sound.listenFirst(event)) return;
       event.preventDefault();
       stay();
       sc.stop();
@@ -1391,12 +1443,12 @@
       sc.go([{ x: home.x, y: home.y, ms: BACKHOME }], () => sc.waiting(true));
     }
 
-    const prompt = () => say(clipOf.sentence(step.s));
-    $('again').onclick = prompt;
-    $('line').onclick = prompt;
+    const prompt = () => say(clipOf.sentence(step.s), null, { ask: true, el: $('line') });
+    $('again').onclick = (event) => askAgain(event, prompt);
+    $('line').onclick = (event) => askAgain(event, prompt);
     const first = !saidPut;
     saidPut = true;
-    later(() => say(first ? [clipOf.put, clipOf.sentence(step.s)] : clipOf.sentence(step.s)), 300);
+    later(() => say(first ? [clipOf.put, clipOf.sentence(step.s)] : clipOf.sentence(step.s), null, { ask: true, el: $('line') }), 300);
   }
 
   /* The end of a stage: «أحسنت» (the father's choice), its words, and the way on. */
@@ -1425,7 +1477,7 @@
   /* A word at the end of a stage says itself when tapped. */
   $('done-words').addEventListener('click', (event) => {
     const word = event.target.closest('[data-w]');
-    if (word && screen === 'done') say(clipOf.word(word.dataset.w));
+    if (word && screen === 'done' && !sound.listenFirst(event)) say(clipOf.word(word.dataset.w), null, { lock: true, el: word });
   });
 
   /* The room for the pictures changes its size whenever anything around it

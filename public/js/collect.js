@@ -35,7 +35,15 @@
    whatever happened, and the middle button plays this round again. The
    rounds won are kept on the device.
 
-   think.html loads this file too, to draw the game's card on the door. */
+   think.html loads this file too, to draw the game's card on the door.
+
+   One voice at a time (the father, 2026-12-06): while a number, a count or
+   the line is said, nothing that would say something when tapped is taken:
+   the shapes (the bubbles when catching, the numbers when counting) fade to
+   grey, a speaker pulses on the corner of what is said, beside the line, or
+   by the train or the jar counting aloud, and a tap on something faded
+   makes it bounce (sound.speak, sound.lock). A piece to build with, an
+   answer of a comparison and the arrows say nothing and stay live. */
 (() => {
   const $ = (id) => document.getElementById(id);
   const KEY = 'collect';
@@ -502,7 +510,7 @@
     item.node.classList.add('co-in-tray');
     px(item.node, seatBox(item));
     const k = v.places.filter((p) => p.part === free.part && p.item).length;
-    const said = sound.say(`count-${k}`);
+    const said = speak(`count-${k}`, item.node, { corner: true });
     sound.tick();
     if (v.places.every((p) => p.item)) win(said);
   }
@@ -587,7 +595,7 @@
       item.node.querySelector('.co-badge').textContent = indic(item.mark);
       sound.tone(880 + item.mark * 40, 0, 0.18, 0.04, 'sine', 1320 + item.mark * 40);
     }
-    if (item.mark <= 10) sound.say(`count-${item.mark}`);
+    if (item.mark <= 10) speak(`count-${item.mark}`, item.node, { corner: true });
   }
 
   function answer(tile) {
@@ -607,7 +615,15 @@
       if (other !== tile) other.node.classList.add('co-faded');
     });
     slot.classList.add('co-sparkle');
-    win(v.mode === 'count' ? wait(300).then(() => sound.say(`count-${tile.choice}`)) : Promise.resolve());
+    if (v.mode !== 'count') {
+      win(Promise.resolve());
+      return;
+    }
+    // The voice is held from the tap: the number follows the chime.
+    const free = sound.lock(tile.node, { corner: true });
+    const said = wait(300).then(() => speak(`count-${tile.choice}`, tile.node, { corner: true }));
+    said.then(free);
+    win(said);
   }
 
   /* Bubbles */
@@ -769,7 +785,10 @@
     px(node, seatBox(item));
     const k = v.places.filter((p) => p.part === free.part && p.item).length;
     sound.pop(k);
-    const said = wait(180).then(() => sound.say(`count-${k}`));
+    // The voice is held from the pop: the number follows it.
+    const hold = sound.lock(node, { corner: true });
+    const said = wait(180).then(() => speak(`count-${k}`, node, { corner: true }));
+    said.then(hold);
     if (v.places.every((p) => p.item)) win(said);
   }
 
@@ -1003,8 +1022,13 @@
     $('next').disabled = at === last;
   }
 
+  /* A number or a line said with its speaker on el (sound.speak). */
+  const speak = (clip, el, how = {}) => sound.speak(clip, { dialect: true, el, least: 600, ...how });
+  const sayLine = () => view && speak(view.round.clip, $('line'), { least: 1500 });
+
   function openRound(index) {
     stopCounting();
+    sound.hush();
     at = index;
     ended = false;
     press = null;
@@ -1032,7 +1056,7 @@
     }
     showNav();
     showLine(round);
-    sound.say(round.clip);
+    sayLine();
     if (rounds[index + 1]) sound.preloadPrompts([rounds[index + 1].clip]);
   }
 
@@ -1061,10 +1085,16 @@
     stopCounting();
     const mine = counting;
     const list = v.places.filter((p) => p.item).map((p) => p.item);
-    for (let k = 0; k < list.length; k++) {
-      if (mine !== counting || view !== v) return;
-      list[k].node.classList.add('co-lit');
-      await Promise.race([Promise.all([sound.say(`count-${k + 1}`), wait(STEP)]), wait(PATIENCE)]);
+    // The whole count holds the voice, its speaker by the train or the jar.
+    const free = sound.lock(v.mode === 'catch' ? slot.querySelector('.co-jar') : v.train, { near: true });
+    try {
+      for (let k = 0; k < list.length; k++) {
+        if (mine !== counting || view !== v) return;
+        list[k].node.classList.add('co-lit');
+        await Promise.race([Promise.all([speak(`count-${k + 1}`, null, { gap: 0 }), wait(STEP)]), wait(PATIENCE)]);
+      }
+    } finally {
+      free();
     }
     await wait(900);
     if (mine === counting) stopCounting();
@@ -1128,6 +1158,11 @@
     if (event.button > 0 || !v || v.locked || press) return;
     if (v.mode === 'catch') {
       const node = event.target.closest('.co-bubble');
+      // While a number is said, a bubble or the jar waits for it.
+      if ((node || event.target.closest('.co-jar')) && sound.listenFirst(event)) {
+        event.preventDefault();
+        return;
+      }
       if (node) {
         event.preventDefault();
         const b = v.bubbles[Number(node.dataset.b)];
@@ -1138,6 +1173,12 @@
     if (!v.ready) return;
     const target = event.target.closest('.co-item, .co-tile, .co-train, .co-picture');
     if (!target) return;
+    // While a number is said, what would say one waits for it: a shape, the train, a number to choose.
+    const speaks = v.mode !== 'build' && (!target.classList.contains('co-tile') || v.mode === 'count') && !target.classList.contains('co-picture');
+    if (speaks && sound.listenFirst(event)) {
+      event.preventDefault();
+      return;
+    }
     const p = slotPoint(event);
     const item = target.classList.contains('co-item') ? v.items[Number(target.dataset.i)] : null;
     press = { id: event.pointerId, start: p, target, item, moved: false, touch: event.pointerType !== 'mouse' };
@@ -1240,8 +1281,8 @@
     slot.addEventListener('pointercancel', (event) => up(event, true));
     slot.addEventListener('contextmenu', (event) => event.preventDefault());
     slot.addEventListener('dragstart', (event) => event.preventDefault());
-    $('line').addEventListener('click', () => {
-      if (view) sound.say(view.round.clip);
+    $('line').addEventListener('click', (event) => {
+      if (view && !sound.listenFirst(event)) sayLine();
     });
     $('prev').addEventListener('click', () => go(at - 1));
     $('next').addEventListener('click', () => go(at + 1));

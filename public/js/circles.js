@@ -40,9 +40,15 @@
    solve moves one on. The arrows under the paper go to the board before or
    after whatever happened; the middle button starts this board again.
 
-   think.html loads this file too, to draw the game's card on the door. */
+   think.html loads this file too, to draw the game's card on the door.
+
+   One voice at a time (the father, 2026-12-06): while the line is said, a
+   tap on it waits and its speaker bounces; it is the one thing here that
+   speaks when tapped, so nothing else waits for it (sound.speak). */
 (() => {
   const $ = (id) => document.getElementById(id);
+  /* The line, said with its speaker beside it (sound.speak). */
+  const sayLine = () => sound.speak(TEXT.line.clip, { dialect: true, el: $('line'), least: 1500 });
   const KEY = 'circles';
   const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
   const NS = 'http://www.w3.org/2000/svg';
@@ -820,7 +826,9 @@
     svg.addEventListener('pointercancel', (event) => up(event, true));
     svg.addEventListener('contextmenu', (event) => event.preventDefault());
     $('hint').addEventListener('click', showHint);
-    $('line').addEventListener('click', () => sound.say(TEXT.line.clip));
+    $('line').addEventListener('click', (event) => {
+      if (!sound.listenFirst(event)) sayLine();
+    });
     $('prev').addEventListener('click', () => go(at - 1));
     $('next').addEventListener('click', () => go(at + 1));
     $('replay').addEventListener('click', () => go(at));
@@ -903,6 +911,6 @@
   fetch('circles/cards.json').then((r) => r.json()).then((data) => {
     cards = data.cards;
     openCard(clamp(load().at || 0, 0, cards.length - 1));
-    sound.say(TEXT.line.clip);
+    sayLine();
   });
 })();

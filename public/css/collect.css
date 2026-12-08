@@ -8,7 +8,7 @@
 .co-slot.co-in{animation:rise .35s cubic-bezier(.2,.8,.2,1)}
 
 /* A shape: dragged or flown to its place, wobbling when it is not asked for, lit when counted */
-.co-item{position:absolute;z-index:2;cursor:grab;touch-action:none;transition:left .45s cubic-bezier(.3,.7,.2,1),top .45s cubic-bezier(.3,.7,.2,1),width .45s ease,height .45s ease}
+.co-item{position:absolute;z-index:2;cursor:grab;touch-action:none;transition:left .45s cubic-bezier(.3,.7,.2,1),top .45s cubic-bezier(.3,.7,.2,1),width .45s ease,height .45s ease,opacity .3s ease,filter .3s ease}
 .co-item svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .co-item.co-drag{z-index:20;transition:none;cursor:grabbing}
 .co-item.co-drag svg{scale:1.1}
@@ -48,7 +48,7 @@
 @keyframes co-hop{40%{translate:0 -14%;scale:1.12}}
 .co-answers{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;gap:calc(var(--t) * .35);border-radius:22px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
 .co-answers.co-side{flex-direction:column}
-.co-tile{flex:none;display:grid;place-items:center;width:var(--t);height:var(--t);padding:0;box-sizing:border-box;border-radius:24%;border:3px solid #F2B84B;background:#fff;box-shadow:0 4px 0 #B07A1E;color:#1F2433;font-weight:700;font-size:calc(var(--t) * .58);line-height:1;transition:background .2s ease,color .2s ease,opacity .2s ease}
+.co-tile{position:relative;flex:none;display:grid;place-items:center;width:var(--t);height:var(--t);padding:0;box-sizing:border-box;border-radius:24%;border:3px solid #F2B84B;background:#fff;box-shadow:0 4px 0 #B07A1E;color:#1F2433;font-weight:700;font-size:calc(var(--t) * .58);line-height:1;transition:background .2s ease,color .2s ease,opacity .3s ease,filter .3s ease}
 .co-tile svg{width:74%;height:74%}
 .co-tile.co-right{background:#35A85A;border-color:#1D7435;color:#fff}
 .co-tile.co-faded{opacity:.3}
@@ -86,3 +86,10 @@
 @keyframes co-shine{50%{scale:1.06;filter:drop-shadow(0 0 18px rgba(255,214,90,.95))}}
 .co-picture.co-pop{animation:co-bounce .6s ease-out 3}
 @keyframes co-bounce{30%{translate:0 -6%;scale:1.05}60%{translate:0 0;scale:.98}}
+
+/* One voice at a time (the father, 2026-12-06): while a number, a count or
+   the line is said, what would say something when tapped fades to grey (the
+   shapes, the numbers to choose when counting, the bubbles), but for the one
+   being said; a piece to build with says nothing and stays. */
+.co-bubble{transition:opacity .3s ease,filter .3s ease}
+.voice-lock .co-slot:not(.co-mode-build) .co-item:not(.saying),.voice-lock .co-mode-count .co-tile:not(.saying),.voice-lock .co-mode-catch .co-bubble{opacity:.4;filter:grayscale(.7)}

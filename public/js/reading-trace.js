@@ -15,7 +15,11 @@
    way, the letter fills with color as the finger passes, and the dot waits
    wherever the finger lifts or slips off the line, so nothing written is
    lost (the father, 2026-11-30). A finished letter says its sound; a
-   finished word chimes and is said, and the next word comes. */
+   finished word chimes and is said, and the next word comes.
+
+   One voice at a time (the father, 2026-12-06): the line and the word,
+   said when tapped or when the word is written, hold the voice; meanwhile
+   the picture fades and a tap on it makes the speaker bounce (sound.speak). */
 const readingTrace = (() => {
   const $ = (id) => document.getElementById(id);
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -51,6 +55,7 @@ const readingTrace = (() => {
   const clipOf = (entry) => entry.clip || entry.id;
   const picOf = (entry) => ('pic' in entry ? entry.pic : entry.id);
   async function start(list, done, opts = {}) {
+    sound.hush();
     words = list;
     finished = done;
     options = { prompt: true, ...opts };
@@ -62,8 +67,19 @@ const readingTrace = (() => {
 
   function stop() {
     run += 1;
+    sound.hush();
     board = null;
   }
+
+  /* The word, said when its picture (or the listen button) is tapped, and
+     the line: each waits for what is being said. The letters the word
+     writes by itself are not held: a touch on the board stops them. */
+  const sayWord = (entry) => sound.speak(clipOf(entry), $('trace-pic').hidden
+    ? { el: $('trace-listen'), self: true, least: 900 }
+    : { el: $('trace-pic'), near: true, least: 900 });
+  $('trace-prompt').onclick = (event) => {
+    if (!sound.listenFirst(event)) sound.speak('trace-word', { el: $('trace-prompt'), least: 1200 });
+  };
 
   async function show(first) {
     const mine = run;
@@ -74,14 +90,16 @@ const readingTrace = (() => {
     $('trace-pic').hidden = !pic;
     $('trace-listen').hidden = Boolean(pic);
     if (pic) $('trace-pic').src = `images/${pic.includes('/') ? pic : `reading/${pic}`}.webp`;
-    $('trace-pic').onclick = $('trace-listen').onclick = () => sound.play(clipOf(entry));
+    $('trace-pic').onclick = $('trace-listen').onclick = (event) => {
+      if (!sound.listenFirst(event)) sayWord(entry);
+    };
     await document.fonts.load(`700 100px "${tracePaint.FONT}"`, entry.word);
     if (mine !== run) return;
     build(entry);
     await delay(PACE.SETTLE);
     if (mine !== run) return;
     if (first && options.prompt) {
-      await sound.play('trace-word');
+      await sound.speak('trace-word', { el: $('trace-prompt'), least: 1200, gap: 0 });
       await delay(PACE.GAP);
     }
     if (mine !== run) return;
@@ -318,7 +336,7 @@ const readingTrace = (() => {
     sound.chime();
     await delay(PACE.AFTER_CHIME);
     if (mine !== run) return;
-    await sound.play(clipOf(b.entry));
+    await sayWord(b.entry);
     await delay(PACE.HOLD);
     if (mine !== run) return;
     at += 1;

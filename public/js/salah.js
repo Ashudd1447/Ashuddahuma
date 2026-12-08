@@ -110,8 +110,12 @@ const salah = (() => {
      `prompt` is kept for the callers and changes nothing. still() is asked just before
      the sound starts: a page that has moved on meanwhile plays nothing, and
      neither does a hidden one. The wait is never longer than the recording
-     itself. */
-  function hear(name, { prompt = false, still = () => true } = {}) {
+     itself. One voice at a time (the father, 2026-12-06): what is heard
+     holds the voice until it has ended (sound.speak), with its speaker
+     beside `el` (near: on its corner); a tap that would say something
+     waits for it and makes the speaker bounce. free: a question that may be
+     answered while it is asked holds nothing. */
+  function hear(name, { prompt = false, still = () => true, el = null, near = false, free = false } = {}) {
     if (typeof sound === 'undefined' || !name) return Promise.resolve(false);
     const found = [name].reduce(
       (chain, one) => chain.then((hit) => hit || sound.buffer(one).then((buffer) => (buffer ? { name: one, buffer } : null))),
@@ -121,17 +125,20 @@ const salah = (() => {
     return Promise.race([found, delay(FETCH_MOST).then(() => null)])
       .then((hit) => {
         if (!hit || !still() || document.hidden) return false;
-        return Promise.race([sound.play(hit.name), delay((hit.buffer.duration + 1.5) * 1000)]).then(() => true);
+        const how = { el, near, free, most: (hit.buffer.duration + 1.5) * 1000 };
+        return Promise.race([sound.speak ? sound.speak(hit.name, how) : sound.play(hit.name), delay((hit.buffer.duration + 1.5) * 1000)]).then(() => true);
       })
       .catch(() => false);
   }
 
   /* Several prompts, one after another, for as long as still() holds; a name
-     that is empty is passed over. Each is bounded as hear() is. */
+     that is empty is passed over. Each is bounded as hear() is. A prompt may
+     be [name, el]: its speaker shows beside el while it is said. */
   function hearAll(names, still = () => true) {
     return names
-      .filter(Boolean)
-      .reduce((chain, name) => chain.then(() => (still() ? hear(name, { prompt: true, still }) : false)), Promise.resolve(false));
+      .map((item) => (Array.isArray(item) ? item : [item, null]))
+      .filter(([name]) => Boolean(name))
+      .reduce((chain, [name, el]) => chain.then(() => (still() ? hear(name, { prompt: true, still, el }) : false)), Promise.resolve(false));
   }
 
   /* The words of the prayer: azkar.json and Al-Fatihah, fetched once. What
@@ -390,19 +397,20 @@ const salah = (() => {
       el.choices.replaceChildren(...offered.map((station, i) => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'q-choice';
+        button.className = 'q-choice voice-wait';
         button.setAttribute('aria-label', station.label);
         button.append(picture(station));
-        button.addEventListener('click', () => choose(i));
+        button.addEventListener('click', (event) => choose(i, event));
         return button;
       }));
       busy = false;
-      if (speak) hearAll([began ? rakahClip(at) : '', TEXT.next.clip], () => mine === turn);
+      if (speak) hearAll([[began ? rakahClip(at) : '', el.rakah], [TEXT.next.clip, el.ask]], () => mine === turn);
     }
 
-    function choose(i) {
+    function choose(i, event) {
       const station = offered[i];
       const button = el.choices.children[i];
+      if (event && sound.listenFirst && sound.listenFirst(event)) return;
       if (busy || !station || !button || button.disabled) return;
       if (station !== stations[at + 1]) {
         wrongs += 1;
@@ -421,7 +429,10 @@ const salah = (() => {
       });
       el.ask.textContent = station.label;
       el.ask.classList.add('named');
-      const said = delay(450).then(() => hear(station.clip, { prompt: true, still: () => mine === turn }));
+      /* the voice is held from the right answer: the name follows the chime */
+      const free = sound.lock ? sound.lock(el.ask) : () => {};
+      const said = delay(450).then(() => hear(station.clip, { prompt: true, still: () => mine === turn, el: el.ask }));
+      said.then(free, free);
       Promise.all([delay(AFTER_RIGHT), said]).then(() => {
         if (mine !== turn) return;
         at += 1;
@@ -436,20 +447,21 @@ const salah = (() => {
     }
 
     /* A tap on the question says it again; on the name reached, its name; on the badge, the rak'ah's. */
-    el.ask.addEventListener('click', () => {
-      if (busy) return;
+    const waits = (event) => Boolean(sound.listenFirst && sound.listenFirst(event));
+    el.ask.addEventListener('click', (event) => {
+      if (waits(event) || busy) return;
       const mine = turn;
-      hear(TEXT.next.clip, { prompt: true, still: () => mine === turn });
+      hear(TEXT.next.clip, { prompt: true, still: () => mine === turn, el: el.ask });
     });
-    el.label.addEventListener('click', () => {
-      if (busy) return;
+    el.label.addEventListener('click', (event) => {
+      if (waits(event) || busy) return;
       const mine = turn;
-      hear(stations[at].clip, { prompt: true, still: () => mine === turn });
+      hear(stations[at].clip, { prompt: true, still: () => mine === turn, el: el.label });
     });
-    el.rakah.addEventListener('click', () => {
-      if (busy) return;
+    el.rakah.addEventListener('click', (event) => {
+      if (waits(event) || busy) return;
       const mine = turn;
-      hear(rakahClip(at), { prompt: true, still: () => mine === turn });
+      hear(rakahClip(at), { prompt: true, still: () => mine === turn, el: el.rakah });
     });
 
     return {
@@ -460,11 +472,12 @@ const salah = (() => {
         ask(false);
         /* The first rak'ah's name where there are rak'at, the first station's name, then the question. */
         const mine = turn;
-        hearAll([rakahClip(0), stations[0].clip, TEXT.next.clip], () => mine === turn);
+        hearAll([[rakahClip(0), el.rakah], [stations[0].clip, el.label], [TEXT.next.clip, el.ask]], () => mine === turn);
       },
       stop() {
         turn += 1;
         busy = true;
+        if (sound.hush) sound.hush();
       },
       choose,
       get state() {
@@ -518,7 +531,8 @@ const salah = (() => {
       where = 'parts';
       leave();
       game.stop();
-      sound.stop();
+      if (sound.hush) sound.hush();
+      else sound.stop();
       stars(root);
       show(root, 'parts');
       scrollTo(0, 0);
@@ -534,7 +548,8 @@ const salah = (() => {
       turn += 1;
       where = 'quiz';
       leave();
-      sound.stop();
+      if (sound.hush) sound.hush();
+      else sound.stop();
       show(root, 'quiz');
       game.start();
     }

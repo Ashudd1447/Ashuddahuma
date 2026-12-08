@@ -32,6 +32,16 @@
    must read it himself (a word tapped, a word read alone) only once he has
    answered, so the picture never reads it for him.
 
+   One voice at a time (the father, 2026-12-06): a round's instruction, a
+   sound or a word tapped, and the word said after a right answer each hold
+   the voice until they have ended. Meanwhile what would say something
+   fades to grey, a speaker pulses beside what is said, and a tap on
+   something faded makes it bounce (sound.speak, sound.lock); the arrows to
+   the next round stay live and stop the voice. Two things are as before, by
+   the pace of 2026-12-02: a tap of his own still ends the sounds of a meet
+   round said in turn, and in a tap round a choice is taken while the
+   question is asked (the gold at once, the chime after it).
+
    Fusha only, text and voice. The progress is kept as `path` in
    localStorage. On localhost, window.pathGame. */
 (() => {
@@ -178,15 +188,27 @@
   /* A round's opening: the screen settles, then the lesson's instruction
      the first time its kind of round comes, then a gap before anything else
      is said. */
+  const PROMPT_AT = { 'path-meet': 'meet-prompt', 'path-tap': 'tap-prompt', 'path-blend': 'blend-prompt', read: 'read-prompt' };
   async function prompt(clip) {
-    await delay(PACE.SETTLE);
-    if (said.has(clip)) return;
+    if (said.has(clip)) {
+      await delay(PACE.SETTLE);
+      return;
+    }
     said.add(clip);
-    await sound.play(clip);
+    /* the instruction holds the voice from the round's start until it is said */
+    const free = sound.lock($(PROMPT_AT[clip]));
+    await delay(PACE.SETTLE);
+    await sound.speak(clip, { el: $(PROMPT_AT[clip]), least: 1200, gap: 0 });
+    free();
     await delay(PACE.GAP);
   }
+  /* an instruction button says its instruction again */
+  const sayPrompt = (clip) => (event) => {
+    if (!sound.listenFirst(event)) sound.speak(clip, { el: $(PROMPT_AT[clip]), least: 1200 });
+  };
 
   function next() {
+    sound.hush();
     const mine = run;
     if (at >= rounds.length) return finish();
     dots();
@@ -224,7 +246,7 @@
     for (const t of r.tiles) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = `sound-tile${t.word ? ' word' : ''}${t.pic ? ' with-pic' : ''}`;
+      b.className = `sound-tile voice-wait${t.word ? ' word' : ''}${t.pic ? ' with-pic' : ''}`;
       if (t.pic) {
         b.append(picture(t.pic, 'tile-pic'));
         const span = document.createElement('span');
@@ -232,21 +254,22 @@
         b.append(span);
       }
       else b.textContent = t.text;
-      b.addEventListener('click', async () => {
+      b.addEventListener('click', async (event) => {
+        if (sound.listenFirst(event)) return;
         sound.unlock();
         auto = false;
         heard.add(t.clip);
         for (const o of box.children) o.classList.remove('lit');
         b.classList.add('heard', 'lit');
-        await sound.play(t.clip);
+        await sound.speak(t.clip, { el: b, corner: true, least: 500 });
         b.classList.remove('lit');
         if (heard.size === r.tiles.length) $('meet-next').classList.add('ready');
       });
       box.append(b);
     }
     $('meet-next').classList.remove('ready');
-    $('meet-next').onclick = () => { auto = false; sound.stop(); done(); };
-    $('meet-prompt').onclick = () => sound.play('path-meet');
+    $('meet-next').onclick = () => { auto = false; sound.hush(); done(); };
+    $('meet-prompt').onclick = sayPrompt('path-meet');
     prompt('path-meet').then(async () => {
       /* then each sound once, lit while it is said, then his turn to say it
          back (اِسْمَعْ وَرَدِّدْ) before the next */
@@ -280,10 +303,11 @@
     for (const c of r.choices) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'sound-tile';
+      b.className = 'sound-tile voice-wait';
       b.textContent = r.kind === 'tapword' ? c.word : c.text;
-      b.addEventListener('click', async () => {
-        if (!asked || over || b.classList.contains('faded')) return;
+      b.addEventListener('click', async (event) => {
+        if (over || b.classList.contains('faded') || sound.listenFirst(event)) return;
+        if (!asked) return;
         sound.unlock();
         const right = c.clip === answerClip;
         if (first) {
@@ -319,7 +343,7 @@
           await delay(PACE.AFTER_CHIME);
           if (mine !== run) return;
           b.classList.add('lit');
-          await sound.play(answerClip);
+          await sound.speak(answerClip, { el: b, corner: true, least: 900 });
           await delay(PACE.HOLD_WORD);
         }
         else await delay(PACE.HOLD);
@@ -329,9 +353,21 @@
     }
     /* the question as it is said, to be let finish */
     let asking = Promise.resolve();
-    const say = () => { asking = sound.play(answerClip); return asking; };
-    $('tap-listen').onclick = () => { sound.unlock(); if (!over) say(); };
-    $('tap-prompt').onclick = () => sound.play('path-tap');
+    let askingNow = false;
+    /* the question may be answered while it is asked: its speaker pulses on
+       the listen button, and only a tap on that button waits for it */
+    const say = () => {
+      askingNow = true;
+      asking = sound.speak(answerClip, { el: $('tap-listen'), self: true, free: true }).then(() => { askingNow = false; });
+      return asking;
+    };
+    $('tap-listen').onclick = (event) => {
+      if (sound.listenFirst(event)) return;
+      if (askingNow) { sound.nudge(event); return; }
+      sound.unlock();
+      if (!over) say();
+    };
+    $('tap-prompt').onclick = sayPrompt('path-tap');
     prompt('path-tap').then(() => {
       if (mine !== run) return;
       asked = true;
@@ -350,7 +386,11 @@
     const pic = $('blend-pic');
     pic.hidden = !r.word.pic;
     if (r.word.pic) pic.src = picSrc(r.word.pic);
-    pic.onclick = () => sound.play(r.word.clip);
+    /* the word, said when its picture or itself is tapped */
+    const sayWordNow = (el) => (event) => {
+      if (!sound.listenFirst(event)) sound.speak(r.word.clip, { el, near: true, least: 900 });
+    };
+    pic.onclick = sayWordNow(pic);
     const canvas = $('blend-word');
     const box = $('blend');
     const w = box.clientWidth;
@@ -408,9 +448,9 @@
     const place = () => { knob.style.insetInlineStart = `calc(${pos * 100}% - ${pos * knob.offsetWidth}px)`; };
     place();
     $('blend-next').classList.remove('ready');
-    $('blend-next').onclick = () => { turn += 1; sound.stop(); done(); };
-    $('blend-prompt').onclick = () => sound.play('path-blend');
-    canvas.onclick = () => sound.play(r.word.clip);
+    $('blend-next').onclick = () => { turn += 1; sound.hush(); done(); };
+    $('blend-prompt').onclick = sayPrompt('path-blend');
+    canvas.onclick = sayWordNow(canvas);
     /* The circle may run ahead of the voice, but the word follows the
        voice: the pieces it has passed wait in a queue, and each lights only
        as its own sound starts, after the one before has ended and a short
@@ -428,7 +468,7 @@
       sound.chime();
       await delay(PACE.AFTER_CHIME);
       if (mine !== run || mine2 !== turn) return;
-      await sound.play(r.word.clip);
+      await sound.speak(r.word.clip, { el: canvas, near: true, least: 900 });
       if (mine !== run || mine2 !== turn) return;
       $('blend-next').classList.add('ready');
     };
@@ -436,12 +476,15 @@
       if (speaking) return;
       speaking = true;
       const mine2 = turn;
+      /* the pieces said in turn hold the voice: a tap on the word or its picture waits */
+      const free = sound.lock(canvas, { near: true });
       while (queue.length && mine === run && mine2 === turn) {
         lit = queue.shift();
         paint();
         await sound.play(parts[lit].clip);
         if (queue.length) await delay(PACE.GAP / 2);
       }
+      free();
       if (mine2 !== turn) return;
       speaking = false;
       if (mine === run && ended && !worded && lit === parts.length - 1) {
@@ -466,11 +509,12 @@
     };
     knob.onpointerdown = (e) => {
       e.preventDefault();
+      if (!knob.classList.contains('held') && sound.listenFirst(e)) return;
       sound.unlock();
       try { knob.setPointerCapture(e.pointerId); } catch { /* unseen pointer */ }
       if (ended) {
         turn += 1;
-        sound.stop();
+        sound.hush();
         ended = false;
         speaking = false;
         worded = false;
@@ -513,23 +557,24 @@
         for (const o of marks) o.classList.toggle('chosen', o === m);
       };
     }
-    $('read-listen').onclick = async () => {
+    $('read-listen').onclick = async (event) => {
+      if (sound.listenFirst(event)) return;
       sound.unlock();
       if (r.word.pic) {
         $('read-pic').src = picSrc(r.word.pic);
         $('read-pic').hidden = false;
       }
-      await sound.play(r.word.clip);
+      await sound.speak(r.word.clip, { el: $('read-word'), least: 900 });
       $('read-next').classList.add('ready');
     };
     $('read-next').classList.remove('ready');
     $('read-next').onclick = () => {
       E.saw(state, r.word.clip);
       save();
-      sound.stop();
+      sound.hush();
       done();
     };
-    $('read-prompt').onclick = () => sound.play('read');
+    $('read-prompt').onclick = sayPrompt('read');
     prompt('read');
   }
 

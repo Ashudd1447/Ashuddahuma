@@ -122,7 +122,7 @@ function hint(on) {
 function sayTakbir(still) {
   pill.textContent = TEXT.takbir.text;
   pill.hidden = false;
-  return Promise.all([salah.delay(TAKBIR_LEAST), salah.hear(TEXT.takbir.clip, { prompt: true, still })]).then(() => {
+  return Promise.all([salah.delay(TAKBIR_LEAST), salah.hear(TEXT.takbir.clip, { prompt: true, still, el: pill })]).then(() => {
     if (still()) pill.hidden = true;
   });
 }
@@ -135,16 +135,17 @@ function showPart(k, withTakbir = false, withRakah = false) {
   const mine = ++run;
   const still = () => mine === run;
   part = k;
-  sound.stop();
+  if (sound.hush) sound.hush();
+  else sound.stop();
   hint(false);
   pill.hidden = true;
   write(parts[part]);
   fit();
   salah.dots($('parts'), parts.length > 1 ? parts.length : 0, part);
   prevButton.disabled = step === 0 && part === 0;
-  (withRakah ? salah.hear(TEXT.rakah[PRAYER[step].rakah].clip, { prompt: true, still }) : Promise.resolve())
+  (withRakah ? salah.hear(TEXT.rakah[PRAYER[step].rakah].clip, { prompt: true, still, el: badge }) : Promise.resolve())
     .then(() => (still() && withTakbir ? sayTakbir(still) : false))
-    .then(() => (still() && parts[part] ? salah.hear(parts[part].clip, { prompt: parts[part].prompt, still }) : false))
+    .then(() => (still() && parts[part] ? salah.hear(parts[part].clip, { prompt: parts[part].prompt, still, el: textBox, near: true }) : false))
     .then((heard) => {
       if (!still()) return;
       if (!heard || part >= parts.length - 1) {
@@ -196,23 +197,27 @@ function goBack() {
 
 nextButton.addEventListener('click', goForward);
 prevButton.addEventListener('click', goBack);
-$('again').addEventListener('click', () => {
-  if (page.where === 'do') showPart(0);
+$('again').addEventListener('click', (event) => {
+  if (page.where === 'do' && !(sound.listenFirst && sound.listenFirst(event))) showPart(0);
 });
-/* A tap on the station's name says the name; on the badge, the rak'ah's. */
-function sayName(clip) {
+/* A tap on the station's name says the name; on the badge, the rak'ah's.
+   One voice at a time (the father, 2026-12-06): while anything is said, the
+   tap waits and the speaker beside what is said bounces; the arrows and
+   «again» stay live and stop the voice. */
+function sayName(clip, el, event) {
   if (page.where !== 'do') return;
+  if (sound.listenFirst && sound.listenFirst(event)) return;
   const mine = ++run;
   const still = () => mine === run;
   sound.stop();
   hint(false);
   pill.hidden = true;
-  salah.hear(clip, { prompt: true, still }).then(() => {
+  salah.hear(clip, { prompt: true, still, el }).then(() => {
     if (still()) hint(true);
   });
 }
-$('label').addEventListener('click', () => sayName(PRAYER[step].station.clip));
-badge.addEventListener('click', () => sayName(TEXT.rakah[PRAYER[step].rakah].clip));
+$('label').addEventListener('click', (event) => sayName(PRAYER[step].station.clip, $('label'), event));
+badge.addEventListener('click', (event) => sayName(TEXT.rakah[PRAYER[step].rakah].clip, badge, event));
 /* On a computer: the arrows as in the stories (left goes forward), Space or Enter says the station again. */
 addEventListener('keydown', (event) => {
   if (page.where !== 'do' || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;

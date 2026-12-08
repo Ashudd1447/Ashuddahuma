@@ -7,7 +7,13 @@
    Behind the clock the sky follows the time of day.
    Two ways to play, picked by the two round buttons and remembered on the
    device: the hours, in any order, or "my day", where the card shows a
-   picture of his day with its hour, in the order of the day. */
+   picture of his day with its hour, in the order of the day.
+   One voice at a time (the father, 2026-12-06): from the moment the hands
+   are let go until their hour has been said, while the card's hour is said
+   and through the praise, no other tap is taken: the card, the two round
+   buttons and the hands (when it is not the clock speaking) fade to grey, a
+   speaker pulses on the card or by the clock, whichever is said, and a tap
+   meanwhile makes it bounce (sound.speak, sound.lock). */
 const $ = (id) => document.getElementById(id);
 
 const KEY = 'clock';
@@ -206,7 +212,11 @@ function stopSettling() {
 }
 
 dial.addEventListener('pointerdown', (event) => {
-  if (grab || busy || event.button > 0) return;
+  if (grab || event.button > 0) return;
+  if (sound.listenFirst(event) || busy) {
+    event.preventDefault();
+    return;
+  }
   stopSettling();
   const p = polar(event);
   grab = { id: event.pointerId, hand: pickHand(p), angle: p.angle, x: event.clientX, y: event.clientY, moved: false };
@@ -245,7 +255,7 @@ dial.addEventListener('lostpointercapture', letGo);
 
 /* On a computer: the arrow keys move an hour, Enter or Space says the time. */
 dial.addEventListener('keydown', (event) => {
-  if (busy) return;
+  if (sound.listenFirst() || busy) return;
   const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[event.key];
   if (step) {
     event.preventDefault();
@@ -258,9 +268,12 @@ dial.addEventListener('keydown', (event) => {
   }
 });
 
-/* The hands spring onto the nearest whole hour, then the hour is said. */
+/* The hands spring onto the nearest whole hour, then the hour is said. The
+   voice is held from the let-go: nothing else is taken until it is said. */
+let settling = null;
 function settle() {
   minutes = Math.round(minutes / 60) * 60;
+  if (!settling) settling = sound.lock(dial, { near: true, inset: 0.17 });
   dial.classList.add('settling');
   render();
   settleTimer = setTimeout(() => {
@@ -270,15 +283,23 @@ function settle() {
   }, SETTLE_MS);
 }
 
+/* The clock's own hour, its speaker by the clock; the card's, on the card. */
+const sayHour = (hour) => sound.speak(clip(hour), { dialect: true, el: dial, near: true, inset: 0.17, least: 900 });
+const sayTarget = () => sound.speak(clip(target), { dialect: true, el: card, self: true, least: 900 });
+
 function sayTime() {
-  sound.say(clip(hourOf(minutes)));
+  sayHour(hourOf(minutes));
 }
 
 function settled() {
   const hour = hourOf(minutes);
-  const said = sound.say(clip(hour));
+  const said = sayHour(hour);
+  if (settling) settling();
+  settling = null;
   if (hour !== target) return;
   busy = true;
+  // Through the praise, until the new hour has been said.
+  praising = sound.lock();
   card.classList.remove('invite');
   card.classList.add('won');
   stars += 1;
@@ -292,6 +313,7 @@ function settled() {
 /* أحسنت is heard to its end before the next hour is said (a fixed 1.9 s once
    cut its last letter off, the father, 2026-11-26), and stays up at least
    that long; a stalled clip holds nothing up for more than 4 s. */
+let praising = null;
 async function praise() {
   sound.chime();
   await delay(350);
@@ -299,6 +321,8 @@ async function praise() {
   await delay(250);
   nextTarget(true);
   busy = false;
+  if (praising) praising();
+  praising = null;
 }
 
 /* In "my day", once the clock shows the picture's hour, the sky turns to
@@ -323,7 +347,7 @@ function nextTarget(speak) {
     target = choices[Math.floor(Math.random() * choices.length)];
   }
   showTarget();
-  if (speak) sound.say(clip(target));
+  if (speak) sayTarget();
 }
 
 /* The hour's words on the card are the words the voice says: the Fusha, or
@@ -366,18 +390,18 @@ function setMode(next, speak) {
 }
 
 for (const button of document.querySelectorAll('[data-mode]')) {
-  button.addEventListener('click', () => {
-    if (busy || button.dataset.mode === mode) return;
+  button.addEventListener('click', (event) => {
+    if (sound.listenFirst(event) || busy || button.dataset.mode === mode) return;
     card.classList.remove('invite');
     setMode(button.dataset.mode, true);
     save();
   });
 }
 
-card.addEventListener('click', () => {
-  if (busy) return;
+card.addEventListener('click', (event) => {
+  if (sound.listenFirst(event) || busy) return;
   card.classList.remove('invite');
-  sound.say(clip(target));
+  sayTarget();
 });
 
 /* Stars */
