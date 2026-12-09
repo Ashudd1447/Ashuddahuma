@@ -1054,7 +1054,7 @@ async function init() {
   }
   // A story's text is read from its own file too, so the card says exactly the words on screen.
   // A page that is an ayah is recited by a reciter, not recorded here, so it has no card.
-  for (const [id, group] of [['zamzam', 'Story: Ismail and Zamzam'], ['ibrahim', 'Story: Ibrahim and the fire']]) {
+  for (const [id, group] of [['zamzam', 'Story: Ismail and Zamzam'], ['ibrahim', 'Story: Ibrahim and the fire'], ['adam', 'Story: Adam and the tree']]) {
     const story = await fetch(`stories/${id}.json`).then((response) => response.json()).catch(() => null);
     if (!story) continue;
     const note = 'Fusha only: the words on screen light up as they are spoken, so read exactly these words, slowly and warmly, with a short breath at each comma and full stop';

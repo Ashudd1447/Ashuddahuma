@@ -661,6 +661,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .book:hover{transform:translateY(-3px)}
 .book:active{transform:scale(.99)}
 .book.book-ibrahim{background:#8A4B2A}
+.book.book-adam{background:#2F4777}
 .book-cover{position:absolute;inset:14px 30px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:6%;padding:10px;border:2px solid var(--gold);border-radius:8px}
 .book-cover img{display:block;width:100%;aspect-ratio:1216/896;object-fit:cover;border-radius:6px}
 .book-title{flex:1;display:flex;align-items:center;justify-content:center;color:#FBF4E8;font-weight:700;font-size:clamp(1.45rem,min(6.4vw,4.4svh),2.2rem);line-height:1.75;text-align:center}
@@ -680,9 +681,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .story-text.title .w.ink,.story-text.title.still .w{color:var(--deep)}
 /* A page that is an ayah: its words in the Mushaf font, the number in its ornament, the surah's name under it */
 .story-text.ayah-page{line-height:2.1;text-wrap:balance}
+/* A stop mark stays on the line of the word it follows */
+.story-text.ayah-page .w{white-space:nowrap}
 .story-text .ayah-line{font-size:1.25em}
 .story-text.ayah-page .w.ink,.story-text.ayah-page.still .w{color:var(--deep)}
 .story-text .ayah-surah{display:block;color:var(--muted);font-size:.72em;line-height:1.8}
+/* A long ayah (the thirty words of 7:27, where 21:69 has seven): smaller, so that the picture keeps its room and nothing scrolls */
+.story-text.ayah-page.long{font-size:clamp(17px,min(3.3vh,5vw),40px);line-height:2}
+.story-text.ayah-page.long .ayah-line{font-size:1em}
 .story-nav{flex:none;width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .story-mid{display:flex;flex-direction:column;align-items:center;gap:6px}
 .story-nav .round{width:clamp(56px,9vh,72px);height:clamp(56px,9vh,72px);padding:clamp(12px,2vh,16px)}
@@ -711,6 +717,11 @@ button{font:inherit;color:inherit;cursor:pointer}
   .story-picture{flex:1.25 1 0;height:100%;max-height:none}
   .story-text{flex:1;font-size:clamp(1.2rem,4.4vw,2rem)}
   .story-text.title{font-size:clamp(1.4rem,5vw,2.4rem)}
+  .story-text.ayah-page.long{font-size:clamp(16px,4.6vh,24px)}
+}
+/* The lowest of them (a small phone on its side, 640 by 360): a page of twenty words and more ran under the buttons */
+@media (max-height:380px) and (min-aspect-ratio:4/3){
+  .story-text{font-size:clamp(1.05rem,3.7vw,1.6rem);line-height:1.75}
 }
 
 /* The cover of معلم القراءة on the Arabic door (arabic.html): two of the game's

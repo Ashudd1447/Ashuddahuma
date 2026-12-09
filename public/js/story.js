@@ -55,6 +55,8 @@ const story = (() => {
     el.text.textContent = '';
     el.text.classList.toggle('title', !!p.title);
     el.text.classList.toggle('ayah-page', !!p.quran);
+    /* A long ayah is set smaller (style.css), so its page keeps a picture. */
+    el.text.classList.toggle('long', !!p.quran && p.words.length > 14);
     if (p.quran) {
       /* The words keep the API's characters for the timing; only what is
          shown goes through mushafText(). */

@@ -1,12 +1,13 @@
 /* Cuts an ayah recited by Muhammad Siddiq al-Minshawi (murattal) out of his
    whole surah on Wikimedia Commons (public domain in Egypt: recorded before
    1969), and writes when each of its words begins into the story page that
-   shows it. Today: Al-Anbiya 21:69, the last page of the story of Ibrahim,
-   from File:Sura_Minshawi_21.ogg, into public/audio/minshawi-21-69.wav
-   (22,050 Hz mono, 30 ms fades, his voice as loud as the father's own story
-   pages, so the last page does not jump out after page 14: see SPEECH).
+   shows it. The ayat so far (AYAT): Al-Anbiya 21:69, the last page of the
+   story of Ibrahim, and Al-A'raf 7:27, the last page of the story of Adam.
+   Each goes into public/audio/minshawi-<surah>-<ayah>.wav (22,050 Hz mono,
+   30 ms fades, his voice as loud as the father's own story pages, so the last
+   page does not jump out after the page before: see SPEECH).
 
-     node tools/cut-minshawi.js        (with the local site on port 5000)
+     node tools/cut-minshawi.js 7:27        (with the local site on port 5000)
 
    Nothing is placed by ear. Quran.com serves the same recording (recitation 9)
    with the time of every word in its own copy. Both copies are decoded, and
@@ -18,18 +19,42 @@
    second after it falls silent, leaving the room's echo and nothing of the
    next ayah. A first cut, placed from a loudness map whose step was not
    exactly 10 ms, began 2.4 s late, at the end of يَـٰنَارُ, and ran into
-   21:70 (the father, 2026-12-04). */
+   21:70 (the father, 2026-12-04).
+
+   Quran.com counts a breath into the word after it: in 7:27 he stops at the
+   two stop marks for two seconds and for one and a half, and the word after
+   each would turn to ink as the breath begins. So the breaths are found in
+   the recording itself (0.3 s of silence or more), and a word that a breath
+   follows at once begins where his voice rises again. The room's echo is
+   still above the silence where Quran.com starts such a word, so the level at
+   that one moment does not show the breath: a first run left both words
+   where they were, two seconds early, which the cut clip's own loudness
+   showed (the lesson of 21:69: measure the clip, not the plan).
+
+   A long surah is a large thing to fetch and decode (Al-A'raf is 73 minutes,
+   80 MB, and a first run on the whole of it stood still for a quarter of an
+   hour), so only the beginning of each copy is fetched, as far as the ayah
+   and what is compared around it (load), and each is decoded once and kept in
+   the page: Quran.com's at half the rate, as only its loudness is read. */
 const fs = require('fs');
 const path = require('path');
 const { open } = require('./browser.js');
 
-const KEY = '21:69';
-const COMMONS = 'https://upload.wikimedia.org/wikipedia/commons/c/c9/Sura_Minshawi_21.ogg';
-const QDC = 'https://api.qurancdn.com/api/qdc/audio/reciters/9/audio_files?chapter=21&segments=true';
-const STORY = path.join(__dirname, '..', 'public', 'stories', 'ibrahim.json');
-const TARGET = path.join(__dirname, '..', 'public', 'audio', 'minshawi-21-69.wav');
+const AYAT = {
+  '21:69': { commons: 'https://upload.wikimedia.org/wikipedia/commons/c/c9/Sura_Minshawi_21.ogg', story: 'ibrahim' },
+  '7:27': { commons: 'https://upload.wikimedia.org/wikipedia/commons/2/25/Sura_Minshawi_7.ogg', story: 'adam' },
+};
+const KEY = process.argv[2];
+if (!AYAT[KEY]) { console.error('Which ayah? One of: ' + Object.keys(AYAT).join(', ')); process.exit(1); }
+const [SURAH, AYAH] = KEY.split(':');
+const COMMONS = AYAT[KEY].commons;
+const QDC = `https://api.qurancdn.com/api/qdc/audio/reciters/9/audio_files?chapter=${SURAH}&segments=true`;
+const STORY = path.join(__dirname, '..', 'public', 'stories', AYAT[KEY].story + '.json');
+const TARGET = path.join(__dirname, '..', 'public', 'audio', `minshawi-${SURAH}-${AYAH}.wav`);
 const RATE = 22050;
 const STEP = 0.01; // s, the loudness frames
+const AROUND = 8; // s of the ayat on either side that are compared too
+const REACH = 20; // s: how far apart the two copies are looked for
 const BEFORE = 0.25; // s of room kept before the voice
 const AFTER = 0.5; // s kept after it, for the echo
 const QUIET = -30; // dB under the stretch's peak: below it is silence
@@ -53,35 +78,69 @@ function writeWav(file, samples, rate) {
   fs.writeFileSync(file, buf);
 }
 
-/* Decodes a recording in the page and returns the loudness of [from, to) in
-   10 ms frames, each frame's start taken from the sample count, so the times
-   cannot drift; with cut, also the mono samples of [cut[0], cut[1]). */
-function measure(page, url, from, to, cut) {
+/* Fetches a recording into the page and decodes it there, once, at the rate
+   asked for; it is kept under the name given. Only its beginning is fetched,
+   as far as the ayah needs (need, in seconds, of a recording about total
+   seconds long): a file cut short still decodes from its start with its times
+   exact. If what came holds less than is needed, more is fetched. */
+function load(page, name, url, rate, need, total) {
   return page.eval(`(async () => {
-    const bytes = await (await fetch(${JSON.stringify(url)})).arrayBuffer();
-    const dec = await new OfflineAudioContext(1, 1, ${RATE}).decodeAudioData(bytes);
+    const url = ${JSON.stringify(url)};
+    const size = Number((await fetch(url, { method: 'HEAD' })).headers.get('content-length')) || 0;
+    let share = size ? Math.min(1, ${need} / ${total} * 1.3) : 1;
+    for (;;) {
+      const some = share < 1 ? { headers: { Range: 'bytes=0-' + (Math.ceil(size * share) - 1) } } : {};
+      const bytes = await (await fetch(url, some)).arrayBuffer();
+      const dec = await new OfflineAudioContext(1, 1, ${rate}).decodeAudioData(bytes);
+      if (dec.duration >= ${need} || share >= 1) {
+        (window.rec = window.rec || {})[${JSON.stringify(name)}] = dec;
+        return { seconds: dec.duration, channels: dec.numberOfChannels, share };
+      }
+      share = Math.min(1, share * 1.5);
+    }
+  })()`);
+}
+
+/* The loudness of [from, to) of a loaded recording in 10 ms frames, each
+   frame's start taken from the sample count, so the times cannot drift. */
+function measure(page, name, from, to) {
+  return page.eval(`(() => {
+    const dec = window.rec[${JSON.stringify(name)}], rate = dec.sampleRate;
     const ch = dec.numberOfChannels, data = [];
     for (let c = 0; c < ch; c++) data.push(dec.getChannelData(c));
     const mono = (i) => { let v = 0; for (let c = 0; c < ch; c++) v += data[c][i] / ch; return v; };
     const env = [];
     for (let k = 0; ${from} + k * ${STEP} < ${to}; k++) {
-      const a = Math.round((${from} + k * ${STEP}) * ${RATE}), b = Math.round((${from} + (k + 1) * ${STEP}) * ${RATE});
+      const a = Math.round((${from} + k * ${STEP}) * rate), b = Math.round((${from} + (k + 1) * ${STEP}) * rate);
       let s = 0;
       for (let i = a; i < b; i++) { const v = mono(i); s += v * v; }
       env.push(Math.sqrt(s / (b - a)));
     }
-    let samples = null;
-    const cut = ${JSON.stringify(cut || null)};
-    if (cut) {
-      const a = Math.round(cut[0] * ${RATE}), b = Math.round(cut[1] * ${RATE});
-      const out = new Float32Array(b - a);
-      for (let i = a; i < b; i++) out[i - a] = mono(i);
+    return { env };
+  })()`);
+}
+
+/* The mono samples of [cut[0], cut[1]) of a loaded recording. They come back
+   ten seconds at a time: the 41 s of 7:27 sent as one answer never arrived. */
+async function take(page, name, cut) {
+  const rate = await page.eval(`window.rec[${JSON.stringify(name)}].sampleRate`);
+  const a = Math.round(cut[0] * rate), b = Math.round(cut[1] * rate);
+  const parts = [];
+  for (let from = a; from < b; from += 10 * rate) {
+    const to = Math.min(b, from + 10 * rate);
+    const text = await page.eval(`(() => {
+      const dec = window.rec[${JSON.stringify(name)}], ch = dec.numberOfChannels, data = [];
+      for (let c = 0; c < ch; c++) data.push(dec.getChannelData(c));
+      const out = new Float32Array(${to - from});
+      for (let i = 0; i < out.length; i++) { let v = 0; for (let c = 0; c < ch; c++) v += data[c][${from} + i] / ch; out[i] = v; }
       const u = new Uint8Array(out.buffer); let s = '';
       for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-      samples = btoa(s);
-    }
-    return { env, samples };
-  })()`);
+      return btoa(s);
+    })()`);
+    parts.push(Buffer.from(text, 'base64'));
+  }
+  const raw = Buffer.concat(parts);
+  return new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4).slice();
 }
 
 const decibels = (env) => {
@@ -93,19 +152,34 @@ const decibels = (env) => {
   const files = await (await fetch(QDC, { headers: { Accept: 'application/json' } })).json();
   const file = files.audio_files[0];
   const verse = file.verse_timings.find((v) => v.verse_key === KEY);
-  const words = verse.segments.map((s) => s[1] / 1000); // the start of each word in Quran.com's copy
-  const lastEnd = verse.segments[verse.segments.length - 1][2] / 1000;
-  const from = words[0] - 8; // the stretch compared: the ayah and 8 s on either side
-  const to = lastEnd + 8;
+  const segments = verse.segments.filter((s) => s.length === 3);
+  const words = segments.map((s) => s[1] / 1000); // the start of each word in Quran.com's copy
+  const lastEnd = segments[segments.length - 1][2] / 1000;
+  const story = JSON.parse(fs.readFileSync(STORY, 'utf8'));
+  const ayah = story.pages.find((p) => p.quran === KEY);
+  if (words.length !== ayah.words.length) throw new Error(`Quran.com times ${words.length} words, the page has ${ayah.words.length}`);
+  const from = words[0] - AROUND; // the stretch compared: the ayah and some seconds on either side
+  const to = lastEnd + AROUND;
 
+  const need = to + 2 * REACH; // s from the start of each recording
+  const total = Math.max(...file.verse_timings.map((v) => v.timestamp_to)) / 1000;
+
+  const say = (text) => console.log(new Date().toISOString().slice(11, 19), text);
+  say('opening the page');
   const page = await open('http://localhost:5000/404.html');
-  const theirs = decibels((await measure(page, file.audio_url, from - 5, to + 5)).env);
-  const ours = decibels((await measure(page, COMMONS, from - 5, to + 5)).env);
+  say("Quran.com's copy");
+  await load(page, 'theirs', file.audio_url, RATE / 2, need, total);
+  const theirs = decibels((await measure(page, 'theirs', from - REACH, to + REACH)).env);
+  await page.eval('delete window.rec.theirs');
+  say('the Commons copy');
+  const loaded = await load(page, 'ours', COMMONS, RATE, need, total);
+  const ours = decibels((await measure(page, 'ours', from - REACH, to + REACH)).env);
 
+  say('matching the two');
   /* How far behind Quran.com's copy the Commons copy runs: the shift that
      best matches the two loudness curves. */
   const n = Math.round((to - from) / STEP);
-  const base = Math.round(5 / STEP);
+  const base = Math.round(REACH / STEP);
   let best = { r: -2, lag: 0 };
   for (let lag = -base; lag <= base; lag++) {
     let ma = 0, mb = 0;
@@ -124,22 +198,22 @@ const decibels = (env) => {
 
   /* The voice in the Commons copy: where it rises out of the silence before
      the ayah (five frames above QUIET), and where it last stands above it. */
-  const at = (t) => ours[Math.round((t - (from - 5)) / STEP)];
-  let onset = null;
-  for (let t = words[0] + lag - 0.3; t < words[1] + lag; t += STEP) {
-    if ([0, 1, 2, 3, 4].every((k) => at(t + k * STEP) > QUIET)) { onset = t; break; }
-  }
+  const at = (t) => ours[Math.round((t - (from - REACH)) / STEP)];
+  const onsetAfter = (t, until) => {
+    for (; t < until; t += STEP) if ([0, 1, 2, 3, 4].every((k) => at(t + k * STEP) > QUIET)) return t;
+    return null;
+  };
+  const onset = onsetAfter(words[0] + lag - 0.3, words[1] + lag);
   let offset = null;
   for (let t = lastEnd + lag + 0.5; t > lastEnd + lag - 1; t -= STEP) {
     if (at(t) > QUIET) { offset = t; break; }
   }
   if (onset === null || offset === null) throw new Error('the voice was not found');
   const cut = [onset - BEFORE, offset + AFTER];
+  say('taking the cut');
 
-  const { samples } = await measure(page, COMMONS, 0, 0.01, cut);
+  const x = await take(page, 'ours', cut);
   await page.close();
-  const raw = Buffer.from(samples, 'base64');
-  const x = new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4).slice();
   const fade = Math.round(0.03 * RATE);
   for (let i = 0; i < fade; i++) { x[i] *= i / fade; x[x.length - 1 - i] *= i / fade; }
   const frame = Math.round(0.05 * RATE), levels = [];
@@ -156,17 +230,33 @@ const decibels = (env) => {
   writeWav(TARGET, x, RATE);
 
   /* The page's word times: the first word from where the voice rises (Quran.com
-     counts the silence before it into the word), the others from Quran.com,
-     then the end of the clip. */
+     counts the silence before it into the word), the others from Quran.com, a
+     word that follows a breath moved to where the voice rises again, then the
+     end of the clip. */
   const round = (t) => Math.round(t * 100) / 100;
-  const times = [round(BEFORE), ...words.slice(1).map((t) => round(t + lag - cut[0])), round(x.length / RATE)];
-  const story = JSON.parse(fs.readFileSync(STORY, 'utf8'));
-  const ayah = story.pages.find((p) => p.quran === KEY);
+  const moved = [];
+  const breaths = []; // [from, to) of each silence of 0.3 s or more inside the ayah
+  for (let t = onset, since = null; t <= offset; t += STEP) {
+    if (at(t) <= QUIET) { if (since === null) since = t; continue; }
+    if (since !== null && t - since >= 0.3) breaths.push([since, t]);
+    since = null;
+  }
+  const starts = words.slice(1).map((t, i) => {
+    const mine = t + lag;
+    const next = i + 2 < words.length ? words[i + 2] + lag : lastEnd + lag;
+    const breath = breaths.find(([a, b]) => a > mine - 0.3 && b < next);
+    if (!breath) return mine;
+    moved.push(`${i + 2}: +${(breath[1] - mine).toFixed(2)} s`);
+    return breath[1];
+  });
+  const times = [round(BEFORE), ...starts.map((t) => round(t - cut[0])), round(x.length / RATE)];
   ayah.times = times;
-  ayah.timesNote = `Written by tools/cut-minshawi.js: when each word begins in the clip, then its end, from Quran.com's word times for the same recording (recitation 9), moved by ${lag.toFixed(2)} s, the shift that matches the two copies' loudness (r = ${best.r.toFixed(3)}).`;
+  ayah.timesNote = `Written by tools/cut-minshawi.js: when each word begins in the clip, then its end, from Quran.com's word times for the same recording (recitation 9), moved by ${lag.toFixed(2)} s, the shift that matches the two copies' loudness (r = ${best.r.toFixed(3)})${moved.length ? '; a word that follows a breath begins where his voice rises again' : ''}.`;
   fs.writeFileSync(STORY, JSON.stringify(story, null, 1) + '\n');
 
+  console.log(`Commons copy: its first ${loaded.seconds.toFixed(0)} s decoded (${Math.round(loaded.share * 100)}% of the file), ${loaded.channels} channel(s)`);
   console.log(`lag ${lag.toFixed(2)} s (r ${best.r.toFixed(3)}); voice ${onset.toFixed(2)} to ${offset.toFixed(2)} s; cut ${cut[0].toFixed(2)} to ${cut[1].toFixed(2)} s`);
   console.log('wrote', TARGET, (x.length / RATE).toFixed(2), 's, gain', (20 * Math.log10(gain)).toFixed(1), 'dB');
+  if (moved.length) console.log('words moved past a breath:', moved.join(', '));
   console.log('times', times.join(' '));
 })().catch((e) => { console.error(e); process.exit(1); });

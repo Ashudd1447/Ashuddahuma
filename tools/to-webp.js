@@ -13,7 +13,10 @@ const { open } = require('./browser.js');
 async function convert(page, source, target, size, quality, flip = false) {
   const type = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' }[path.extname(source).toLowerCase()] || 'image/jpeg';
   const data = `data:${type};base64,${fs.readFileSync(source).toString('base64')}`;
-  await page.eval(`window.__src = ${JSON.stringify(data)}`);
+  /* The picture goes to the page half a megabyte at a time: one message of
+     four megabytes and more never arrives, and the script stands still. */
+  await page.eval(`window.__src = ''`);
+  for (let a = 0; a < data.length; a += 500000) await page.eval(`window.__src += ${JSON.stringify(data.slice(a, a + 500000))}`);
   const out = await page.eval(`(async () => {
     const image = new Image();
     image.src = window.__src;

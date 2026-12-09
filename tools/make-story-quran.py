@@ -21,6 +21,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 STORIES = os.path.join(HERE, '..', 'public', 'stories')
 DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+STOPS = ''.join(chr(c) for c in range(0x06D6, 0x06DD))
 
 
 def verse(key):
@@ -32,7 +33,16 @@ def verse(key):
     # meem) after some tanween (بَرْدًۭا in 21:69) where the verse's text does
     # not, nor does the site's other Quran text (18:82 on the home page): the
     # verse's text is kept, and that is the only difference allowed.
-    words = data['text_uthmani'].split(' ')
+    # A stop mark (U+06D6 to U+06DC), which the verse's text sets apart by a
+    # space, stays with the word it follows, as the word list has it (7:27).
+    words = []
+    for token in data['text_uthmani'].split(' '):
+        if not token:
+            continue
+        if words and all(c in STOPS for c in token):
+            words[-1] += ' ' + token
+        else:
+            words.append(token)
     listed = [w['text_uthmani'] for w in data['words'] if w['char_type_name'] == 'word']
     assert [w.replace('ۭ', '') for w in listed] == words, key
     return words

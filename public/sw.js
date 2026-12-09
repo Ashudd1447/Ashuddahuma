@@ -14,7 +14,7 @@
    costs a quick question per file rather than the whole site again.
    A page asked for with a query (story.html?s=<id>) is found offline even if
    it was never opened online: the saved page without the query is used. */
-const CACHE = 'ashudd-2026-12-08T00:10Z'; // the version: the time of the deploy, stamped by tools/prepare-deploy.py; the home page shows it as a date
+const CACHE = 'ashudd-2026-12-09T00:25Z'; // the version: the time of the deploy, stamped by tools/prepare-deploy.py; the home page shows it as a date
 const FILES = [
   '/',
   '/arabic.html',
@@ -240,6 +240,7 @@ const FILES = [
   '/typing/words.json',
   '/stories/zamzam.json',
   '/stories/ibrahim.json',
+  '/stories/adam.json',
   '/audio/fatihah.timings.json',
   '/fonts/NotoNaskhArabic.woff2',
   '/fonts/ScheherazadeNew.woff2',
@@ -280,6 +281,21 @@ const FILES = [
   '/images/stories/ibrahim/12.webp',
   '/images/stories/ibrahim/13.webp',
   '/images/stories/ibrahim/14.webp',
+  '/images/stories/adam/cover.webp',
+  '/images/stories/adam/1.webp',
+  '/images/stories/adam/2.webp',
+  '/images/stories/adam/3.webp',
+  '/images/stories/adam/4.webp',
+  '/images/stories/adam/5.webp',
+  '/images/stories/adam/6.webp',
+  '/images/stories/adam/7.webp',
+  '/images/stories/adam/8.webp',
+  '/images/stories/adam/9.webp',
+  '/images/stories/adam/10.webp',
+  '/images/stories/adam/11.webp',
+  '/images/stories/adam/12.webp',
+  '/images/stories/adam/13.webp',
+  '/images/stories/adam/14.webp',
   '/images/drive/acacia.svg',
   '/images/drive/atv.svg',
   '/images/drive/bakery.svg',
@@ -359,6 +375,7 @@ const FILES = [
   '/audio/ibrahim-13.wav',
   '/audio/ibrahim-14.wav',
   '/audio/minshawi-21-69.wav',
+  '/audio/minshawi-7-27.wav',
   '/audio/fatihah-1.wav',
   '/audio/fatihah-2.wav',
   '/audio/fatihah-3.wav',

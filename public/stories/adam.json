@@ -1,0 +1,153 @@
+{
+ "_note": "The text of the story, the father's own wording (2026-12-08): his refining of Claude's draft, set here exactly as he sent it, with the vowel marks on the words he added and the punctuation of pages 1 and 2 put in at his word; edit only with the parents' say. The title is his. The last page is the ayah itself (Al-A'raf 7:27), its words written by tools/make-story-quran.py from the Quran.com API and recited by al-Minshawi (minshawi-7-27, cut by tools/cut-minshawi.js, which also writes its word times, in times, from Quran.com's word times for the same recording). The pictures are Recraft drawings with no figure of Adam, Hawwa, the angels or Iblis; each clip but the last is a Fusha recording of that page, made in record.html.",
+ "id": "adam",
+ "title": "آدَمُ وَالشَّجَرَةُ",
+ "clip": "adam-title",
+ "picture": "images/stories/adam/cover.webp",
+ "pages": [
+  {
+   "text": "أَوَّلُ إِنْسَانٍ خَلَقَهُ اللَّهُ تَعَالَى هُوَ آدَمُ عَلَيْهِ السَّلَامُ.",
+   "picture": "images/stories/adam/1.webp",
+   "clip": "adam-1"
+  },
+  {
+   "text": "خَلَقَهُ مِنْ طِينٍ، وَعَلَّمَهُ أَسْمَاءَ كُلِّ شَيْءٍ.",
+   "picture": "images/stories/adam/2.webp",
+   "clip": "adam-2"
+  },
+  {
+   "text": "ثُمَّ أَمَرَ اللَّهُ الْمَلَائِكَةَ، وَمَعَهُمْ إِبْلِيسُ، أَنْ يَسْجُدُوا لِآدَمَ تَكْرِيمًا لَهُ. فَسَجَدَ الْمَلَائِكَةُ كُلُّهُمْ.",
+   "picture": "images/stories/adam/3.webp",
+   "clip": "adam-3"
+  },
+  {
+   "text": "إِلَّا إِبْلِيسَ، كَانَ مِنَ الْجِنِّ فَأَبَى وَاسْتَكْبَرَ، وَقَالَ: «أَنَا خَيْرٌ مِنْهُ، خَلَقْتَنِي مِنْ نَارٍ وَخَلَقْتَهُ مِنْ طِينٍ».",
+   "picture": "images/stories/adam/4.webp",
+   "clip": "adam-4"
+  },
+  {
+   "text": "فَعَاقَبَهُ اللَّهُ، وَطَرَدَهُ مِنَ الْجَنَّةِ. وَصَارَ إِبْلِيسُ عَدُوًّا لِآدَمَ.",
+   "picture": "images/stories/adam/5.webp",
+   "clip": "adam-5"
+  },
+  {
+   "text": "وَخَلَقَ اللَّهُ لِآدَمَ زَوْجَتَهُ حَوَّاءَ عَلَيْهَا السَّلَامُ، خَلَقَهَا مِنْ ضِلَعِهِ.",
+   "picture": "images/stories/adam/6.webp",
+   "clip": "adam-6"
+  },
+  {
+   "text": "وَأَسْكَنَهُمَا اللَّهُ الْجَنَّةَ، يَأْكُلَانِ مِنْ كُلِّ أَشْجَارِهَا، إِلَّا شَجَرَةً وَاحِدَةً، قَالَ لَهُمَا: «لَا تَقْرَبَا هَذِهِ الشَّجَرَةَ».",
+   "picture": "images/stories/adam/7.webp",
+   "clip": "adam-7"
+  },
+  {
+   "text": "وَحَذَّرَهُمَا مِنْ إِبْلِيسَ، فَقَالَ: «يَا آدَمُ، إِنَّ هَذَا عَدُوٌّ لَكَ وَلِزَوْجِكَ، فَلَا يُخْرِجَنَّكُمَا مِنَ الْجَنَّةِ».",
+   "picture": "images/stories/adam/8.webp",
+   "clip": "adam-8"
+  },
+  {
+   "text": "فَوَسْوَسَ لَهُمَا إِبْلِيسُ، وَكَذَبَ عَلَيْهِمَا، قَالَ: «إِنْ أَكَلْتُمَا مِنْ هَذِهِ الشَّجَرَةِ فَلَنْ تَمُوتَا أَبَدًا!» وَحَلَفَ لَهُمَا أَنَّهُ يَنْصَحُهُمَا.",
+   "picture": "images/stories/adam/9.webp",
+   "clip": "adam-9"
+  },
+  {
+   "text": "فَخَدَعَهُمَا، فَأَكَلَا مِنَ الشَّجَرَةِ. فَنُزِعَ عَنْهُمَا لِبَاسُهُمَا، وَأَخَذَا يَسْتُرَانِ أَنْفُسَهُمَا بِوَرَقِ الْجَنَّةِ.",
+   "picture": "images/stories/adam/10.webp",
+   "clip": "adam-10"
+  },
+  {
+   "text": "وَنَادَاهُمَا رَبُّهُمَا: «أَلَمْ أَنْهَكُمَا عَنْ تِلْكُمَا الشَّجَرَةِ، وَأَقُلْ لَكُمَا إِنَّ الشَّيْطَانَ لَكُمَا عَدُوٌّ مُبِينٌ؟»",
+   "picture": "images/stories/adam/11.webp",
+   "clip": "adam-11"
+  },
+  {
+   "text": "فَنَدِمَ آدَمُ وَحَوَّاءُ، وَقَالَا: «رَبَّنَا ظَلَمْنَا أَنْفُسَنَا، وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ».",
+   "picture": "images/stories/adam/12.webp",
+   "clip": "adam-12"
+  },
+  {
+   "text": "فَتَابَ اللَّهُ عَلَيْهِمَا وَغَفَرَ لَهُمَا، إِنَّهُ هُوَ التَّوَّابُ الرَّحِيمُ.",
+   "picture": "images/stories/adam/13.webp",
+   "clip": "adam-13"
+  },
+  {
+   "text": "ثُمَّ أَهْبَطَهُمَا اللَّهُ إِلَى الْأَرْضِ، وَذَكَّرَهُمَا أَنَّ الشَّيْطَانَ عَدُوٌّ لَهُمَا وَلِأَوْلَادِهِمَا.",
+   "picture": "images/stories/adam/14.webp",
+   "clip": "adam-14"
+  },
+  {
+   "quran": "7:27",
+   "surah": "سُورَةُ ٱلْأَعْرَافِ",
+   "picture": "images/stories/adam/cover.webp",
+   "clip": "minshawi-7-27",
+   "reciter": "al-Minshawi",
+   "words": [
+    "يَـٰبَنِىٓ",
+    "ءَادَمَ",
+    "لَا",
+    "يَفْتِنَنَّكُمُ",
+    "ٱلشَّيْطَـٰنُ",
+    "كَمَآ",
+    "أَخْرَجَ",
+    "أَبَوَيْكُم",
+    "مِّنَ",
+    "ٱلْجَنَّةِ",
+    "يَنزِعُ",
+    "عَنْهُمَا",
+    "لِبَاسَهُمَا",
+    "لِيُرِيَهُمَا",
+    "سَوْءَٰتِهِمَآ ۗ",
+    "إِنَّهُۥ",
+    "يَرَىٰكُمْ",
+    "هُوَ",
+    "وَقَبِيلُهُۥ",
+    "مِنْ",
+    "حَيْثُ",
+    "لَا",
+    "تَرَوْنَهُمْ ۗ",
+    "إِنَّا",
+    "جَعَلْنَا",
+    "ٱلشَّيَـٰطِينَ",
+    "أَوْلِيَآءَ",
+    "لِلَّذِينَ",
+    "لَا",
+    "يُؤْمِنُونَ"
+   ],
+   "ayah": "٢٧",
+   "times": [
+    0.25,
+    2.41,
+    2.99,
+    3.29,
+    5.48,
+    6.77,
+    8.53,
+    9.36,
+    11.11,
+    11.5,
+    13.11,
+    14.45,
+    15.47,
+    16.93,
+    18.33,
+    22.32,
+    23.97,
+    25.08,
+    25.47,
+    26.88,
+    27.25,
+    27.99,
+    28.36,
+    31.1,
+    32.55,
+    33.41,
+    34.93,
+    37.34,
+    38.64,
+    38.99,
+    40.94
+   ],
+   "timesNote": "Written by tools/cut-minshawi.js: when each word begins in the clip, then its end, from Quran.com's word times for the same recording (recitation 9), moved by 5.11 s, the shift that matches the two copies' loudness (r = 0.977); a word that follows a breath begins where his voice rises again."
+  }
+ ]
+}
