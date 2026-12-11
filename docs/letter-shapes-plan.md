@@ -1,6 +1,6 @@
 # Letters shake hands: from the letter alone to its shapes in a word
 
-The father's request (2026-12-05): a bridge between the letters his son knows standing alone and the shapes they take when they join, before the reading path `خُطْوَةً خُطْوَةً`, which needs it. This file is the plan as it stands after his answers of that evening. Nothing of it is on the site. A test of the animation exists in `proto/` (see "The test"). Every Arabic line here is Claude's draft unless it says it is the father's.
+The father's request (2026-12-05): a bridge between the letters his son knows standing alone and the shapes they take when they join, before the reading path `خُطْوَةً خُطْوَةً`, which needs it. This file is the plan as it stands after his answers of that evening, and what was built from it on 2026-12-08 (see "Built for his review"). The child cannot reach any of it yet: the page is in `public/` but no door leads to it, and it is not in the offline copy. The first test of the animation is in `proto/` (see "The test"). Every Arabic line here is Claude's draft unless it says it is the father's.
 
 ## His decisions (2026-12-05)
 
@@ -17,6 +17,135 @@ The father's request (2026-12-05): a bridge between the letters his son knows st
 - **No hadith as an opening.**
 - **The cover:** two letters shaking hands, two letters that make a word with a good meaning. His thought: يَد, the يـ shape of ي shaking hands with د.
 - **The magnet board game: yes. Find the letter: with the letters' names.**
+
+## Built for his review (2026-12-08)
+
+(Live since the night of 2026-12-10: see "Live" below. What follows is the record of the build and of his reviews.)
+
+His word: "Let's complete all the letters. Don't deploy until I've reviewed." Build order steps 1 and 2 are done, and the page of step 3 as far as the families and their words.
+
+**Where to look.** `shake.html` on the local site (`http://localhost:5000/shake.html`), and on a temporary preview link that is not the live site and expires on 2026-12-17: `https://ashudd--letters-shake-enihxu6z.web.app/shake.html` (`firebase hosting:channel:deploy letters-shake --expires 7d`; put up again on the night of 2026-12-10 with the three games). Nothing links to the page: it is opened by its address.
+
+**The page.** A map of twelve cards, one per family of letters; inside a card, the family's words as buttons; a tap on a word plays it on the stage: its letters come on one at a time and shake hands, then the marks come on, the picture card comes and the word is said (the reading path's picture and recording). The green arrow breathes when a word is done; nothing moves on by itself. A dashed button is a word the app does not have yet (no picture, no recording): his to accept or change. No song, no narration and no letter names are in it, as none is recorded.
+
+**Every letter in every shape.** Between them the 68 words show each of the 22 letters that join on both sides at the start, in the middle and at the end of a word, the six that give one hand only, ة, ء and لا (as one letter, which gives one hand). The families and their words are `public/js/shake-words.js`:
+
+| Card | Words (a star marks a word the app does not have) |
+|---|---|
+| أسد | أَسَد (the أ comes last and stands beside), سَمَك |
+| ا د ذ ر ز و | بَاب، بَلَد، نَافِذَة، مَطَر، خُبْز، نُور، دَار (in دَار nobody gives a hand) |
+| ب ت ث | بَيْت، جَبَل، كُتُب، تَمْر، مُثَلَّث* |
+| ن ي | نَمِر، عِنَب*، سُفُن، يَد*، أَبِي |
+| ج ح خ | جَمَل، نَجْمَة، ثَلْج*، حُوت، بَحْر، مِلْح*، خَمْسَة، نَخْلَة*، بَطِّيخ* |
+| س ش ص ض | شَمْس، مَسْجِد، عَشَرَة، عُشّ*، صُوَر، عُصْفُور، قَمِيص*، وُضُوء، أَخْضَر، أَبْيَض |
+| ف ق | فِيل، تُفَّاح، ضَعِيف*، قَلَم، بَقَرَة، طَبَق* |
+| ل م | لَحْم، مَلِك، قَمَر، طَوِيل |
+| ط ظ | طَيْر، بَطَّة، خَيْط*، ظَلَام، نَظِيف*، حَفِظَ* |
+| ع غ | عَلَم، لَعِبَ، سَمِعَ، غُرَاب*، صَغِير، صَمْغ* |
+| ك | كَلْب، سَمَكَة، مَلِك |
+| ه ة | his own run هـ → ها → لها → له (the ا goes away again by a handshake played backward), هِلَال، سَهْم*، فَوَاكِه*، مِيَاه*، كُرَة |
+
+**The letters with a movement of their own** (`public/js/shake-special.js`, in his words at its head):
+
+- *ع and غ joining a letter before them:* the open mouth of the head closes into the loop; the whole head melts from one shape to the other, no part appearing from nowhere.
+- *ك joining the letter after it* (3.4 seconds): the hamza turns into a short bar where it stands; the bar rises and lands on the top of the upright, pointing right; under its weight the upright bends over to the left while the bar tilts up: كـ. Then the hands.
+- *ه between two letters* (3.2 seconds): its two loops, side by side, turn a quarter turn to stand one above the other, then melt into ـهـ.
+- *ه and ة at the end of a word:* the letter melts into its end shape, the second loop closing up.
+- *The head of م, the hat of ج and every stroke that only shifts:* it slides from its old place to its new one (each point by how deep it lies in the old shape and in the new), where the test showed the two through each other.
+
+**How it is made** (the plan's design, with one change: the page still reads the font's ink at the size of its own screen, so letters are sharp on any screen, but it decides nothing):
+
+- `public/js/shake-ink.js`: letters as ink, shared by the two files below.
+- `public/js/shake-derive.js` with `shake-special.js`: works out a handshake at one fixed size (letters 256 dots tall): which ink stays, leaves, comes or melts, the tail's line, the joining stroke, the letters with their own movement. Never loaded by the page unless a word is missing from the file (how a new word is tried), or with `?live` in the address.
+- `tools/make-letter-rigs.js` (the local site running): runs that for every word and writes `public/shapes/rigs.json` (600 KB, 59 KB as sent), all in units of the letter size; with a folder as its argument it also plays every word from the file and writes a sheet of pictures per family (kept in `../shake-proofs`). Never edit the file by hand; run the tool after any change to the words or the rules.
+- `public/js/shake.js`: draws. For each handshake it reads the two letters' ink, looks up what was decided, and plays five pictures of time (the letter comes, stands, the shapes change, the hands shake, the letters join), forward for a letter that comes and backward for one that leaves. Each handshake is made ready while the picture stands still (under a tenth of a second on this computer).
+- `public/js/shake-page.js`, `shake.html`, `css/shake.css`: the map and the stage.
+- `node tools/test-shake.js`: every word at computer, tablet and phone sizes by a clock the script holds (207 plays): fails if the page throws, a word does not finish, the last moving picture of a handshake, or of a letter that comes to stand beside the others, is not the plain word (the change is under 1 hundredth of a letter square at computer and tablet sizes and 1.5 at phone size, where the first test had 1 to 3), or a word is missing from the file. Run it before a deploy that touches the activity.
+
+**Found and mended while building:** a faint outline left where a tail had been; a pale ghost of the old ه while it turned; the arms' round ends showing as small blobs beside the letters until the real glyphs took over (the arms now start exactly at the inner end of the joining stroke); the ه of مِيَاه, which the font draws round after a letter that does not join though alone it has two loops, changing in a blink (a letter that comes to stand beside the others now melts into the shape it has there).
+
+**Not done, on purpose, until he has reviewed:** the card on `اقرأ` and its cover; the files in `sw.js` (the offline copy, with the 29 letter names); the row in `docs/activities.md`; the song and the narration (nothing is recorded); the magnet board; pictures and recordings for the 19 new words. (Find the letter, the letter names and remembering where he stopped came with the games of 2026-12-10, below.)
+
+**Known limits:** on a phone held upright a word of five letters is small (the letters must stand apart to hold hands): hold it sideways. Only Chrome on this computer has run it; the tablet and the iPad are his to try on the preview link.
+
+**His review (2026-12-10): "This is really good", and the joints.** He sent three screenshots: "the joints between the letters are not clean. Missing spaces or duplicated shapes creating odd shapes." Four causes, all general, all mended in `public/js/shake.js` and `shake-derive.js`:
+
+- *A slanted nick where an arm left its letter.* The flat end given to the arms on 2026-12-08 was cut by a wrongly drawn shape. Drawn right now.
+- *An arm standing apart from its letter* (ـع, ـح, ـج, ـخ). Their joining stroke comes down to the line at a slant, and the arm was a level bar that began only where the stroke is level. An arm is now the letter's own joining stroke, stretched: it leaves the letter along the stroke the new shape really has (center line and thickness read from the ink), reaches the cut, and goes on level to the hand. Inside its letter it never lies where the letter has no ink, and when the letters are together it is exactly the joining stroke. Where the stroke was not read by itself (the tooth of ـتـ), the arm starts where the stroke is a true level bar, short of the arch under the tooth.
+- *The cut between two letters was misjudged where a letter hangs over its joining stroke* (the loop of ـع and ـغ: 22 dots off at computer size), so the arms met beside the true joint and the real glyphs then came in over the other letter's arm as a muddy patch. The cut is now read where the two letters' ink really meets, row by row.
+- *The hands blended into each other as they let go* (they faded while lying on the other letter's arm). Now the hands let go first and draw back into their own arms without fading; each arm stops dead at the line where the two meet, so the two colors stand side by side with a straight edge, as in the joined word; then the letters come together.
+
+`node tools/test-shake.js` now checks the joints too, in every picture of every handshake (136 handshakes, three sizes): points along each arm, from where it leaves its letter to the hands, are read off the screen and none may be paper; and once the hands have let go, the two colors may not lie over each other at the joint. All 207 plays pass. Before these fixes the same check found the floating arms, the nicks and five muddy joints (all of them ع or غ).
+
+## Practice: suggestions (2026-12-10)
+
+His question: "How do we add practice and fun to this. All these demonstrate the concept. How do we practice it in a fun way for a 4 year old. Give me suggestions before you build." These are suggestions for him to choose from. They came from Claude and from three helpers that worked alone (what exists and what research says; game design inside this app; learning design), and are put in one order here, easiest first. Every Arabic line is a draft.
+
+| | What he does | What he must know | Size |
+|---|---|---|---|
+| 1. His turn | The words he has just watched, but the coming letter waits: he drags it to the word and the handshake plays. After one of the six it only comes to stand beside. Nothing can go wrong. (A later polish: the arm follows his finger, forward and back, like a stretchy toy.) | Nothing yet: he causes the change and watches it closely | small |
+| 2. Build the word | A picture card, its word said, and the word's letters standing alone on a shelf, shuffled. The next place glows; he drags the letters on in reading order and each shakes hands with the last. A letter out of turn goes back. Later the shelf holds one look-alike extra (ت beside ب). The line `رَكِّبِ الْكَلِمَةَ` is already recorded. | The letters of a word he hears, in order, and what each becomes when it joins | small to medium |
+| 3. Who is this? | A word in grey with one letter lit in its joined shape; under it three letters alone that look alike (ب ت ن ي for a tooth; ع ف ق for a middle loop). He taps the one it is, and the word plays its handshake as the proof. | A joined shape calls up the letter he knows: the direction reading needs | medium |
+| 4. Which shape fits? | A word with one letter missing at its start or end; on a shelf the same letter in two or three shapes, each drawn with the hands that shape gives. The right one shakes hands and fuses; another is seen holding a hand out to nobody, wobbles and goes back. | The shape a letter takes by its place: who stands on its right, who on its left | medium (a gap in the middle needs more of the engine) |
+| 5. Will they shake hands? | Two letters, the second just come; two picture buttons (two hands held; two letters side by side). He guesses, then the letters do what they truly do. Half the pairs are led by one of the six, half by a look-alike that does join (ل beside ا, ن beside ر, ف beside و). Five or six pairs, as a closer. | The six letters that give no hand to the next | small |
+| 6. Take it apart | A joined word; he pulls the last letter away and the handshake plays backward: the hands let go, the tail grows back, the letter stands alone. Then a button sends them all back in a quick chain. | The letter alone hiding in each joined shape | small to medium |
+| 7. Find the letter | (Planned.) A letter's name is said and he taps it in a word; its alone shape shows above it. Better still as "one letter, three places": three words with the letter at the start, in the middle and at the end. | One letter in all its shapes | small, but needs the 27 letter names recorded |
+
+Kept for later or set beside: a letter train (wagons that couple as the letters shake hands: his favorite things, but the largest build and a second picture on top of the first); "which word is it?" (a joined word and two pictures; it overlaps the reading path); the dots of ب ت ث ن ي inside a word (dots, not joining); printed paper letters with hands for the table; the free magnet board (any letter with any letter needs either many more worked-out handshakes in the file or the working-out to run on the tablet).
+
+**How a sitting could go** (about five minutes): one word from an earlier family first, so it opens with something he can do; one new word watched; his turn on the next two (1 or 2); one round that asks him to decide (3 or 4); done. A round he missed comes back once before the end.
+
+**Claude's recommendation:** build 2 with 1 folded into it first (every letter he drags on shakes hands: he makes the word, and it needs nothing new from the parents), then 4 as the first real decision, then 3, with 5 as the closer for the six letters. Keep practice to the 49 words that already have a picture and a recording until the 19 new words are settled.
+
+**What the engine needs for any of them** (small): a way to wait for the child between letters (today a word plays through); a quicker pace for practice; worked-out handshakes for the new scenes (a word in reading order, a pair, a taking apart), which is one run of the tool. Letters come and go only at the ends of what stands, so a letter dropping into the middle is real work.
+
+**What exists and what research says** (as far as it was checked): "Antura and the Letters", an established Arabic literacy game, has a mini-game variation where "Player must find the correct form" (read on its own documentation page; it runs against a timer, which this site would not copy), and its letters are blocks placed in slots: nothing was found that shows letters changing shape as they join. A study of kindergarteners learning new letter-like shapes (Seyll and Content, Frontiers in Psychology, 2022: 69 children of 5 and 6; the title, the sample and the abstract were read) concludes that what helps is "the detailed visual analysis" of the shape, with handwriting better than typing; a helper reports from the same paper that assembling a shape from ready parts did as well as writing it, which would make build and choose games on a touch screen real practice, but those figures were not re-read. A helper also reports a study of Arabic-speaking schoolchildren in which joining was the largest kind of spelling error tied to the script; that page could not be re-opened to check, so it stands as a lead, not a finding. Nothing was found that tests how children of 4 to 6 best learn the joined shapes themselves.
+
+## Practice: three games, built for his review (2026-12-10)
+
+His answer the same night: "Let's build the games 2, 3, and 7. For game 2, start with 1 inside the game. Take the word سهم for example. He drags the ه then م and sees them form the word. The next step is the letters are scattered and revert to stand alone form. He pulls them in order and watches them change shapes as he does so. FYI, you should have names of all letters recorded." And of the lesson: "The ـهـ needs polishing. See the outlier ink in the screenshot. Otherwise, you did a great job."
+
+**The ـهـ.** The stray ink was the font's own: in Noto Naskh the middle ه has a small tick hanging under the left end of its joining stroke, which the eye passes over in running text and which stood out once the letter had a color of its own. `split()` in `shake-ink.js` now takes it off the middle ه wherever the letter is read (`trimTick`: the ink that hangs below the stroke, from the letter's left edge to the wall of its lower loop), so no drawing of the letter has it: the lesson, the games, the proof sheets.
+
+**Where they are.** Three gold cards at the top of the map on `shake.html`, over the twelve families, each with a bar of how far he has got. A round can be opened by its address for a review: `shake.html?game=build&at=34` (his example, سَهْم), `?game=who&at=1`, `?game=find&at=2`. Each game has the lesson's three buttons under it: the round before, this round again, the next (green, breathing when the round is done). Nothing moves on by itself, and nothing can be lost.
+
+**Build the word** (`رَكِّبِ الْكَلِمَةَ`, said when the game opens: the reading game's recording). Two steps a word, as he described:
+
+1. *His turn.* The first letter stands on the line. The next waits under it, alone, in its color, breathing; he drags it up (it rides with the finger) or taps it, and it comes to the word and shakes hands, or stands beside after one of the six. So for each letter. Whole, the marks come on, the picture card comes and the word is said.
+2. *Scattered.* The joined word fades into its letters, each back in its shape alone and in plain ink, and they move down to a shelf, shuffled. He brings them on in reading order; each one changes shape as it shakes hands, and takes its color. A letter out of turn wobbles, the soft buzzer plays, and it goes back; after two misses the right one breathes. Whole: the chime, the marks, the word said.
+
+49 rounds: the 48 words the app has a picture and a recording for (five letters at most), the short ones first, and سَهْم, his example, which has neither yet (round 34).
+
+**Who is this?** (`أَيُّ حَرْفٍ هَذَا؟`, a draft title, seen and not said). A word stands in pale ink with one letter lit in its joined shape; under it, three letters alone: the one it is and two that look like it. A tap on the right one: the chime, its name said, then the word builds itself by its handshakes as the proof, the picture comes and the word is said. A tap on another: the buzzer, its name said, and it fades. 44 rounds, one for each joined shape the app's words show (a middle shape first, then a start, then an end). The look-alikes are Claude's choice (`SHAKE_LOOK` in `shake-words.js`), his to correct: ب ت ث ن ي among themselves; ج ح خ with ع; د ذ ر ز و; س ش ص ض; ط ظ; ع غ with ح ف ق; ف ق with غ م و; ك ل ا د; م ه with ف.
+
+**Find the letter** (`أَيْنَ الْحَرْفُ؟`, a draft title). A letter alone stands large at the top and its name is said (a tap says it again). Under it, up to three words with their pictures, in plain ink: the letter at a start, in a middle and at an end where the app's words allow. He taps the letter in each word; it lights in the round's color. A tap on another letter makes that letter wobble, with the buzzer. A whole word is said; the last one after a chime. 29 rounds, one a letter with the hamza, in the alphabet's order, on the reading path's words. ظ, غ and ه have one word each and ث and ذ two, until the new words are accepted.
+
+**The letters' names.** He had recorded all of them for the IQRA kids alphabet (lesson 30: `name01.wav` to `name29.wav`, ب to ء). They were copied to `public/audio/name-<id>.wav` (29 files, 2.5 MB, 48 kHz as recorded), each made quieter so its loud part sits where this site's word recordings sit, and each has a card on the Record page ("Letter names"), so a take recorded there replaces it. The table from letter to file is `SHAKE_NAMES` in `shake-words.js`. IQRA's quiz lines are in English and were not brought over; the two new titles have no recording, so they are read by a parent.
+
+**Remembering where he stopped.** Each game carries on from the round after the last one finished: `{v: 1, build, who, find}` under `shake` in `localStorage`.
+
+**In the code.** `shake.js` gained the waiting for a finger (`how.mode`: `turn` puts each next letter on a shelf, `build` puts them all there, with `scatter` to take the joined word apart first), a quicker pace (`how.speed`), the line, the size and the shelf's height by play (`how.line`, `size`, `shelf`), and `show(scene, {lit})`, the joined word standing still with one letter lit. `shake-page.js` holds the three games and their rounds; `tools/make-letter-rigs.js` also works out every game word in reading order; `tools/test-shake.js` plays every round of the three games at each size as well (build: both steps, each handshake measured as in the lesson; who: the right letter tapped, then the proof; find: every letter asked for tapped where its ink is, after a tap on another letter that must find nothing).
+
+**Checked.** `node tools/test-shake.js` on 2026-12-10: 573 plays, none wrong (at each of the three sizes the 69 lesson words, 49 + 44 + 29 rounds of the games, 405 handshakes; the largest change at the end of a handshake 0.74 hundredths of a letter square at computer size, 0.78 at tablet size, 1.52 at phone size; no paper along an arm at the two large sizes). Each game was also played by hand in the browser at computer size and on a phone-sized screen held upright (drags and taps, right and wrong), and looked at on a phone-sized screen held sideways, where the choices and the letter to find are drawn smaller so the word keeps its room. Only Chrome on this computer has run them: the tablet and the iPad are his to try on the preview link, where a finger and not a mouse does the dragging.
+
+**Not done, his to say:** the two titles; the look-alike sets; whether سَهْم and the other new words come in; pictures and recordings for them; whether a wrong tap in "who is this?" should say the wrong letter's name (it does now).
+
+## Live (2026-12-10, night)
+
+His third message of the night, after trying the games: "When shuffling the letters for word باب then asking him to put it back, only one of the two ب letters was deemed correct even though they are both in the intact form and both are exactly the same. Fix this." Then: "Commit, push, deploy."
+
+**The twin letters.** In build the word, each letter on the shelf stood for one place in the word, so the ب that stood for the last place was refused when the first was wanted. Two letters that are the same letter alone are now one and the same: either is right wherever that letter is wanted; the one he takes becomes the wanted one and the other waits for the second place (`live.same` in `shake.js`). `tools/test-shake.js` now plays بَاب by the real clock with real taps, each time on the twin, and fails if one is refused.
+
+**What went on the site with his "deploy"** (the steps this plan kept for his approval):
+
+- The card `الْحُرُوفُ تَتَصَافَحُ`, first on the `اقرأ` door (`read.html`), before `خُطْوَةً خُطْوَةً`, as he decided on 2026-12-05.
+- Its cover, `images/doors/shake.webp`: يـ and د shaking hands, his thought for the cover, taken from the activity's own drawing (the word يَد played to the middle of its handshake) and set on the door covers' beige: `node tools/make-shake-cover.js`. No other card shows it. The cover's word is still his to change.
+- The offline copy: the page, its code, `shapes/rigs.json`, the cover and the 29 letter names in `FILES` in `sw.js` (39 files).
+- Four rows in `docs/activities.md`, under Arabic: the families, and each of the three games.
+- The families' words he has watched are remembered too (`seen`, beside the games' rounds, under `shake`).
+- Find the letter also takes any lesson word that has a picture and a recording, so a new word that is accepted joins it by itself.
+
+**What went out as a draft, his to say:** the two game titles (not recorded); the look-alike letters; a wrong tap in "who is this" saying that letter's name; the pace of ك and ه; the 19 new words, which stand in the families with dashed buttons, no picture and no recording (سَهْم alone is also in build the word, as his example). Until some of them are accepted, find the letter has one word for ظ, for غ and for ه, and two for ث and for ذ: the app's words with a picture and a recording hold no others (ظَلَام; صَغِير; هِلَال; ثُعْبَان and ثَلَّاجَة; ذُرَة and نَافِذَة). The new words that would fill those rounds: نَظِيف and حَفِظَ for ظ, غُرَاب and صَمْغ for غ, سَهْم, فَوَاكِه and مِيَاه for ه, مُثَلَّث and ثَلْج for ث.
 
 ## The test (`proto/`)
 
@@ -158,26 +287,27 @@ The three lines set aside, should he want them back: «وَالذَّيْلُ ي
 ## The games
 
 - **The magnet board** (`يَدًا بِيَدٍ`, draft): a shelf of letters; he drags one to the end of the line and it shakes hands with the last letter there (the lesson's animation, quicker), or stands beside it when the last letter gives no hand; taking the last letter away plays the handshake backward and the tail grows back. When the letters spell one of the app's words, its marks come on, its picture card comes and it is said. Five letters at most. No goal and nothing to lose.
-- **Find the letter** (`أَيْنَ الْبَاءُ؟`): a word in plain ink with its picture; the letter's name is said; he taps it wherever it stands, and it lights in its color. بَاب has two shapes of ب in one word. Needs the 28 letter names recorded (`alif-name` exists).
+- **Find the letter** (built 2026-12-10 as `أَيْنَ الْحَرْفُ؟`, with build the word and who is this: see "Practice: three games"): a word in plain ink with its picture; the letter's name is said; he taps it wherever it stands, and it lights in its color. The letter names are his IQRA recordings.
 - **The right shape**, later: a word with one letter missing and its shapes to choose from; a wrong shape is seen not to fit.
 - **In the path**, once a letter's shapes are met: the build step's extra piece is sometimes that letter in a wrong shape (`reading-build.js` makes such a piece already) instead of another vowel.
 
 ## What it needs from the parents
 
-- The narration, in the father's words, then recorded; the 27 letter names; the song, sung by someone other than the father (`voice-only-songs.md`); about 15 new words. All Fusha.
+- The narration, in the father's words, then recorded; the song, sung by someone other than the father (`voice-only-songs.md`); about 15 new words. All Fusha.
 - A look at about 15 new word pictures (Recraft, the path's look and rules).
 
 ## Build order
 
-1. The rigs tool and the engine, from the test: every letter that follows the general movements, with proof sheets; the test script.
-2. The drawings of their own: the head of م, ع and غ closing, ك, ه.
-3. The page: the song, the family sittings with the words that exist; find the letter; the cover.
+1. (Done 2026-12-08.) The rigs tool and the engine, from the test: every letter that follows the general movements, with proof sheets; the test script.
+2. (Done 2026-12-08.) The drawings of their own: the head of م, ع and غ closing, ك, ه.
+3. The page: (done) the families with their words; (done 2026-12-10) build the word, who is this, find the letter, the cover and the card on `اقرأ`, live; (to do) the song.
 4. The magnet board.
 5. The new words and their pictures; the right shape; the tie into the path.
 
 ## Still open
 
-1. The cover's word: يَد, or one of the others.
+0. His review of every letter: on 2026-12-10 he found it "really good" and sent the joints back (mended, above); still his to say: the movements of ع, ك and ه, the pace, the 19 new words (accept, change or drop each), and, of the three games built on 2026-12-10 (build the word, who is this, find the letter), their titles, the look-alike letters and whatever he sends back; games 4, 5 and 6 of the suggestions wait for his word.
+1. The cover's word: يَد is on the door since 2026-12-10; his to change.
 2. The order of the sittings, and the words of each.
 3. The narration's wording (his), and who sings the three lines, to which tune (`voice-only-songs.md`; set aside on 2026-12-07).
 4. A letter that follows one of the six simply stands beside it (no hand offered, so no hand is refused): right?

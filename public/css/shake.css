@@ -1,0 +1,71 @@
+/* الْحُرُوفُ تَتَصَافَحُ: the map of families, and the stage where letters shake hands */
+.shake{height:100svh;min-height:0;overflow:hidden}
+.shake .view{min-height:0}
+#view-map{overflow-y:auto}
+.shake-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(132px,30vw,200px),1fr));gap:clamp(10px,1.8vw,18px);width:100%;max-width:1040px;direction:rtl;padding-bottom:12px}
+.shake-family{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:3px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;font:inherit;color:var(--ink);padding:10px 8px 8px;min-height:clamp(104px,20vh,150px)}
+.shake-family:active{transform:scale(.98)}
+.shake-family .letters{display:flex;flex-wrap:wrap;justify-content:center;gap:.12em .34em;font-weight:700;font-size:clamp(2rem,6vw,2.9rem);line-height:1.35;direction:rtl}
+.shake-family.word .letters{gap:0}
+.shake-family .count{display:flex;gap:4px;margin-top:4px}
+.shake-family .count i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.shake-family .count i.seen{background:var(--gold)}
+
+.shake-play{gap:8px;padding:0 0 10px}
+.shake-stage{position:relative;flex:1;width:100%;min-height:0}
+.shake-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.shake-card{position:absolute;left:50%;top:2%;height:min(31%,60vw);aspect-ratio:1;transform:translateX(-50%) scale(.6);opacity:0;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 2px 6px rgba(74,52,36,.08),0 10px 28px rgba(74,52,36,.16);transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s ease;pointer-events:none}
+.shake-card.on{transform:translateX(-50%) scale(1);opacity:1}
+.shake-card img{width:100%;height:100%;object-fit:cover}
+.shake-back{position:absolute;top:6px;right:10px;width:52px;height:52px;border:2px solid var(--line);border-radius:50%;background:var(--surface);color:var(--deep);display:flex;align-items:center;justify-content:center;padding:0}
+.shake-back svg{width:52%;height:52%}
+
+.shake-words{flex:none;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:0 12px;max-width:100%;direction:rtl}
+.shake-word{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:.02em .8em;font-weight:700;font-size:clamp(1.15rem,3vh,1.6rem);line-height:1.7}
+.shake-word.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.shake-word.seen:not(.on){border-color:var(--gold)}
+.shake-word.draft{border-style:dashed}
+.shake-nav{flex:none;display:flex;align-items:center;justify-content:center;gap:clamp(18px,6vw,48px);direction:rtl}
+.shake-arrow{flex:none;width:64px;height:64px;border:0;border-radius:50%;background:#e9e1d4;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.shake-arrow svg{width:56%;height:56%}
+.shake-arrow.go{background:#3f8f5a}
+.shake-arrow.ready{animation:breathe 1.4s ease-in-out infinite}
+.shake-arrow:disabled{opacity:.35}
+.shake-arrow.again{background:var(--deep)}
+@media (max-height:520px){.shake-arrow{width:48px;height:48px}.shake-word{font-size:1.05rem}.shake .top img{width:40px;height:40px}}
+
+/* the three games on the map */
+.shake-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.8vw,18px);width:100%;max-width:1040px;direction:rtl}
+.shake-game{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:3px solid var(--gold);border-radius:22px;background:#fff6ea;box-shadow:var(--shadow);cursor:pointer;font:inherit;color:var(--ink);padding:10px 6px 10px;min-height:clamp(120px,24vh,180px)}
+.shake-game:active{transform:scale(.98)}
+.shake-game .art{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(2rem,6.4vw,3.2rem);line-height:1.5;direction:rtl}
+.shake-game .art.build{gap:.34em}
+.shake-game .art.find{gap:.3em}
+.shake-game .ear{display:flex;width:.8em;height:.8em;color:var(--deep)}
+.shake-game .ear svg{width:100%;height:100%}
+.shake-game .name{font-weight:700;color:var(--deep);font-size:clamp(1rem,3vw,1.45rem);line-height:1.7;text-align:center}
+.shake-game .bar{width:62%;height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.shake-game .bar i{display:block;height:100%;background:var(--gold)}
+@media (max-width:520px){.shake-games{gap:8px}.shake-game{padding:8px 3px}}
+
+/* a game on the stage: the picture card smaller, the shelf under the line */
+.shake-play.build .shake-card{height:min(23%,44vw);top:1%}
+.shake-choices{flex:none;display:flex;justify-content:center;gap:clamp(12px,4vw,32px);direction:rtl}
+.shake-choice{width:clamp(72px,16vw,108px);aspect-ratio:1;border:3px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink);font-weight:700;font-size:clamp(2.2rem,8vw,3.6rem);line-height:1;padding:0 0 .16em;box-shadow:var(--shadow)}
+.shake-choice.yes{border-color:#3f8f5a;background:#eaf6ee;color:#2f7a4a}
+.shake-choice.no{opacity:.35;animation:shake-no .4s}
+@keyframes shake-no{20%{transform:translateX(-7px)}50%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+
+/* find the letter */
+.shake-find{gap:10px;padding:0 12px 10px}
+.find-top{flex:none;position:relative;width:100%;display:flex;justify-content:center}
+.find-top .shake-back{position:absolute;top:0;right:0}
+.find-letter{border:3px solid var(--line);border-radius:26px;background:var(--surface);box-shadow:var(--shadow);font-weight:700;font-size:clamp(3.4rem,13vh,6rem);line-height:1.25;min-width:1.9em;padding:0 .3em .12em}
+.find-words{flex:1;min-height:0;width:100%;max-width:1100px;display:flex;gap:clamp(8px,2vw,20px);direction:rtl;align-items:stretch;justify-content:center}
+.find-card{flex:1 1 0;min-width:0;max-width:360px;display:flex;flex-direction:column;border:3px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.find-card.done{border-color:var(--gold)}
+.find-card img{flex:none;width:100%;height:42%;object-fit:cover}
+.find-card canvas{flex:1;min-height:0;width:100%;display:block;touch-action:none}
+@media (max-aspect-ratio:3/4){.find-words{flex-direction:column;align-items:center}.find-card{flex-direction:row;max-width:none;width:100%}.find-card img{width:34%;height:100%}.find-card canvas{height:100%}}
+/* a low screen (a phone on its side): the choices and the letter to find smaller, so the word keeps its room */
+@media (max-height:520px){.shake-choice{width:60px;font-size:2rem;border-radius:16px}.find-letter{font-size:2.6rem;border-radius:18px}.shake-find{gap:6px}}

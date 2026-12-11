@@ -29,6 +29,10 @@ The subjects: Quran, Islamic studies, Arabic, Math, Thinking, Science, The world
 
 | Activity | id | Levels | Minutes | Teaches |
 |---|---|---|---|---|
+| الْحُرُوفُ تَتَصَافَحُ (Letters shake hands): the families | `shake`: `shake.html` | 12 families of letters, 68 words, each watched as its letters shake hands and join | 5 | How a letter alone takes its shapes inside a word |
+| رَكِّبِ الْكَلِمَةَ (Build the word) | `shake-build`: `shake.html?game=build` | 49 words, short ones first; two steps a word (his turn, then the letters scattered and brought on in order); carries on where he stopped | 5 | The letters of a word in order, and what each becomes when it joins |
+| أَيُّ حَرْفٍ هَذَا؟ (Who is this?) | `shake-who`: `shake.html?game=who` | 44 rounds; carries on where he stopped | 5 | Knowing a letter by its joined shape, among letters that look like it |
+| أَيْنَ الْحَرْفُ؟ (Find the letter) | `shake-find`: `shake.html?game=find` | 29 letters, up to three words each; carries on where he stopped | 5 | One letter at the start, in the middle and at the end of words; the letters' names |
 | خُطْوَةً خُطْوَةً (The reading path) | `path`: `path.html` | 11 stages, 117 words; a lesson at a time | 15 | Reading by the vowel marks; sounding out, building and writing words |
 | صُوَرٌ وَكَلِمَاتٌ (Pictures and words) | `reading`: `reading.html` | 6 words, 4 steps (practice, match, build, write) | 10 | Reading six words; building and writing them |
 | أَيْنَ؟ (Where?) | `where`: `where.html` | 3 stages, 8 words | 10 | Position words: فِي، عَلَى، تَحْتَ … |

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>الْحُرُوفُ تَتَصَافَحُ</title>
+<link rel="icon" href="images/logo.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="أَشُدَّهُمَا">
+<meta name="theme-color" content="#FEF9EF">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/shake.css">
+</head>
+<body>
+<div class="game shake">
+  <header class="top"><a href="read.html" aria-label="اقرأ"><img class="logo" src="images/logo.webp" alt=""></a></header>
+
+  <section class="view" id="view-map">
+    <h1 class="hub-title">الْحُرُوفُ تَتَصَافَحُ</h1>
+    <div class="shake-games" id="games"></div>
+    <div class="shake-map" id="map"></div>
+  </section>
+
+  <section class="view shake-play" id="view-play" hidden>
+    <div class="shake-stage">
+      <canvas id="stage"></canvas>
+      <div class="shake-card" id="card"><img id="pic" alt=""></div>
+      <button class="shake-back" id="back" type="button" aria-label="الْحُرُوفُ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="currentColor"/></svg></button>
+    </div>
+    <div class="shake-words" id="words"></div>
+    <div class="shake-choices" id="choices" hidden></div>
+    <div class="shake-nav">
+      <button class="shake-arrow" id="prev" type="button" aria-label="السَّابِقُ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="shake-arrow again" id="again" type="button" aria-label="مَرَّةً أُخْرَى"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+      <button class="shake-arrow go" id="next" type="button" aria-label="التَّالِي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </section>
+
+  <section class="view shake-find" id="view-find" hidden>
+    <div class="find-top">
+      <button class="shake-back" id="find-back" type="button" aria-label="الْحُرُوفُ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="currentColor"/></svg></button>
+      <button class="find-letter" id="find-letter" type="button" aria-label="اِسْتَمِعْ"></button>
+    </div>
+    <div class="find-words" id="find-words"></div>
+    <div class="shake-nav">
+      <button class="shake-arrow" id="find-prev" type="button" aria-label="السَّابِقُ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="shake-arrow again" id="find-again" type="button" aria-label="مَرَّةً أُخْرَى"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+      <button class="shake-arrow go" id="find-next" type="button" aria-label="التَّالِي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </section>
+</div>
+<script src="js/app.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/shake-ink.js"></script>
+<script src="js/shake.js"></script>
+<script src="js/path-words.js"></script>
+<script src="js/shake-words.js"></script>
+<script src="js/shake-page.js"></script>
+</body>
+</html>
