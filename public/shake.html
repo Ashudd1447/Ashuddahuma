@@ -18,6 +18,7 @@
 
   <section class="view" id="view-map">
     <h1 class="hub-title">الْحُرُوفُ تَتَصَافَحُ</h1>
+    <button class="shake-track-door" id="track-door" type="button"></button>
     <div class="shake-games" id="games"></div>
     <div class="shake-map" id="map"></div>
   </section>
@@ -26,6 +27,7 @@
     <div class="shake-stage">
       <canvas id="stage"></canvas>
       <div class="shake-card" id="card"><img id="pic" alt=""></div>
+      <button class="shake-line" id="line" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span></span></button>
       <button class="shake-back" id="back" type="button" aria-label="الْحُرُوفُ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="currentColor"/></svg></button>
     </div>
     <div class="shake-words" id="words"></div>
@@ -33,7 +35,7 @@
     <div class="shake-nav">
       <button class="shake-arrow" id="prev" type="button" aria-label="السَّابِقُ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="shake-arrow again" id="again" type="button" aria-label="مَرَّةً أُخْرَى"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
-      <button class="shake-arrow go" id="next" type="button" aria-label="التَّالِي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="shake-arrow fwd" id="next" type="button" aria-label="التَّالِي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </section>
 
@@ -41,14 +43,26 @@
     <div class="find-top">
       <button class="shake-back" id="find-back" type="button" aria-label="الْحُرُوفُ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="currentColor"/></svg></button>
       <button class="find-letter" id="find-letter" type="button" aria-label="اِسْتَمِعْ"></button>
+      <button class="shake-line" id="find-line" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span></span></button>
     </div>
     <div class="find-words" id="find-words"></div>
     <div class="shake-nav">
       <button class="shake-arrow" id="find-prev" type="button" aria-label="السَّابِقُ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="shake-arrow again" id="find-again" type="button" aria-label="مَرَّةً أُخْرَى"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
-      <button class="shake-arrow go" id="find-next" type="button" aria-label="التَّالِي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="shake-arrow fwd" id="find-next" type="button" aria-label="التَّالِي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </section>
+
+  <section class="view shake-track" id="view-track" hidden>
+    <div class="track-top">
+      <button class="shake-back" id="track-back" type="button" aria-label="الْحُرُوفُ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="currentColor"/></svg></button>
+      <h1 class="hub-title">سُلَّمُ الْحُرُوفِ</h1>
+    </div>
+    <div class="track-scroll"><div class="ladder" id="ladder"></div></div>
+    <div class="shake-nav"><button class="shake-arrow fwd big" id="go" type="button" aria-label="اِصْعَدْ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button></div>
+  </section>
+
+  <div class="shake-praise" id="praise" hidden><div class="burst" id="praise-stars"></div><div class="words" id="praise-words"></div></div>
 </div>
 <script src="js/app.js"></script>
 <script src="js/sound.js"></script>

@@ -787,7 +787,10 @@
   document.title = TEXT.line.text;
   const clips = [TEXT.line.clip, TEXT.praise.clip];
   if (batch === 'ar') for (let n = 1; n <= 10; n++) clips.push(`count-${n}`);
-  else sound.preload(Array.from({ length: 10 }, (_, i) => `en-${i + 1}`));
+  else {
+    sound.preload(Array.from({ length: 10 }, (_, i) => `en-${i + 1}`));
+    if (typeof sound.noSwitch === 'function') sound.noSwitch();      // the English numbers: no dialect switch on this page
+  }
   sound.preloadPrompts(clips);
   showLine();
   sound.say(TEXT.line.clip);

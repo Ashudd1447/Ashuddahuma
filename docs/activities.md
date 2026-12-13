@@ -29,6 +29,7 @@ The subjects: Quran, Islamic studies, Arabic, Math, Thinking, Science, The world
 
 | Activity | id | Levels | Minutes | Teaches |
 |---|---|---|---|---|
+| سُلَّمُ الْحُرُوفِ (The letters' ladder) | `shake-track`: `shake.html?game=track` | 14 rungs, each a group of letters played as watch, which letter is this, where is the letter, build the word (about 12 rounds); carries on where he stopped | 6 | The joined shapes of every letter, the easier first, with the letters of the rungs below mixed in |
 | الْحُرُوفُ تَتَصَافَحُ (Letters shake hands): the families | `shake`: `shake.html` | 12 families of letters, 68 words, each watched as its letters shake hands and join | 5 | How a letter alone takes its shapes inside a word |
 | رَكِّبِ الْكَلِمَةَ (Build the word) | `shake-build`: `shake.html?game=build` | 49 words, short ones first; two steps a word (his turn, then the letters scattered and brought on in order); carries on where he stopped | 5 | The letters of a word in order, and what each becomes when it joins |
 | أَيُّ حَرْفٍ هَذَا؟ (Who is this?) | `shake-who`: `shake.html?game=who` | 44 rounds; carries on where he stopped | 5 | Knowing a letter by its joined shape, among letters that look like it |

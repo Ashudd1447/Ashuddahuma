@@ -88,6 +88,18 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+/* The longest Fusha recording of the game, in ms (0 while nothing is recorded): after a right answer the game
+   says the sentence, and only then moves on. */
+const SAID = (() => {
+  const dir = path.join(__dirname, '../public/audio');
+  let most = 0;
+  for (const name of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    if (!/^where-.*\.wav$/.test(name) || /-masri\.wav$/.test(name)) continue;
+    const b = fs.readFileSync(path.join(dir, name));
+    if (b.length > 44) most = Math.max(most, (b.length - 44) / b.readUInt32LE(28) * 1000);
+  }
+  return Math.ceil(most);
+})();
 /* The browsers browser.js starts are noted here, so that one that stops
    answering can be ended: its own close() would wait for an answer. */
 const processes = require('child_process');
@@ -603,16 +615,21 @@ async function run(width, height, mouse, half, way) {
       if (part < (whole ? 0.97 : 1 / 3)) await fail(title, where, `${Math.round(part * 100)}% of the thing shows`);
     };
 
-    /* With nothing recorded, the next step must not be long after a right
-       answer: measured once for each kind of question (a step played alone
-       ends its stage, so the end screen is what comes). */
+    /* The next step must not be long after a right answer: 2.3 s with
+       nothing recorded, and, since the sentences were recorded (2026-11-26),
+       that much after the sentence has been said, so the longest Fusha
+       recording of the game is allowed on top (SAID, read from the files:
+       the check had stood at 2.3 s and failed on every screen from the day
+       the recordings came). Measured once for each kind of question (a
+       step played alone ends its stage, so the end screen is what comes). */
     const goesOn = async (step) => {
       if (half !== 'fusha' || timed.has(step.kind)) return;
       timed.add(step.kind);
-      const came = await page.until('window.__took > 0', 5000).then(() => true, () => false);
+      const most = 2300 + SAID, wait = most + 2700;
+      const came = await page.until('window.__took > 0', wait).then(() => true, () => false);
       const took = came ? Math.round(await page.eval('window.__took')) : 0;
-      if (!came) await fail(stepName(step), 'answered', 'no next step within 5 s of the right answer');
-      else if (took > 2300) await fail(stepName(step), 'answered', `the next step came ${took} ms after the right answer (2300 at most with nothing recorded)`);
+      if (!came) await fail(stepName(step), 'answered', `no next step within ${Math.round(wait / 1000)} s of the right answer`);
+      else if (took > most) await fail(stepName(step), 'answered', `the next step came ${took} ms after the right answer (${most} at most: 2300 and the longest recording, ${SAID} ms)`);
     };
 
     /* The page's own clock from the right answer to the next screen. */

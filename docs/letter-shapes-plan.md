@@ -147,6 +147,69 @@ His third message of the night, after trying the games: "When shuffling the lett
 
 **What went out as a draft, his to say:** the two game titles (not recorded); the look-alike letters; a wrong tap in "who is this" saying that letter's name; the pace of ك and ه; the 19 new words, which stand in the families with dashed buttons, no picture and no recording (سَهْم alone is also in build the word, as his example). Until some of them are accepted, find the letter has one word for ظ, for غ and for ه, and two for ث and for ذ: the app's words with a picture and a recording hold no others (ظَلَام; صَغِير; هِلَال; ثُعْبَان and ثَلَّاجَة; ذُرَة and نَافِذَة). The new words that would fill those rounds: نَظِيف and حَفِظَ for ظ, غُرَاب and صَمْغ for غ, سَهْم, فَوَاكِه and مِيَاه for ه, مُثَلَّث and ثَلْج for ث.
 
+## His fourth review (2026-12-11): the right hand, sound, clearer cues, the ladder
+
+His words, after trying it live: "Several edits. Take them in series. Mostly organization. Some code." Built the same day for his review; not committed or deployed until he says.
+
+**"Make it a right hand shake not the current left hand shake, universally."** Seen from the side, two right hands hold with the back of the hand that reaches to the right toward us, and the other hand behind it. The engine drew the hand of the letter on the right in front, which is the picture of two left hands. Now the hand of the letter on the left (the later letter, reaching to the right) is drawn last, in front. One place in `shake.js` draws every hand, so it holds for every word, for a letter that leaves (the handshake played backward) and for the cover, which was remade (`node tools/make-shake-cover.js`).
+
+**"I hear no sound at all."** A mistake of Claude's from the first build: `shake-page.js` asked for `window.sound` before every sound, and on this site `sound` is a plain global (`const sound` at the top of `sound.js`), not a property of `window`; so every chime, buzzer, word and letter name was skipped, on every device, since 2026-12-08. No test caught it, because nothing listens. The page now calls `sound` directly. What he asked to hear, as built:
+
+- Each word is said when it is whole: in a family, in the proof of who is this, when a card is whole in find the letter, and at the end of each step of build the word.
+- The chime (the site's own) when the right letter is chosen in who is this, when all of a card's letters are found in find the letter, and when the word is whole in build the word.
+- In build the word, a soft short note for each right letter ("a softer, shorter chime or click since we have more than one letter and I don't want chime fatigue"): one quiet high note, a sixth of a second (`soft()`; `sound.tone(1047, 0, 0.16, 0.055)`). The handshake that follows makes no sound of its own there. Where he only watches (a family's word, the proof in who is this) the same soft note marks each handshake; the first build had the full chime there, which he never heard.
+- A wrong letter: the soft buzzer, as before (now heard).
+
+**"Make it clearer that he needs to click the letter from below."** While a letter is waited for, the place it is to stand in shows on the line as a dashed gold outline that breathes, with a dashed gold arrow running up to it: from the waiting letter itself in his turn (one letter, so the arrow says "this one, to here"), from the shelf under the place once the letters are scattered (never from the right letter: that would answer for him; after two wrong ones the right letter breathes, as before). The waiting letter in his turn takes a tap anywhere near it. Under the stage the line `رَكِّبِ الْكَلِمَةَ` stands as a button with a speaker and says it again; it is said when the game opens, which he had never heard either.
+
+**"The cards for ثلاجة and ثعبان have the text cut off. Fix systematically."** Two causes. A word's size was guessed from its number of letters, which is too large for wide letters (لا, ة, ث with its marks): now a word is read, its ink measured, marks and all, and read again smaller until it lies inside its card with room to spare (`fitted()`). And on an upright phone, where the picture stands beside the word, the word's canvas was as wide as the whole card and ran on under the picture, so a word set in its middle lost its end: the canvas now takes only the room the picture leaves. The test fails if a word does not lie whole inside its canvas, or a canvas does not lie inside its card clear of the picture, in every round at every size.
+
+**The ladder** (his sixth point: "The content should be organized in a progressive track. Watch the demo > which letter is this > where is the letter > construct the word ... KEEP what is built but ADD a door inside الحروف تتصافح which takes the student along the path progressively without him choosing ... Start with the easier letters then the more complex ones ... As you introduce more letters, make games cover mixed letters ... This will be MANY levels and young kids will lose momentum so give encouragement"). As built:
+
+- *The door:* `سُلَّمُ الْحُرُوفِ` (a draft title), the first and widest card on the map, over the three games and the twelve families, which stay as they were. Its cover is a ladder drawn in SVG, a letter in one of its joined shapes on each rung (ب، جـ، ـسـ، ـعـ، ـه) and a star at the top; no other card shows it. A bar shows how many rungs are done.
+- *The ladder's page:* fourteen rungs, the first at the bottom, each showing its letters and four small marks for its four steps (an eye, a question mark, a magnifying glass, blocks). A rung he has finished is gold, the rung he stands on is white with a green ring and a gold star beside it, the rungs above are pale. A flag stands at each landing and a star at the top. One large green button carries on from exactly where he stopped; a rung can also be tapped (a parent's way to go back or ahead). When a rung is finished the star is seen to rise to the next.
+- *A rung* is a small group of letters from one family, played in his order: watch (up to three of the family's words, those that show the rung's letters in the most joined shapes), which letter is this (a question for each of its letters in each joined shape the words give, four at most), where is the letter (each letter's own round), build the word (two words: the ones just watched first; his turn, then scattered). About twelve rounds, some six minutes.
+- *Mixed letters:* from the second rung, each of the three games also takes something of the rungs below: of the rung just below, and from the fourth rung of an older one as well, each in its turn; a word of a rung below is built in its scattered step only.
+- *The order of the rungs* is Claude's, by how much a letter changes when it joins, and his to correct (`SHAKE_TRACK` in `shake-words.js`; the map's twelve families keep their own order):
+
+| Rung | Letters | Watched | Built |
+|---|---|---|---|
+| 1 | the idea: أسد | أَسَد، سَمَك | سَمَك، أَسَد |
+| 2 | ا د ذ | بَاب، بَلَد، نَافِذَة | بَاب، بَلَد |
+| 3 | ر ز و (landing) | مَطَر، خُبْز، نُور | مَطَر، نُور |
+| 4 | ب ت ث | بَيْت، جَبَل، كُتُب | بَيْت، كُتُب |
+| 5 | ن ي | نَمِر، سُفُن، أَبِي | نَمِر، سُفُن |
+| 6 | ل م | لَحْم، مَلِك، قَمَر | لَحْم، مَلِك |
+| 7 | ف ق (landing) | فِيل، تُفَّاح، قَلَم | فِيل، قَلَم |
+| 8 | س ش | شَمْس، مَسْجِد، عَشَرَة | شَمْس، مَسْجِد |
+| 9 | ص ض | صُوَر، عُصْفُور، وُضُوء | صُوَر، وُضُوء |
+| 10 | ط ظ | طَيْر، بَطَّة، ظَلَام | طَيْر، بَطَّة |
+| 11 | ج ح خ (landing) | جَمَل، نَجْمَة، حُوت | جَمَل، حُوت |
+| 12 | ع غ | عَلَم، لَعِبَ، سَمِعَ | عَلَم، لَعِبَ |
+| 13 | ك | كَلْب، سَمَكَة، مَلِك | كَلْب، سَمَكَة |
+| 14 | ه ة (the top) | his run ها، لها، له; هِلَال، كُرَة | كُرَة، هِلَال |
+
+  Only words with a picture and a recording are used (and his own ه run). So ث has no question in which letter is this, and ه only one: the new words would fill those.
+- *Encouragement, in his order* ("the ladder is the soft click > chime > أحسنت > then ما شاء الله > then الله أكبر"): the soft note for a letter; the chime for a round; `أحسنت` (the recording `well-done`) when a step of a rung is done; `مَا شَاءَ اللَّهُ` (`mashaallah`) when a rung is done; `اللَّهُ أَكْبَرُ` at the end of each stretch of the climb, rungs 3, 7, 11 and the top. Each comes with its words on the screen in a framed card and a burst of colored stars, larger each time. The last is the new recording he asked for: the card `Takbeer!` on the Record page (file `takbeer`); until it is recorded the ladder says `allahu-akbar`, the driving game's.
+- *Where he is, while he plays:* a small strip at the top left shows the rung's number and its four steps, the one he is in green, the ones done gold.
+- *Remembered:* the rungs finished and the round he stands at (`track: {did, level, at}` under `shake`).
+
+**Checked (2026-12-11).** `node tools/test-shake.js` at each of the three sizes, the ladder played through at each: 390 plays a size, 1,170 in all, none wrong (every family word, every round of the three games, the fourteen rungs round after round with the praise that belongs at the end of each step, rung and landing, no word cut off in a card, the twin ب of بَاب). The largest change at the end of a handshake: 1.13 hundredths of a letter square at computer size, 0.78 at tablet size, 1.52 at phone size. A new check listens in on the site's sound module during a round of find the letter and fails if the letter's name, the buzzer, the chime for each whole card or each card's word is not asked for; a build round and a who is this round were listened in on by hand the same way (the line, five soft notes, one chime and the word twice for أَسَد; the buzzer, both names, the chime, one soft note and the word). Claude cannot hear: that the sounds are asked for is proven, how they sound is his to judge. Seen in pictures at computer and phone sizes: the right-hand shake, the place and arrow in both steps of build the word, the fitted cards, the three kinds of praise, the ladder with its star risen. It is on the preview link (put up again 2026-12-11, expires 2026-12-18), not on the live site.
+
+**His to say, of what is new:** the title `سُلَّمُ الْحُرُوفِ`; the order of the rungs and the splitting of the families (س ش apart from ص ض, ا د ذ apart from ر ز و); where the landings are; how long a rung is; whether a rung may be tapped; the soft note itself; the Takbeer recording.
+
+## His look at the ladder (2026-12-12): three flaws mended, and an overhaul asked for
+
+His words: "In the game type select the letter/where is the letter, there is no instruction at all except those icons in the top left which are not universally understood. Show instruction text on top, and generate a line to record it ... I don't see much use in the top left pulsating icons." "The green arrow keeps pulsating pretty much throughout the game even when it shouldn't be clicked." "Encouragement words like أحسنت should not appear in sections where no effort was made such as watching the letters join each other." And: "The points above might be made irrelevant by the major overhaul below."
+
+Mended the same day, as they are rules for whatever comes next too:
+
+- *Instructions in words.* Each game shows what to do at its top, as a button with a speaker that says it again, and says it once as the game begins: `رَكِّبِ الْكَلِمَةَ` (recorded), and two drafts with a card each on the Record page ("Letters shake hands"): `أَيُّ حَرْفٍ هَذَا؟` (file `shake-who`) and `اِلْمَسْ هَذَا الْحَرْفَ فِي كُلِّ كَلِمَةٍ` (file `shake-find`, said before the letter's name). The strip of marks at the top left is gone.
+- *The arrow.* It had breathed without end since the first build: its class was `go`, and the site's stylesheet has a `.go` of the driving games that breathes forever. The class is `fwd` now, and the arrow breathes only when a round is done. (The same kind of clash as `.stars`; `.top` on the finished ladder was a third, renamed `reached`. A new class name is checked against `style.css`.)
+- *Praise for effort only.* No praise follows a step he only watched; the test expects none there.
+
+The overhaul he asked for in the same message (levels that open one after another and are not all on display, a real game in places with a hero, his favorite games as the motivation) is planned in `docs/arabic-adventure-plan.md`; when its factory and building site are built, the ladder's fourteen rungs become their stops and the ladder's own door goes.
+
 ## The test (`proto/`)
 
 A page that is not part of the site (`firebase deploy` sends only `public/`): `proto/shake.html` with `proto/shake.js`, served by `node proto/serve.js` (the `proto` entry in `.claude/launch.json`) at `http://localhost:5111/proto/shake.html`. It plays six words: أَسَد, سَمَك, جَمَل, قَلَم, بَيْت, يَد. Stills: `proto/frames-asad-1.png`, `proto/frames-jamal-1.png`, `proto/frames-bayt-1.png` (بي meeting ت, after his correction), and `proto/cover-idea-yad.png` (يـ and د shaking hands, a first look at the cover). With the proto server running, `node proto/check.js all` plays every word at three screen sizes and reports errors and the size of each last swap; `node proto/frames.js` writes still frames of a word; `node proto/look.js` draws how a handshake was worked out.

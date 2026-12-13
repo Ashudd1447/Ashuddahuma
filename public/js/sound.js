@@ -622,9 +622,16 @@ const sound = (() => {
   }
 
   /* A Promise of whether any prompt this page has announced is recorded in
-     Fusha and in Egyptian. */
+     Fusha and in Egyptian. A page whose own matter is in neither dialect
+     calls noSwitch(): the English numbers, whose one Arabic line is recorded
+     in both but which the father does not want the switch on (2026-12-12:
+     it "appears where it belongs and where it doesn't belong even in the
+     English number game"); its line still follows the dialect chosen on the
+     home page. */
+  let plain = false;
+  function noSwitch() { plain = true; }
   function twoDialects() {
-    return recordings().then((set) => [...announced].some((name) => set.has(name) && set.has(`${name}-masri`)));
+    return recordings().then((set) => !plain && [...announced].some((name) => set.has(name) && set.has(`${name}-masri`)));
   }
 
   /* Keeps the page's sound session open for a made sound of this many seconds. */
@@ -1150,7 +1157,7 @@ const sound = (() => {
   });
 
   return {
-    preload, preloadPrompts, buffer, play, say, stop, pause, resume, paused, current, speak, lock, locked, quiet, listenFirst, nudge, hush, dialect, setDialect, masri, caption, uses, twoDialects, unlock: warm,
+    preload, preloadPrompts, buffer, play, say, stop, pause, resume, paused, current, speak, lock, locked, quiet, listenFirst, nudge, hush, dialect, setDialect, masri, caption, uses, twoDialects, noSwitch, unlock: warm,
     chime, buzz, tick, click, honk, pop, blink, eagle, knock, ratchet, thud, splash, backup, drill, spray, pour, rev, zip, spark, ambience, engine, engineOff, wrong,
     /* The two building blocks, for a game that makes a sound of its own in its own file:
        tone(frequency, startsIn, length, volume, type, slideTo) and rush(frequency, startsIn, length, volume, q, slideTo). */

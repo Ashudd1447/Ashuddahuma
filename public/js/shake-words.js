@@ -138,4 +138,27 @@ const SHAKE_LOOK = {
   'ع': 'غحف', 'غ': 'عخق', 'ف': 'قغم', 'ق': 'فعو',
   'ك': 'لاد', 'ل': 'كاد', 'ا': 'لكد', 'م': 'هفق', 'ه': 'مفع',
 };
-if (typeof module !== 'undefined') module.exports = { SHAKE_FAMILIES, SHAKE_PIC, SHAKE_NAMES, SHAKE_LOOK };
+/* The ladder (the father, 2026-12-11: "a progressive track ... Start with the easier letters then the more complex
+   ones"): its rungs from the bottom up, each a small group of letters taken from one family. A rung is played in
+   his order: watch, which letter is this, where is the letter, build the word; shake-page.js picks each rung's
+   words from the families and the games' words, and mixes letters of the rungs below into its games. The order
+   is by how much a letter changes when it joins (Claude's reading, the parents' to correct): the idea first, then
+   the six that give one hand, the tooth letters, ل م, ف ق, the letters that only lose their tail, ج ح خ, and last the
+   three with a movement of their own. `landing` ends a stretch of the climb: الله أكبر is said there. */
+const SHAKE_TRACK = [
+  { family: 'first', letters: 'سم', show: 'أسد', word: true },
+  { family: 'six', letters: 'ادذ' },
+  { family: 'six', letters: 'رزو', landing: true },
+  { family: 'ba', letters: 'بتث' },
+  { family: 'nun', letters: 'ني' },
+  { family: 'lam', letters: 'لم' },
+  { family: 'fa', letters: 'فق', landing: true },
+  { family: 'sin', letters: 'سش' },
+  { family: 'sin', letters: 'صض' },
+  { family: 'ta', letters: 'طظ' },
+  { family: 'jim', letters: 'جحخ', landing: true },
+  { family: 'ayn', letters: 'عغ' },
+  { family: 'kaf', letters: 'ك' },
+  { family: 'ha', letters: 'هة', landing: true },
+];
+if (typeof module !== 'undefined') module.exports = { SHAKE_FAMILIES, SHAKE_PIC, SHAKE_NAMES, SHAKE_LOOK, SHAKE_TRACK };

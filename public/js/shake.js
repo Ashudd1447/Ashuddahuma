@@ -28,7 +28,10 @@
    one breathes), and with how.scatter the joined word is first seen to come
    apart into them. how.speed quickens the pace; how.line, how.size and
    how.shelf place the line, the letters' size and the shelf by shares of
-   the stage. show(scene, {lit}) draws the joined word standing still in
+   the stage. While a letter is waited for, the place it is to stand in
+   shows as a dashed gold outline with an arrow running up to it.
+   options.pick() is called when the right letter is taken, options.chime()
+   at each handshake unless how.quiet. show(scene, {lit}) draws the joined word standing still in
    pale ink with one letter in its color.
 
    shake.create(canvas, options) gives a stage: play(scene) (a Promise of the
@@ -473,13 +476,48 @@
          Two letters that are the same letter alone (the two ب of بَاب) are one and the same to him, so either is
          right wherever that letter is wanted (the father, 2026-12-10): the one he took becomes the wanted one and
          the other waits for the second place. */
-      const pick = (want, breathe) => new Promise((done, fail) => {
+      const pick = (want, breathe, place) => new Promise((done, fail) => {
         const item = shelf.find((it) => it.i === want && !it.gone);
         if (manual) { item.gone = true; done({ x: item.x, y: item.y }); return; }
-        live = { shelf, want, misses: 0, breathing: breathe ? item : null, px, shelfY, same: (a, b) => a === b || P.us[a].base === P.us[b].base, resolve: (it) => { live.resolve = null; it.gone = true; done({ x: it.x, y: it.y }); }, wrong: () => { if (options.wrong) options.wrong(); if (++live.misses >= 2) live.breathing = item; } };
-        const tick = () => { if (token !== run) { live = null; fail(STOP); return; } if (!live || !live.resolve) return; frame(); requestAnimationFrame(tick); };
+        live = { shelf, want, misses: 0, breathing: breathe ? item : null, px, shelfY, place, pad: px * (breathe ? 0.32 : 0.14), same: (a, b) => a === b || P.us[a].base === P.us[b].base, resolve: (it) => { live.resolve = null; it.gone = true; done({ x: it.x, y: it.y }); }, wrong: () => { if (options.wrong) options.wrong(); if (++live.misses >= 2) live.breathing = item; } };
+        const tick = () => { if (token !== run) { live = null; fail(STOP); return; } if (!live || !live.resolve) return; frame(null, hint); requestAnimationFrame(tick); };
         requestAnimationFrame(tick);
       });
+      /* What tells him what to do while a letter is waited for (the father, 2026-12-11: "make it clearer that he
+         needs to click the letter from below"): the place the letter is to stand in, as a dashed gold outline that
+         breathes, and a dashed gold arrow running up to it, from the waiting letter itself when there is only one
+         (his turn), from the shelf when he must choose (never from the right letter: that would answer for him). */
+      const hint = () => {
+        if (!live || !live.resolve || !live.place) return;
+        const s = live.place, now = performance.now(), beat = 0.5 + 0.5 * Math.sin(now / 280), m = px * 0.09, w = Math.max(2, px * 0.024);
+        const one = live.breathing && !live.breathing.gone && !live.misses ? live.breathing : null, held = shelf.some((it) => it.held);
+        g.save();
+        g.strokeStyle = GOLD; g.fillStyle = GOLD; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round';
+        g.globalAlpha = 0.5 + 0.45 * beat;
+        g.setLineDash([px * 0.1, px * 0.09]);
+        const x0 = s.x - m, y0 = s.y - m, x1 = s.x + s.w + m, y1 = s.y + s.h + m, r = px * 0.14;
+        g.beginPath();
+        g.moveTo(x0 + r, y0); g.lineTo(x1 - r, y0); g.quadraticCurveTo(x1, y0, x1, y0 + r); g.lineTo(x1, y1 - r); g.quadraticCurveTo(x1, y1, x1 - r, y1);
+        g.lineTo(x0 + r, y1); g.quadraticCurveTo(x0, y1, x0, y1 - r); g.lineTo(x0, y0 + r); g.quadraticCurveTo(x0, y0, x0 + r, y0);
+        g.stroke();
+        if (!held) {
+          /* the way up: from the letter (or from the shelf, under the place) to just under the place */
+          const tops = shelf.filter((it) => !it.gone).map((it) => it.y), top = Math.min(...tops) - px * 0.12;
+          const a = one ? { x: one.x + one.bmp.c.width / 2, y: one.y - px * 0.1 } : { x: s.x + s.w / 2, y: top }, b = { x: s.x + s.w / 2, y: y1 + px * 0.16 };
+          if (a.y - b.y > px * 0.12) {
+            /* it leaves the letter going up and comes in under the place going up, however far aside the place is */
+            const head = px * 0.13, pull = Math.max(px * 0.3, Math.abs(b.x - a.x) * 0.45);
+            g.lineDashOffset = -now / 28;
+            g.beginPath(); g.moveTo(a.x, a.y);
+            if (Math.abs(b.x - a.x) < px * 0.1) g.lineTo(b.x, b.y + head);
+            else g.bezierCurveTo(a.x, a.y - pull, b.x, b.y + head + pull, b.x, b.y + head);
+            g.stroke();
+            g.setLineDash([]);
+            g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - head * 0.8, b.y + head * 1.3); g.lineTo(b.x + head * 0.8, b.y + head * 1.3); g.closePath(); g.fill();
+          }
+        }
+        g.restore();
+      };
       /* a drawing moving from where it was let go to its place */
       const fly = (bmp, from, to, p) => { const e = ease(clamp(p)); g.drawImage(bmp.c, Math.round(lerp(from.x, to.x, e)), Math.round(lerp(from.y, to.y, e))); };
       const wait = (sec) => tween(sec, () => {}, token);
@@ -515,7 +553,7 @@
         }
         order.forEach((i, pos) => { const it = shelve(i, alone[i], homeOf(pos, alone[i])); if (how.scatter) it.born = -1e6; });
         frame();
-        const from = await pick(s0.a, false);
+        const from = await pick(s0.a, false, { x: Math.round(off[0] + first.x), y: OY + first.y, w: first.c.width, h: first.c.height });
         await tween(pace(0.4), (p) => frame(null, () => fly(first, from, { x: off[0] + first.x, y: OY + first.y }, p)), token);
       } else {
         /* the first letter comes on alone */
@@ -532,11 +570,15 @@
         const spent = manual ? 0 : (performance.now() - before) / 1000;    // the rest that follows is that much shorter
         await wait(Math.max(0.15, pace(j ? PACE.rest : PACE.look) - spent));
         const cNew = P.color(t.i), isoBmp = whole(t.iso, cNew), far = (t.end ? -1 : 1) * px * 1.25, fwd = !t.remove;
-        /* his turn: the letter waits on the shelf until he brings it; then it goes from where he let go of it */
-        let from = null;
-        if (fwd && how.mode === 'turn') { shelve(t.i, isoBmp, Math.round(CW / 2 - isoBmp.c.width / 2)); from = await pick(t.i, true); }
-        else if (fwd && how.mode === 'build') from = await pick(t.i, false);
-        const come = from ? 0.5 : 1, stand = from ? 0.4 : 1;
+        /* his turn: the letter waits on the shelf until he brings it to its place, which is shown; then it goes
+           there from where he let go of it */
+        let from = null, come = 1, stand = 1;
+        const bring = async (at) => {
+          if (!fwd || (how.mode !== 'turn' && how.mode !== 'build')) return;
+          if (how.mode === 'turn') shelve(t.i, isoBmp, Math.round(CW / 2 - isoBmp.c.width / 2));
+          from = await pick(t.i, how.mode === 'turn', { x: Math.round(at + isoBmp.x), y: OY + isoBmp.y, w: isoBmp.c.width, h: isoBmp.c.height });
+          come = 0.5; stand = 0.4;
+        };
         /* letters further off that change with the newcomer: no arm, only their new shape and their dots' new place */
         const others = t.others.map((o) => {
           const lay = o.dec ? layers(o.dec, P.color(o.u), -1) : { body: mainOnly(o.S, P.color(o.u)), change: null };
@@ -568,6 +610,7 @@
             });
           }
           const slide = (q) => frame(null, () => (from ? fly(isoBmp, from, { x: t.isoOff + isoBmp.x, y: OY + isoBmp.y }, q) : put(isoBmp, t.isoOff + far * (1 - easeOut(q)), clamp(q * 2.5))));
+          await bring(t.isoOff);
           if (fwd) {
             await tween(pace(PACE.beside), slide, token);
             if (settle) await tween(pace(PACE.beside), settle, token);
@@ -719,8 +762,12 @@
           /* a hand that is not yet (or no longer) whole sits back inside its own arm: it grows out of the arm's end,
              and when it lets go it draws back into it, never left lying on the other letter's arm */
           const back1 = (size) => Math.max(0, 1 - size) * 1.3 * hand;
-          if (pR) { const q = pR[pR.length - 1]; drawHand(q.x - back1(o.handR), q.y, 0, hand, cR, o.handR); }
+          /* A right-hand shake (the father, 2026-12-11: "Make it a right hand shake not the current left hand shake,
+             universally"). Seen from the side, two right hands hold with the back of the hand that reaches to the
+             right toward us, and the other hand behind it. So the hand of the letter on the left is drawn last, in
+             front; drawn the other way round, as it was, the picture is of two left hands. */
           if (pL) { const q = pL[pL.length - 1], f = pL[pL.length - 4], dir = Math.atan2(q.y - f.y, q.x - f.x); drawHand(q.x - Math.cos(dir) * back1(o.handL), q.y - Math.sin(dir) * back1(o.handL), dir, hand, cL, o.handL); }
+          if (pR) { const q = pR[pR.length - 1]; drawHand(q.x - back1(o.handR), q.y, 0, hand, cR, o.handR); }
           if (manual) api.arms = { pL, pR, lenL, lenR, M: o.M, cutL: cutL + at.L, cutR: cutR + at.R, toCutL: wayL.toCut, toCutR: wayR.toCut, hand, rJ, handL: o.handL, handR: o.handR, colors: [cL, cR] };
           if (o.spark > 0) {
             g.strokeStyle = GOLD; g.lineCap = 'round'; g.lineWidth = Math.max(2, px * 0.016); g.globalAlpha = o.spark;
@@ -776,6 +823,7 @@
           if (mix / (rJ * rJ) > worst.mix) { worst.mix = Math.round(mix / (rJ * rJ) * 100) / 100; worst.mixAt = api.now && [api.now.phase, Math.round(api.now.p * 100) / 100]; }
         };
         const off0 = newLeft ? offL0 : offR0, off1 = newLeft ? offL1 : offR1;
+        await bring(off0);
         /* the handshake as five pictures of p, 0 to 1, so that it can also be played backward */
         const phases = [
           /* 1. the new letter comes and stands a little way off */
@@ -797,7 +845,7 @@
         ];
         if (fwd) {
           for (let n = 0; n < phases.length; n++) {
-            if (n === 3 && options.chime) options.chime();
+            if (n === 3 && options.chime && !how.quiet) options.chime();
             await tween(pace(phases[n][0]), (p) => { api.now = { move: j, phase: n, p }; phases[n][1](p); }, token);
           }
           const moved = shot();
@@ -810,7 +858,7 @@
           phases[4][1](1);
           jump(stood, shot());
           for (let n = phases.length - 1; n >= 0; n--) {
-            if (n === 3 && options.chime) options.chime();
+            if (n === 3 && options.chime && !how.quiet) options.chime();
             await tween(pace(phases[n][0]), (p) => { api.now = { move: j, phase: n, p: 1 - p }; phases[n][1](1 - p); }, token);
           }
           frame();
@@ -848,7 +896,7 @@
     let held = null;
     stage.addEventListener('pointerdown', (ev) => {
       if (!live || !live.resolve || held) return;
-      const at = spot(ev), pad = live.px * 0.14;
+      const at = spot(ev), pad = live.pad;
       for (let k = live.shelf.length - 1; k >= 0; k--) {
         const it = live.shelf[k], w = it.bmp.c.width, h = it.bmp.c.height;
         if (it.gone || at.x < it.x - pad || at.x > it.x + w + pad || at.y < it.y - pad || at.y > it.y + h + pad) continue;
@@ -877,6 +925,7 @@
         const twin = live.shelf.find((other) => other !== it && other.i === live.want && !other.gone);
         if (twin) twin.i = it.i;                       // the letter he left takes the place he took this one from
         it.i = live.want;
+        if (options.pick) options.pick();
         live.resolve(it);
         return;
       }
@@ -922,13 +971,17 @@
     api.clear = () => { run++; g.fillStyle = PAPER; g.fillRect(0, 0, CW, CH); };
     /* for a script: time stands still until advance(ms) moves it */
     api.manual = () => { manual = { now: 0, step: null }; };
+    /* (the page gets its turn between pictures through a message, not a timer: a timer of no length still waits
+       for the system's clock tick, 16 ms on a Windows computer at rest, which made a test five times longer) */
+    const breath = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+    api.breath = breath;
     api.advance = async (ms) => {
       const end = manual.now + ms;
       while (manual.now < end) {
         manual.now = Math.min(end, manual.now + 16);
         const s = manual.step;
-        if (s && s()) { if (manual.step === s) manual.step = null; await new Promise((r) => setTimeout(r, 0)); }
-        else if (!s) await new Promise((r) => setTimeout(r, 0));
+        if (s && s()) { if (manual.step === s) manual.step = null; await breath(); }
+        else if (!s) await breath();
       }
     };
     size();

@@ -152,8 +152,16 @@ if (installButton) {
   });
 }
 
-/* The ☰ menu, top right on every page the child sees: the dialect switch for
-   the spoken prompts (the text is always Fusha). */
+/* The ☰ menu, top right: the dialect switch for the spoken prompts, and
+   whatever a page adds of its own (a new board, from the beginning, the way
+   to steer). The switch is there on the home page, where the family sets
+   the dialect, and in an activity only when something of that activity is
+   recorded in both dialects (the father, 2026-12-12: "This toggle appears in
+   the master home page, and in activities where there are both Fusha AND
+   Egyptian sounds RECORDED. Otherwise, no toggle"): buildDialectSwitch()
+   below asks sound.twoDialects(), which reads what is recorded from sw.js,
+   so it comes when an Egyptian recording is added and goes when it is taken
+   down. A menu with nothing in it is not shown at all. */
 const MENU_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const FLAG = '<svg class="flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#CE1126"/><rect y="13.33" width="60" height="13.34" fill="#FFFFFF"/><rect y="26.67" width="60" height="13.33" fill="#000000"/><g fill="#C09300" transform="translate(30 19.6)"><path d="M-2.2 -1.2 C-5 -4.4 -8.4 -3.6 -8.6 -1.4 C-7.6 0.6 -5 1.9 -2.6 2.2 Z"/><path d="M2.2 -1.2 C5 -4.4 8.4 -3.6 8.6 -1.4 C7.6 0.6 5 1.9 2.6 2.2 Z"/><ellipse cx="0" cy="0.6" rx="2.3" ry="3.6"/><circle cx="0" cy="-3.8" r="1.35"/><path d="M-1.1 -4.1 L-2.9 -3.5 L-1.2 -2.9 Z"/><path d="M-1.6 4 H1.6 L2.3 5.8 H-2.3 Z"/><rect x="-3.4" y="5.9" width="6.8" height="1.1" rx="0.4"/><rect x="-1.1" y="-0.6" width="2.2" height="3" rx="0.4" fill="#FFFFFF"/></g></svg>';
 
@@ -168,9 +176,23 @@ function buildMenu() {
   const menu = document.createElement('div');
   menu.className = 'menu';
   menu.hidden = true;
-  menu.innerHTML = `<p class="menu-label" id="dialect-label">لَهْجَةُ التَّعْلِيمَاتِ</p>
-    <button class="dialect" id="dialect" type="button" aria-describedby="dialect-label"></button>`;
+  const page = location.pathname.split('/').pop().replace(/\.html$/, '');
+  menu.innerHTML = `<div class="menu-dialect" id="menu-dialect"${!page || page === 'index' ? '' : ' hidden'}><p class="menu-label" id="dialect-label">لَهْجَةُ التَّعْلِيمَاتِ</p>
+    <button class="dialect" id="dialect" type="button" aria-describedby="dialect-label"></button></div>`;
   document.body.append(button, menu);
+  /* the button is there while the menu holds something, and a dividing line only under something */
+  const tidy = () => {
+    let any = false;
+    for (const el of menu.children) {
+      const rule = el.classList.contains('menu-rule'), hide = rule ? !any : el.hidden;
+      if (rule && el.hidden !== hide) el.hidden = hide;
+      if (!rule && !hide) any = true;
+    }
+    if (button.hidden === any) button.hidden = !any;
+    if (!any && !menu.hidden) menu.hidden = true;
+  };
+  new MutationObserver(tidy).observe(menu, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  tidy();
   const dialectButton = menu.querySelector('#dialect');
   const renderDialect = () => {
     const masri = typeof sound !== 'undefined' && sound.dialect() === 'masri';
@@ -261,8 +283,8 @@ stopZoom();
    knows"). A tap switches and says the dialect's name, as the menu's button
    does, and a page that hides its Fusha text under Egyptian speech follows
    through 'dialectchange'. With nothing recorded in both dialects it is not
-   there, and the switch stays in the menu. On a phone it takes the top left
-   corner, as the row has no room beside the two round buttons. */
+   there, and neither is the menu's (see buildMenu). On a phone it takes the
+   top left corner, as the row has no room beside the two round buttons. */
 function buildDialectSwitch() {
   if (document.documentElement.lang !== 'ar' || typeof sound === 'undefined' || typeof sound.twoDialects !== 'function') return;
   const toggle = document.createElement('button');
@@ -290,6 +312,8 @@ function buildDialectSwitch() {
       if (!yes || there) return;
       there = true;
       render();
+      const inMenu = document.getElementById('menu-dialect');
+      if (inMenu) inMenu.hidden = false;
       if (!document.getElementById('exit')) toggle.classList.add('alone');
       toggle.hidden = false;
       toggle.classList.add('hello');
