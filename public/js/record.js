@@ -456,6 +456,8 @@ const STATIC_SLOTS = [
   ...collectSlots(),
   ...soundsSlots(),
   ...timeSlots(),
+  { group: 'Thinking: رَكِّبِ الصُّورَةَ', file: 'puzzle-line', text: 'رَكِّبِ الصُّورَةَ', note: 'The jigsaw puzzles: put the picture together. Said when a puzzle opens and when the line is tapped. A draft (Fusha)' },
+  { group: 'Thinking: رَكِّبِ الصُّورَةَ', file: 'puzzle-line-masri', text: 'ركّب الصورة', note: 'Put the picture together (Egyptian: shown and said exactly as written here)' },
 ];
 
 const WORKLET_SOURCE = `

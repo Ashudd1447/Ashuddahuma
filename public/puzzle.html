@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>رَكِّبِ الصُّورَةَ</title>
+<link rel="icon" href="images/logo.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="أَشُدَّهُمَا">
+<meta name="theme-color" content="#FEF9EF">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/sheets.css">
+<link rel="stylesheet" href="css/puzzle.css">
+</head>
+<body class="sheet-page pz-page" data-hub="think">
+<div class="sheet pz" id="puzzle" data-hub="think" data-view="list">
+  <header class="sheet-head">
+    <a id="home" href="think.html" aria-label="فَكِّرْ"><img class="logo" src="images/logo.webp" alt=""></a>
+    <button class="sheet-line" id="line" type="button"></button>
+  </header>
+
+  <!-- The eleven puzzles: a closed one shows no picture -->
+  <section class="pz-list" id="list">
+    <nav class="games sheet-cards pz-cards" id="cards"></nav>
+  </section>
+
+  <!-- The table: the board, the loose pieces, the box's lid -->
+  <main class="pz-table" id="table">
+    <div class="pz-board" id="board"><img id="whole" alt="" draggable="false"></div>
+    <img class="pz-lid" id="lid" alt="" draggable="false">
+    <div class="pz-peek" aria-hidden="true"><img id="peek" alt="" draggable="false"></div>
+    <section class="pz-end" id="end" hidden>
+      <div class="sheet-crown">
+        <svg class="sheet-khatim" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2L64.1 16.1L83.9 16.1L83.9 35.9L98 50L83.9 64.1L83.9 83.9L64.1 83.9L50 98L35.9 83.9L16.1 83.9L16.1 64.1L2 50L16.1 35.9L16.1 16.1L35.9 16.1Z"/></svg>
+        <p class="sheet-praise" id="praise-text">أحسنت</p>
+      </div>
+      <div class="sheet-buttons">
+        <button class="round" id="to-list" type="button" aria-label="الصُّوَرُ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button>
+        <button class="round sheet-go" id="to-next" type="button" aria-label="التَّالِي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="js/app.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/puzzle.js"></script>
+</body>
+</html>

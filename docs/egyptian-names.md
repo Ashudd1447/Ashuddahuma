@@ -1,6 +1,6 @@
 # The Egyptian wording, for review
 
-Every prompt the site can say in Egyptian: 271 of them. When the switch is on Egyptian and a line's Egyptian recording exists, that recording plays and its Egyptian text, exactly as on the card, shows in place of the Fusha (the father, 2026-11-26): record each line as the card reads, or change the card first. The salah door is Fusha only. All of the Egyptian lines are Claude's drafts until a parent corrects them.
+Every prompt the site can say in Egyptian: 272 of them. When the switch is on Egyptian and a line's Egyptian recording exists, that recording plays and its Egyptian text, exactly as on the card, shows in place of the Fusha (the father, 2026-11-26): record each line as the card reads, or change the card first. The salah door is Fusha only. All of the Egyptian lines are Claude's drafts until a parent corrects them.
 
 Where they live: the recording cards in `public/js/record.js` (each `-masri` card, and the lists `COUNT_MASRI` and `HOURS_MASRI` at its top), shown on the Record page (`/admin` → Record audio) beside their Fusha cards. Tell Claude what to change, or change the card; then `node tools/list-egyptian.js` writes this list again.
 
@@ -391,3 +391,9 @@ A prompt with no Egyptian card is said the same way in both settings (one record
 | Said when | On screen (Fusha) | Egyptian, to say | Clip |
 |---|---|---|---|
 | Said after the title at the first round of a level, and when the line is tapped: put the pictures in order | رَتِّبِ الصُّوَرَ | رتّب الصور | `order-line-masri` |
+
+## Thinking: رَكِّبِ الصُّورَةَ
+
+| Said when | On screen (Fusha) | Egyptian, to say | Clip |
+|---|---|---|---|
+| The jigsaw puzzles: put the picture together. Said when a puzzle opens and when the line is tapped. A draft | رَكِّبِ الصُّورَةَ | ركّب الصورة | `puzzle-line-masri` |

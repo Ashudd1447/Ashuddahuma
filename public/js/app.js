@@ -246,6 +246,7 @@ function buildExit() {
     read: 'arabic.html', reading: 'read.html', path: 'read.html', shake: 'read.html', where: 'arabic.html',
     listen: 'sounds.html', places: 'sounds.html', scene: 'sounds.html',
     order: 'time.html',
+    puzzle: 'think.html',
     story: 'stories.html',
   }[page] || '/';
   link.setAttribute('aria-label', 'خُرُوجٌ');

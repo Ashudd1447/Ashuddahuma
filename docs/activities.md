@@ -63,6 +63,7 @@ The subjects: Quran, Islamic studies, Arabic, Math, Thinking, Science, The world
 | Activity | id | Levels | Minutes | Teaches |
 |---|---|---|---|---|
 | رَتِّبِ الدَّوَائِرَ (The color board) | `circles`: `circles.html` | 50 boards | 10 | Planning moves ahead |
+| رَكِّبِ الصُّورَةَ (Jigsaw puzzles) | `puzzle`: `puzzle.html` | 11 puzzles, 4 to 48 pieces, each opening when the one before is done | 5 to 20 | Seeing how parts make a whole; edges and corners; matching colors and shapes |
 | صِلْ كُلَّ صُورَةٍ بِظِلِّهَا (Match each picture to its shadow (from the books)) | `sheet-shadow`: `sheet.html?g=shadow` | 5 rounds | 3 | Matching shapes |
 | الْمُخْتَلِفُ (The odd one out (from the books)) | `sheet-different`: `sheet.html?g=different` | 15 rounds | 5 | Seeing what is different |
 | الصُّورَتَانِ الْمُتَشَابِهَتَانِ (The two that are alike (from the books)) | `sheet-similar`: `sheet.html?g=similar` | 6 rounds | 3 | Seeing what is the same |
