@@ -263,7 +263,9 @@ const sound = (() => {
   /* Plays a recording by name, or the first that exists of a list of names,
      and resolves when it ends, at once if nothing was found or a newer play
      took over. With { shaped: true } it plays only the sounding part, at the
-     common level, for at most `max` seconds, fading out when cut short. */
+     common level, for at most `max` seconds, fading out when cut short.
+     With { from, to } (seconds) it plays that part of the clip alone, and
+     current().position() stays the place in the whole clip. */
   function play(name, options = {}) {
     stop();
     warm();
@@ -277,6 +279,7 @@ const sound = (() => {
         source.buffer = hit.buffer;
         let offset = 0;
         let length;
+        let part = 0; // where a part of a clip begins, so that position() is still the place in the whole clip
         if (options.shaped) {
           const s = shape(hit.buffer);
           const max = options.max || 5;
@@ -290,6 +293,17 @@ const sound = (() => {
             level.gain.setValueAtTime(s.gain, t + length - 0.5);
             level.gain.linearRampToValueAtTime(0, t + length);
           }
+          source.connect(level);
+          level.connect(c.destination);
+        } else if (options.from !== undefined || options.to !== undefined) {
+          /* a part of a recording (one line of a song): from and to, in seconds into the clip, the cut softened */
+          offset = Math.max(0, options.from || 0);
+          length = Math.max(0.05, Math.min(hit.buffer.duration, options.to === undefined ? hit.buffer.duration : options.to) - offset);
+          part = offset;
+          const level = c.createGain();
+          const t = c.currentTime + START_LEAD;
+          level.gain.setValueAtTime(1, t + Math.max(0, length - 0.08));
+          level.gain.linearRampToValueAtTime(0, t + length);
           source.connect(level);
           level.connect(c.destination);
         } else {
@@ -307,7 +321,7 @@ const sound = (() => {
         const playing = {
           name: hit.name,
           duration: hit.buffer.duration,
-          position: () => Math.max(0, heard(c, startedAt)),
+          position: () => Math.max(0, heard(c, startedAt)) + part,
           stop: () => {
             source.onended = null;
             try { source.stop(); } catch { /* already stopped */ }

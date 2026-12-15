@@ -332,6 +332,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .road-card:active{transform:scale(.98)}
 .road-art{display:block;position:relative;aspect-ratio:4/3;background:linear-gradient(#8CC4EA 0 62%,#EBD9B4 62% 86%,#5B5F66 86%)}
 .road-waha{background:linear-gradient(#9CC3E0 0 46%,#EACB93 46%)}
+/* a ride of the journey: what the gates ask, in words; a tap says it and the question again */
+.jr-gateline{position:absolute;top:40px;left:50%;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;gap:.45em;direction:rtl;max-width:calc(100% - 24px);border:2px solid var(--line);border-radius:28px;background:rgba(255,255,255,.96);color:var(--deep);font:inherit;font-weight:700;font-size:clamp(1.05rem,min(4.2vw,3.6vh),1.6rem);line-height:1.7;padding:.05em .9em;box-shadow:var(--shadow);text-align:center}
+.jr-gateline svg{flex:none;width:1.15em;height:1.15em}
 .zikr{position:absolute;top:36px;left:50%;transform:translateX(-50%);margin:0;padding:.02em .7em .12em;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:var(--shadow);color:var(--deep);font-weight:700;font-size:clamp(1.8rem,min(8vmin,7svh),3.6rem);line-height:1.6;white-space:nowrap;pointer-events:none}
 .road-nile{background:linear-gradient(#F3C98B 0 30%,#62B2DE 30% 62%,#EBD9B4 62% 86%,#5B5F66 86%)}
 .road-art img{position:absolute;left:10%;top:8%;width:80%;height:83%;object-fit:contain;object-position:50% 100%}
@@ -802,3 +805,6 @@ html[lang="ar"] :is(input,textarea,select,[contenteditable="true"]){user-select:
 @media (prefers-reduced-motion:reduce){
   .saying:not(.voice-near):not(.voice-self)::after,.saying.voice-self,.voice-badge{animation:none}
 }
+/* A draft page (js/drafts.js) shows nothing until it is known to be opened by the admin. */
+html.drafts-wait body{visibility:hidden}
+.drafts-note{margin:-6px 0 14px;text-align:center;color:var(--muted);font-size:1rem}

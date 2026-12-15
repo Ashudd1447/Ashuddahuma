@@ -183,6 +183,87 @@ function timeSlots() {
   return out;
 }
 
+/* طَيُّ الْوَرَقِ, the paper crafts on الْوَرْشَةُ (fold-models.js, with
+   fold-engine.js): the line of the list, each craft's name, and every step's
+   line, in Fusha and in Egyptian (the dialect rule). All Claude's drafts.
+   PARKED (the father, 2026-12-13: "I don't like the paper craft activity.
+   Park it for now"): record.html does not load the two files and the cards
+   are not in the list; put both back when the activity returns. */
+function foldSlots() {
+  if (typeof foldModels === 'undefined') return [];
+  const out = [];
+  const group = 'Workshop: paper folding (طَيُّ الْوَرَقِ)';
+  out.push({ group, file: 'fold-choose', text: 'اِخْتَرْ مَا تَصْنَعُ', note: 'The list of crafts: choose what you will make. Said when the list opens and when the line is tapped. A draft (Fusha)' });
+  out.push({ group, file: 'fold-choose-masri', text: 'اختار هتعمل إيه', note: 'Choose what you will make (Egyptian: shown and said exactly as written here)' });
+  const NAMES_MASRI = { card: 'كارت', house: 'بيت', fan: 'مروحة', tulip: 'توليب', sailboat: 'مركب بشراع', cat: 'قطة', cup: 'كوباية', whale: 'حوت', envelope: 'ظرف', hat: 'طاقية', plane: 'طيارة' };
+  const seen = new Set();
+  for (const craft of foldModels.CRAFTS) {
+    out.push({ group, file: `fold-name-${craft.id}`, text: craft.name, note: `The craft's name, said when it opens and when it is finished. A draft (Fusha)` });
+    out.push({ group, file: `fold-name-${craft.id}-masri`, text: NAMES_MASRI[craft.id], note: `The craft's name (Egyptian: shown and said exactly as written here)` });
+    foldModels.build(craft).steps.forEach((st) => {
+      if (seen.has(st.line)) return;
+      seen.add(st.line);
+      const what = st.adult ? 'The grown-up makes the square from letter paper' : `${craft.id}, a step`;
+      out.push({ group, file: st.line, text: st.text, note: `${what}: said when the step opens and when the line is tapped. A draft (Fusha)` });
+      out.push({ group, file: `${st.line}-masri`, text: st.masri, note: `${what} (Egyptian: shown and said exactly as written here)` });
+    });
+  }
+  return out;
+}
+
+/* رِحْلَةُ سَلَمَةَ, the Arabic adventure (journey-data.js, which record.html loads
+   first): its own lines; the letter cards of the places that are built, four
+   lines a letter, the father's own words exactly as the page shows them; the
+   words new to the site; and the letters spoken with each short vowel, which
+   were brought over from the IQRA app. Fusha only. */
+function journeySlots() {
+  if (typeof JOURNEY_PLACES === 'undefined') return [];
+  const out = [];
+  for (const line of Object.values(JOURNEY_LINES)) {
+    if (line.draft && !line.elsewhere) out.push({ group: 'Journey (رِحْلَةُ سَلَمَةَ): lines', file: line.clip, text: line.text, note: `${line.note}. A draft (Fusha only)` });
+  }
+  const vowel = { a: 'fatha', u: 'damma', i: 'kasra' };
+  for (const place of JOURNEY_PLACES) {
+    for (const stop of place.stops) {
+      if (stop.kind !== 'card') continue;
+      for (const letter of stop.letters) {
+        const card = journeyCard(letter);
+        const group = `Journey: letter cards, the ${place.id}`;
+        out.push({ group, file: card.open.clip, text: card.open.line, note: `Card ${card.n}, ${card.title}: its opening line, your own words; the letter glows while it is said. Until it is recorded the page says the letter's name (Fusha only)` });
+        for (const part of card.parts) {
+          out.push({ group, file: part.clip, text: part.line, note: `Card ${card.n}, ${card.title}: the line of the ${vowel[part.vowel]}, your own words; its panel lights while it is said, and a tap on the panel says it again. Until it is recorded the page says ${part.sound} and then the word (Fusha only)` });
+        }
+      }
+    }
+  }
+  for (const [word, w] of Object.entries(JOURNEY_WORDS)) {
+    if (w.draft) out.push({ group: 'Journey: new words', file: w.clip, text: word, note: `A word new to the site, said as a word that stands alone (its last letter with no vowel). ${w.pic ? 'Its picture is a draft' : 'It names what comes to a place when a stop is finished, and has no picture card'}. Until it is recorded, a word he is asked to read is said by its letters' sounds, one after another, where those are recorded, and any other is shown and not said (Fusha only)` });
+  }
+  for (const place of JOURNEY_PLACES) {
+    for (const stop of place.stops) {
+      if (stop.kind !== 'card') continue;
+      for (const letter of stop.letters) {
+        for (const s of journeySounds(letter)) out.push({ group: 'Journey: letter sounds', file: s.clip, text: s.text, note: `The letter with its ${vowel[s.vowel]}, short and clear. Brought over from the IQRA app (lesson 21) on 2026-12-12 and made as loud as the letter names; a take recorded here replaces it` });
+      }
+    }
+  }
+  return out;
+}
+/* The sounds a word of the journey is sounded out by (a word slid, or a new word said by its pieces): the
+   reading path's cards hold most of them already, and only those with no card anywhere get one here. */
+function journeySoundSlots(taken) {
+  if (typeof JOURNEY_PLACES === 'undefined' || typeof wordPieces === 'undefined') return [];
+  const words = new Set();
+  for (const place of JOURNEY_PLACES) for (const stop of place.stops) {
+    for (const word of stop.slide || []) words.add(word);
+    for (const word of [...(stop.reads || []), ...(stop.aloud || []), ...(stop.gates || []).map((g) => g.ask)]) if (JOURNEY_WORDS[word] && JOURNEY_WORDS[word].draft) words.add(word);
+  }
+  return wordPieces.sounds([...words]).filter((snd) => !taken.has(snd.clip)).map((snd) => ({
+    group: 'Journey: letter sounds', file: snd.clip, text: snd.text,
+    note: `A sound of the word ${snd.word}, said as the reading path's sounds are: short and clear, a long vowel held (as it sounds inside the word). He hears it as he slides under the word (Fusha only)`,
+  }));
+}
+
 const STATIC_SLOTS = [
   { group: 'Reciter prompts', file: 'read-it', text: 'الْآنَ اقْرَأْهَا أَنْتَ', note: 'After an ayah: now you read it (Fusha)' },
   { group: 'Reciter prompts', file: 'read-it-masri', text: 'دلوقتي اقراها أنت', note: 'After an ayah: now you read it (Egyptian: shown and said exactly as written here)' },
@@ -227,7 +308,7 @@ const STATIC_SLOTS = [
   { group: 'Letter names', file: 'name-waw', text: 'وَاو', note: 'The name of و. Brought over from the IQRA kids alphabet on 2026-12-10 and made quieter to match; a take recorded here replaces it' },
   { group: 'Letter names', file: 'name-ya', text: 'يَاء', note: 'The name of ي. Brought over from the IQRA kids alphabet on 2026-12-10 and made quieter to match; a take recorded here replaces it' },
   { group: 'Letters shake hands', file: 'shake-who', text: 'أَيُّ حَرْفٍ هَذَا؟', note: 'Which letter is this: said once as the game begins, and when its line at the top is tapped. A draft (Fusha only)' },
-  { group: 'Letters shake hands', file: 'shake-find', text: 'اِلْمَسْ هَذَا الْحَرْفَ فِي كُلِّ كَلِمَةٍ', note: 'Where is the letter: said once as the game begins, before the letter\'s name, and when its line at the top is tapped. A draft (Fusha only)' },
+  { group: 'Letters shake hands', file: 'shake-find', text: 'اِلْمِسْ هَذَا الْحَرْفَ فِي كُلِّ كَلِمَةٍ', note: 'Where is the letter: said once as the game begins, before the letter\'s name, and when its line at the top is tapped. A draft (Fusha only)' },
   { group: 'Letter names', file: 'name-alif', text: 'أَلِف', note: 'The name of ا. Brought over from the IQRA kids alphabet on 2026-12-10 and made quieter to match; a take recorded here replaces it' },
   { group: 'Letter names', file: 'name-hamza', text: 'هَمْزَة', note: 'The name of ء. Brought over from the IQRA kids alphabet on 2026-12-10 and made quieter to match; a take recorded here replaces it' },
   { group: 'Reading game', file: 'lion', text: 'أَسَد', note: 'Reading game (a phone recording, cut to WAV on 2026-11-26)' },
@@ -456,9 +537,13 @@ const STATIC_SLOTS = [
   ...collectSlots(),
   ...soundsSlots(),
   ...timeSlots(),
+  /* The journey's 197 cards (journeySlots()) are off the page since 2026-12-14, when the father set the journey
+     aside: the page is not to ask him to record for a draft. His letter script's cards come back with the game
+     that uses them. */
   { group: 'Thinking: رَكِّبِ الصُّورَةَ', file: 'puzzle-line', text: 'رَكِّبِ الصُّورَةَ', note: 'The jigsaw puzzles: put the picture together. Said when a puzzle opens and when the line is tapped. A draft (Fusha)' },
   { group: 'Thinking: رَكِّبِ الصُّورَةَ', file: 'puzzle-line-masri', text: 'ركّب الصورة', note: 'Put the picture together (Egyptian: shown and said exactly as written here)' },
 ];
+STATIC_SLOTS.push(...journeySoundSlots(new Set(STATIC_SLOTS.map((slot) => slot.file))));
 
 const WORKLET_SOURCE = `
 class Capture extends AudioWorkletProcessor {

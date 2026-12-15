@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>رِحْلَةُ سَلَمَةَ</title>
+<link rel="icon" href="images/logo.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="أَشُدَّهُمَا">
+<meta name="theme-color" content="#FEF9EF">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/shake.css">
+<link rel="stylesheet" href="css/journey.css">
+<script src="js/account.js"></script>
+<script src="js/drafts.js"></script>
+</head>
+<body class="jr-page">
+<div class="jr" id="jr" data-view="start">
+  <!-- the place: one picture that fills the screen and stands still; its stops are things in it -->
+  <canvas class="jr-scene" id="jr-scene" aria-hidden="true"></canvas>
+  <div class="jr-spots" id="jr-spots"></div>
+
+  <!-- the first screen, with its line for the parent -->
+  <section class="jr-view jr-start" id="jr-start">
+    <h1 class="jr-title">رِحْلَةُ سَلَمَةَ</h1>
+    <div class="jr-startart" id="jr-startart" aria-hidden="true"></div>
+    <button class="jr-parent" id="jr-parent" type="button"><span class="jr-for">لِلْوَالِدَيْنِ</span><span id="jr-parent-text"></span></button>
+    <button class="jr-go jr-call" id="jr-begin" type="button" aria-label="اِبْدَأْ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+  </section>
+
+  <!-- over the place's picture: its name, and what to do in it -->
+  <section class="jr-view jr-place" id="jr-place" hidden>
+    <button class="jr-line jr-placeline" id="jr-place-line" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span></span></button>
+    <button class="jr-shelfdoor" id="jr-shelf-door" type="button" aria-label="الْقَصَصُ" hidden></button>
+    <!-- the signpost at the way in: back to the place before -->
+    <button class="jr-back" id="jr-back" type="button" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </section>
+
+  <!-- a stop: a sheet of paper over the picture, dimmed -->
+  <section class="jr-view jr-stop" id="jr-stop" hidden>
+    <div class="jr-sheet" id="jr-sheet">
+      <header class="jr-head">
+        <button class="jr-line" id="jr-line" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span></span></button>
+      </header>
+      <div class="jr-body" id="jr-body"></div>
+      <!-- the letters' games, as الْحُرُوفُ تَتَصَافَحُ plays them (js/letter-games.js) -->
+      <div class="jr-play" id="jr-play" hidden>
+        <div class="shake-stage">
+          <canvas id="jr-stage"></canvas>
+          <div class="shake-card" id="jr-card"><img id="jr-pic" alt=""></div>
+        </div>
+        <div class="shake-choices" id="jr-choices" hidden></div>
+      </div>
+      <div class="jr-findview" id="jr-find" hidden>
+        <button class="find-letter" id="jr-find-letter" type="button" aria-label="اِسْتَمِعْ"></button>
+        <div class="find-words" id="jr-find-words"></div>
+      </div>
+      <footer class="shake-nav jr-nav">
+        <button class="shake-arrow" id="jr-prev" type="button" aria-label="السَّابِقُ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="shake-arrow again" id="jr-again" type="button" aria-label="مَرَّةً أُخْرَى"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="shake-arrow fwd" id="jr-next" type="button" aria-label="التَّالِي" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- praise: the words of the recording, and stars -->
+  <div class="jr-praise" id="jr-praise" hidden><div class="jr-burst" id="jr-praise-stars"></div><div class="jr-praisewords" id="jr-praise-words"></div></div>
+
+  <!-- the shelf of stories that have come to this place -->
+  <section class="jr-view jr-shelf" id="jr-shelf" hidden>
+    <div class="jr-shelfsheet">
+      <div class="jr-books" id="jr-books"></div>
+      <button class="shake-arrow fwd jr-shelfon" id="jr-shelf-on" type="button" aria-label="التَّالِي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </section>
+
+  <!-- the parents' corner: for the grown-up, never the child (behind the ☰, held down) -->
+  <section class="jr-view jr-corner" id="jr-corner" hidden>
+    <div class="jr-cornersheet">
+      <h2 class="jr-cornertitle">رُكْنُ الْوَالِدَيْنِ</h2>
+      <div class="jr-cornerbody" id="jr-corner-body"></div>
+      <button class="button quiet jr-cornerclose" id="jr-corner-close" type="button">إِغْلَاق</button>
+    </div>
+  </section>
+</div>
+<script src="js/app.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/word-pieces.js"></script>
+<script src="js/shake-ink.js"></script>
+<script src="js/shake.js"></script>
+<script src="js/path-words.js"></script>
+<script src="js/shake-words.js"></script>
+<script src="js/letter-games.js"></script>
+<script src="js/journey-data.js"></script>
+<script src="js/letters.js"></script>
+<script src="js/journey-scene.js"></script>
+<script src="js/journey.js"></script>
+</body>
+</html>

@@ -183,6 +183,30 @@ const account = (() => {
 
   const escape = (text) => String(text).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
+  /* The drafts' door, تَجَارِبُ, on the home page for the admin alone (the
+     father, 2026-12-14: "ONLY accessible when I log in ... NOT for anyone
+     else"). It is in no page's own markup: this puts it there when the admin
+     is signed in (or on localhost, the admin's own computer), and the pages
+     behind it check with the auth server themselves (js/drafts.js). */
+  function draftsDoor(show) {
+    const doors = document.querySelector('nav.games');
+    let door = document.getElementById('drafts-door');
+    if (!doors || !show) {
+      if (door) door.remove();
+      return;
+    }
+    if (door) return;
+    door = document.createElement('a');
+    door.id = 'drafts-door';
+    door.className = 'game-card';
+    door.href = 'drafts.html';
+    door.innerHTML = '<h2>تَجَارِبُ</h2><svg class="art" viewBox="0 0 400 400" aria-hidden="true"><rect width="400" height="400" fill="#F6EBDA"/>'
+      + '<rect x="92" y="74" width="216" height="252" rx="14" fill="#FFFDF7" stroke="#2B1F16" stroke-width="6" stroke-dasharray="18 14"/>'
+      + '<g stroke="#2B1F16" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M178 122 H222 M186 122 V176 L140 262 Q130 286 156 286 H244 Q270 286 260 262 L214 176 V122" fill="#FFFDF7"/><path d="M158 232 H242 L258 264 Q264 280 244 280 H156 Q136 280 142 264 Z" fill="#7CC6B5" stroke="none"/><path d="M186 122 V176 L140 262 Q130 286 156 286 H244 Q270 286 260 262 L214 176 V122" fill="none"/></g>'
+      + '<circle cx="186" cy="252" r="8" fill="#FFFDF7"/><circle cx="214" cy="262" r="5" fill="#FFFDF7"/><circle cx="204" cy="206" r="6" fill="#7CC6B5"/><circle cx="196" cy="160" r="4" fill="#7CC6B5"/></svg>';
+    doors.append(door);
+  }
+
   /* The optional sign-in button at the top of the home page, and its panel. */
   function build(root) {
     const button = document.createElement('button');
@@ -210,6 +234,7 @@ const account = (() => {
         button.innerHTML = `<span>${escape(s.name || s.email)}</span>`;
         const admin = await isAdminEmail(s.email);
         adminLink.hidden = !admin;
+        draftsDoor(admin || LOCAL);
         panel.innerHTML = `${s.name ? `<p class="account-name">${escape(s.name)}</p>` : ''}
           <p class="account-note" dir="ltr">${escape(s.email)}</p>
           ${admin ? '<a class="button" href="admin.html">صَفْحَةُ الْمُشْرِفِ</a>' : ''}
@@ -217,6 +242,7 @@ const account = (() => {
         return;
       }
       adminLink.hidden = true;
+      draftsDoor(LOCAL);
       button.innerHTML = '<span>تَسْجِيلُ الدُّخُولِ</span><small>اِخْتِيَارِيٌّ</small>';
       panel.innerHTML = `<p class="account-note">التَّطْبِيقُ يَعْمَلُ كَامِلًا دُونَ تَسْجِيلٍ.</p>
         <form class="account-form">

@@ -24,7 +24,10 @@
    by tools/make-story-quran.py from the Quran.com API, are shown in the
    Mushaf font with the ayah's number and the surah's name under it, and are
    timed as the reciter times an ayah (recite.js). Its clip is a reciter's,
-   not the parents'. */
+   not the parents'.
+
+   Opened from the journey's shelf (story.html?s=<id>&from=journey), the
+   story's end, its logo and its ✕ lead back to the journey. */
 const story = (() => {
   const SWIPE = 60; // px a finger must travel across the page to turn it
   const HINT_AFTER = 700; // ms after a page ends before the next arrow breathes
@@ -32,6 +35,9 @@ const story = (() => {
   const root = $('story');
   const el = {picture: $('picture'), text: $('text'), prev: $('prev'), next: $('next'), again: $('again'), dots: $('dots'), book: $('book'), sound: $('sound')};
   const LABELS = {listen: 'اِسْتَمِعْ', pause: 'تَوَقَّفْ', play: 'تَابِعْ'};
+  /* where the story's end leads: the shelf of stories, or the journey it was opened from */
+  const shelf = new URLSearchParams(location.search).get('from') === 'journey' ? 'journey.html' : 'stories.html';
+  if (shelf !== 'stories.html') for (const link of [document.querySelector('a[href="stories.html"]'), $('exit')]) if (link) link.href = shelf;
 
   let book = null;
   let at = 0; // 0 is the title page; 1 … n are the pages
@@ -205,7 +211,7 @@ const story = (() => {
   const turn = (step) => {
     wake();
     if (step > 0 && at === last()) {
-      location.href = 'stories.html';
+      location.href = shelf;
       return;
     }
     show(at + step);
@@ -267,7 +273,7 @@ const story = (() => {
     /* The next pictures are fetched ahead, so a page turns without a wait. */
     book.pages.forEach((p) => { const img = new Image(); img.src = p.picture; });
     show(0);
-  }).catch(() => { location.href = 'stories.html'; });
+  }).catch(() => { location.href = shelf; });
 
   /* For testing by hand on the family's own computer. */
   const hook = {show: show, at: () => at, words: () => words.map((w) => w.classList.contains('ink')), heard: () => heard};

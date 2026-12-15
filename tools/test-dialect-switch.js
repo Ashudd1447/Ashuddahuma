@@ -29,12 +29,12 @@ const args = process.argv.slice(2);
 const at = args.indexOf('--base');
 const base = at < 0 ? 'http://localhost:5000' : args[at + 1];
 
-const PAGES = ['', 'arabic.html', 'read.html', 'reading.html', 'path.html', 'shake.html', 'shake.html?game=build', 'where.html', 'fatihah.html',
+const PAGES = ['', 'arabic.html', 'read.html', 'reading.html', 'path.html', 'shake.html', 'shake.html?game=build', 'journey.html', 'where.html', 'fatihah.html',
   'sounds.html', 'listen.html', 'places.html', 'scene.html', 'time.html', 'order.html', 'stories.html', 'story.html?s=zamzam',
   'salah.html', 'wudu.html', 'prayers.html', 'qibla.html', 'pray.html',
   'numbers.html', 'match.html?d=ar', 'match.html?d=en', 'sheet.html?g=count', 'sheet.html?g=shadow',
   'think.html', 'circles.html', 'collect.html', 'lab.html', 'light.html', 'balance.html', 'boat.html', 'sports.html', 'archery.html',
-  'games.html', 'blocks.html', 'clock.html', 'mazes.html', 'typing.html', 'drive.html', 'making.html', 'build.html', 'factory.html', 'credits.html'];
+  'games.html', 'blocks.html', 'clock.html', 'mazes.html', 'typing.html', 'drive.html', 'making.html', 'build.html', 'factory.html', 'credits.html', 'drafts.html', 'workshop.html', 'fold.html'];
 
 const LOOK = `(async () => {
   const shown = (el) => Boolean(el) && !el.hidden && getComputedStyle(el).display !== 'none';

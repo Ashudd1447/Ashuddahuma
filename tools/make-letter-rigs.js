@@ -3,7 +3,8 @@
    decided about each of its handshakes (js/shake-derive.js, with the
    letters of js/shake-special.js), in units of the letter size. The page
    then only draws; it never works a handshake out on the child's tablet.
-   The games' words are worked out in reading order as well.
+   The games' words are worked out in reading order as well, and so are the
+   words the journey (journey.html, js/journey-data.js) plays these games on.
    Never edit the file by hand: change the words or the rules and run this.
 
      node tools/make-letter-rigs.js [proof folder] [--base http://localhost:5000] [--only family,family]
@@ -14,7 +15,9 @@
    and a sheet of pictures per family is written there: for each handshake,
    the two letters as they change, with their hands out, shaking, and
    joined. Look at the sheets before trusting a change. --only works out
-   the named families only and keeps the others' rigs as the file has them. */
+   the named families only and keeps the others' rigs as the file has them
+   (--only journey: every family kept, and only a new word of the journey
+   worked out). */
 const fs = require('fs');
 const path = require('path');
 const { open } = require('./browser.js');
@@ -71,6 +74,17 @@ const PLAY = `async (f, i, cell) => {
   const builds = await page.eval('shakeGame.lists.build.length');
   for (let i = 0; i < builds; i++) {
     const sceneJs = `shakeGame.inOrder(shakeGame.lists.build[${i}])`;
+    const key = await page.eval(`shakeGame.key(${sceneJs})`);
+    if (rigs[key]) continue;
+    if (only.length && kept[key]) { rigs[key] = kept[key]; continue; }
+    rigs[key] = JSON.parse(await page.eval(`shakeGame.rigOf(${sceneJs}).then((r) => JSON.stringify(r))`));
+    made++;
+  }
+  /* the journey (journey.html) plays these games too, on its own words: each of them in reading order */
+  const { JOURNEY_PLACES } = require(path.join(root, 'public/js/journey-data.js'));
+  const theirs = [...new Set(JOURNEY_PLACES.flatMap((p) => p.stops.flatMap((st) => [...(st.watch || []), ...(st.who || []).map((q) => q.word), ...(st.build || [])])))];
+  for (const word of theirs) {
+    const sceneJs = `shakeGame.inOrder({ word: ${JSON.stringify(word)} })`;
     const key = await page.eval(`shakeGame.key(${sceneJs})`);
     if (rigs[key]) continue;
     if (only.length && kept[key]) { rigs[key] = kept[key]; continue; }

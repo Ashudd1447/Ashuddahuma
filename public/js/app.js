@@ -247,6 +247,7 @@ function buildExit() {
     listen: 'sounds.html', places: 'sounds.html', scene: 'sounds.html',
     order: 'time.html',
     puzzle: 'think.html',
+    fold: 'drafts.html', journey: 'drafts.html', workshop: 'drafts.html',
     story: 'stories.html',
   }[page] || '/';
   link.setAttribute('aria-label', 'خُرُوجٌ');

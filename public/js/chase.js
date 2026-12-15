@@ -41,6 +41,10 @@ const chase = (() => {
      about thirty lanes ahead of the car. */
   const STAR = { r: 0.12, up: 0.05 };
   const ROOF = 0.7; // the tallest a car stands, in lanes
+  /* The journey's gates: a frame over the road a little past the stop line,
+     a sign hanging over each lane and a striped bar across each lane under
+     it. Heights and widths in lanes. */
+  const GATE = { ahead: 1.6, post: 1.74, beam: 1.52, sign: { w: 0.86, h: 0.64, y: 0.82 }, bar: 0.44 };
   /* The side street: half its width where it runs straight, the walk on each
      side of it, and how far past the stopped car's nose the place stands. */
   const SIDE = { half: 0.8, walk: 0.75, door: 3.4 };
@@ -553,6 +557,90 @@ const chase = (() => {
     ctx.globalAlpha = 1;
   }
 
+  /* A row of the journey's gates. Each sign carries what the journey gave it
+     (a letter, a sound, a word), set in the site's own face and sized to
+     fit its board. The bar of the lane he answered right lifts; one he
+     tried wrongly shakes, and its sign fades and stays. */
+  function standGate(stop, p) {
+    const z = p - camP;
+    if (z < nearZ * 0.5 || z > HAZE.to) return;
+    const s = f / z;
+    const ground = horizon + h * s;
+    const seen = clamp((HAZE.to - z) / 12, 0, 1) * (1 - haze(z) * 0.85);
+    const X = (x) => mid + (x - camX) * s;
+    const up = (y) => ground - y * s;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1, s * 0.022);
+    ctx.strokeStyle = INK;
+    ctx.globalAlpha = seen;
+    ctx.fillStyle = '#7C8188';
+    for (const x of [-GATE.post, GATE.post]) {
+      rounded(X(x) - s * 0.07, up(GATE.beam), s * 0.14, GATE.beam * s, s * 0.03);
+      ctx.fill();
+      ctx.stroke();
+    }
+    rounded(X(-GATE.post) - s * 0.1, up(GATE.beam + 0.16), GATE.post * 2 * s + s * 0.2, s * 0.16, s * 0.05);
+    ctx.fill();
+    ctx.stroke();
+    LANES.forEach((x, i) => {
+      const wrong = stop.wrong && stop.wrong[i] !== undefined;
+      const since = wrong ? trip.t - stop.wrong[i] : 9;
+      const shake = since < 0.5 ? Math.sin(since * 44) * 0.05 * (1 - since / 0.5) : 0;
+      const open = stop.state === 'done' && stop.lane === i;
+      const sw = GATE.sign.w * s;
+      const sh = GATE.sign.h * s;
+      const sx = X(x + shake) - sw / 2;
+      const sy = up(GATE.sign.y + GATE.sign.h);
+      // The bar across the lane, on its post at the lane's right edge.
+      ctx.globalAlpha = seen;
+      ctx.fillStyle = '#5B5F66';
+      rounded(X(x + 0.45) - s * 0.05, up(GATE.bar + 0.08), s * 0.1, (GATE.bar + 0.08) * s, s * 0.02);
+      ctx.fill();
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(X(x + 0.45), up(GATE.bar));
+      ctx.rotate((open ? Math.min(1, stop.clock / 0.5) * 1.38 : 0) + shake * 1.6);
+      const long = 0.92 * s;
+      const thick = 0.075 * s;
+      ctx.fillStyle = '#D93A2B';
+      rounded(-long, -thick / 2, long, thick, thick * 0.4);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      for (let k = 1; k < 6; k += 2) ctx.fillRect(-long + (k * long) / 6, -thick / 2, long / 6, thick);
+      rounded(-long, -thick / 2, long, thick, thick * 0.4);
+      ctx.stroke();
+      ctx.restore();
+      // The sign, hung from the beam.
+      ctx.globalAlpha = seen * (wrong ? 0.38 : 1);
+      ctx.fillStyle = '#7C8188';
+      for (const dx of [-0.26, 0.26]) ctx.fillRect(X(x + shake + dx) - s * 0.012, up(GATE.beam), s * 0.024, (GATE.beam - GATE.sign.y - GATE.sign.h) * s + 1);
+      ctx.fillStyle = open ? '#E3F4E7' : '#FFFDF6';
+      rounded(sx, sy, sw, sh, s * 0.08);
+      ctx.fill();
+      ctx.strokeStyle = open ? '#2F7A4A' : INK;
+      ctx.lineWidth = Math.max(1, s * (open ? 0.04 : 0.028));
+      ctx.stroke();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = Math.max(1, s * 0.022);
+      const text = stop.signs[i] || '';
+      let px = sh * 0.62;
+      ctx.font = `700 ${px}px "Noto Naskh Arabic", serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.direction = 'rtl';
+      let m = ctx.measureText(text);
+      const fit = Math.min(1, (sw * 0.84) / Math.max(1, m.width), (sh * 0.8) / Math.max(1, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent));
+      if (fit < 1) {
+        px *= fit;
+        ctx.font = `700 ${px}px "Noto Naskh Arabic", serif`;
+        m = ctx.measureText(text);
+      }
+      ctx.fillStyle = open ? '#2F7A4A' : INK;
+      ctx.fillText(text, X(x + shake), sy + sh / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+    });
+    ctx.globalAlpha = 1;
+  }
+
   /* The grandmother comes out of the door at the middle of her house and
      walks to the car, to stand beside its nose and wave. */
   function grandmother() {
@@ -590,6 +678,7 @@ const chase = (() => {
     for (const stop of trip.stops) {
       const p = along(stop.y);
       if (stop.kind === 'light' && seen(p + LIGHT.ahead)) things.push({ p: p + LIGHT.ahead, light: stop });
+      if (stop.kind === 'gate' && seen(p + GATE.ahead)) things.push({ p: p + GATE.ahead, gate: stop });
       for (const walker of stop.people) things.push({ p: p + walker.at, walker });
     }
     for (const star of trip.pickups) {
@@ -622,6 +711,8 @@ const chase = (() => {
         rearCar(thing.car, mid + (thing.car.x - camX) * s, horizon + h * s, s, haze(z));
       } else if (thing.star) {
         standStar(thing.star, thing.p);
+      } else if (thing.gate) {
+        standGate(thing.gate, thing.p);
       } else if (thing.light) {
         ctx.globalAlpha = 1 - haze(z);
         for (const half of [-1, 1]) drawLight(mid + (half * LIGHT.at - camX) * s, horizon + h * s, (s / lane) * LIGHT.size, lamp(thing.light));

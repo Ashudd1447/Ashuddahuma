@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>طَيُّ الْوَرَقِ</title>
+<link rel="icon" href="images/logo.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="أَشُدَّهُمَا">
+<meta name="theme-color" content="#FEF9EF">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/sheets.css">
+<link rel="stylesheet" href="css/fold.css">
+<script src="js/account.js"></script>
+<script src="js/drafts.js"></script>
+</head>
+<body class="sheet-page fold-page" data-hub="workshop">
+<div class="sheet fold" id="fold" data-hub="workshop" data-view="list">
+  <header class="sheet-head">
+    <a id="home" href="drafts.html" aria-label="تَجَارِبُ"><img class="logo" src="images/logo.webp" alt=""></a>
+    <button class="sheet-line" id="line" type="button"></button>
+  </header>
+
+  <!-- The crafts, each a drawing of it finished; one opens when the one before is made -->
+  <section class="fold-list" id="list">
+    <nav class="games sheet-cards fold-cards" id="cards"></nav>
+  </section>
+
+  <!-- The stage: a quiet niche, the paper in 3D, the guides over it -->
+  <main class="fold-stage" id="stage">
+    <div class="fold-backdrop" aria-hidden="true"></div>
+    <svg class="fold-arch" viewBox="0 0 600 760" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <defs>
+        <radialGradient id="fold-light" cx="50%" cy="62%" r="62%"><stop offset="0" stop-color="#FFFDF8"/><stop offset=".7" stop-color="#F6EFE3"/><stop offset="1" stop-color="#EEE4D3"/></radialGradient>
+        <pattern id="fold-stars" width="56" height="56" patternUnits="userSpaceOnUse">
+          <g fill="none" stroke="#D9C7A6" stroke-width="1.1" stroke-linejoin="round">
+            <path d="M28 10L33.2 22.8L46 28L33.2 33.2L28 46L22.8 33.2L10 28L22.8 22.8Z"/>
+            <rect x="17" y="17" width="22" height="22" transform="rotate(45 28 28)"/>
+            <path d="M0 0L6 6M56 0L50 6M0 56L6 50M56 56L50 50"/>
+          </g>
+        </pattern>
+        <clipPath id="fold-niche"><path d="M60 760V330C60 190 170 96 300 36C430 96 540 190 540 330V760Z"/></clipPath>
+      </defs>
+      <path d="M60 760V330C60 190 170 96 300 36C430 96 540 190 540 330V760Z" fill="url(#fold-light)"/>
+      <rect width="600" height="760" fill="url(#fold-stars)" opacity=".45" clip-path="url(#fold-niche)"/>
+      <path d="M60 760V330C60 190 170 96 300 36C430 96 540 190 540 330V760" fill="none" stroke="#C9A24E" stroke-opacity=".55" stroke-width="2.2"/>
+      <path d="M78 760V334C78 202 180 114 300 58C420 114 522 202 522 334V760" fill="none" stroke="#C9A24E" stroke-opacity=".3" stroke-width="1.2"/>
+      <path d="M300 22l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#C9A24E" fill-opacity=".6"/>
+    </svg>
+    <p class="fold-adult" id="adult" hidden>لِلْكَبِيرِ</p>
+
+    <section class="fold-panel fold-intro" id="intro">
+      <h1 class="fold-name" id="intro-name"></h1>
+      <p class="fold-note" id="intro-adult"><span class="fold-note-for">لِلْوَالِدَيْنِ</span>يَصْنَعُهَا الطِّفْلُ وَأَحَدُ وَالِدَيْهِ بِجَانِبِهِ، وَالْكَبِيرُ يَصْنَعُ الْمُرَبَّعَ.</p>
+      <button class="go" id="begin" type="button" aria-label="اِبْدَأْ"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 9L40 24L17 39z" fill="currentColor"/></svg></button>
+    </section>
+
+    <section class="fold-panel fold-end" id="end">
+      <h1 class="fold-name" id="end-name"></h1>
+      <button class="fold-made" id="made" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>اِنْتَهَيْتُ</span></button>
+      <div class="sheet-crown fold-praise" id="praise" hidden>
+        <svg class="sheet-khatim" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2L64.1 16.1L83.9 16.1L83.9 35.9L98 50L83.9 64.1L83.9 83.9L64.1 83.9L50 98L35.9 83.9L16.1 83.9L16.1 64.1L2 50L16.1 35.9L16.1 16.1L35.9 16.1Z"/></svg>
+        <p class="sheet-praise">أحسنت</p>
+      </div>
+      <div class="sheet-buttons fold-after" id="after" hidden>
+        <button class="round" id="to-list" type="button" aria-label="الْقَائِمَةُ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button>
+        <button class="round sheet-go" id="to-next" type="button" aria-label="التَّالِي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="sheet-nav fold-nav" id="nav">
+    <button class="nav-btn" id="prev" type="button" aria-label="السَّابِقُ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="sheet-marks" id="marks" aria-hidden="true"></div>
+    <button class="nav-btn" id="replay" type="button" aria-label="مِنْ جَدِيدٍ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="nav-btn nav-next" id="next" type="button" aria-label="التَّالِي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </nav>
+</div>
+<script src="js/app.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/fold-engine.js"></script>
+<script src="js/fold-models.js"></script>
+<script src="js/fold-view.js"></script>
+<script src="js/fold.js"></script>
+</body>
+</html>

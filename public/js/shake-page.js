@@ -41,10 +41,15 @@
    {v: 1, build, who, find, seen, track: {did, level, at}} (did: the rungs
    finished; level and at: the rung and the round he stands at).
 
+   What happens inside a round (a word watched, build the word, which
+   letter is this, where is the letter) is js/letter-games.js, which the
+   journey (journey.js) plays too; here is what is around it: the map, the
+   ladder, the lines, the praise and what is saved.
+
    What was decided about each handshake comes from shapes/rigs.json
    (tools/make-letter-rigs.js). A word the file does not hold is worked out
-   here by shake-derive.js, loaded only then; ?live in the address works
-   every word out here, to try a change before the tool is run.
+   in the page by shake-derive.js, loaded only then; ?live in the address
+   works every word out in the page, to try a change before the tool is run.
    shake.html?game=build&at=12 opens a game at a round, and
    shake.html?game=track&at=3 the ladder at a rung (for a review).
 
@@ -54,20 +59,28 @@
    play of the round), spots() (where the letters of find the letter are),
    cut() (its words that do not fit their cards) and praised. */
 'use strict';
-(() => {
-  const ink = window.shakeInk, families = SHAKE_FAMILIES, COLORS = window.shake.COLORS;
+/* An older saved page does not load letter-games.js (a device may open its saved shake.html while this file
+   comes from the network): it is brought first, and the page begins then. */
+((begin) => {
+  if (window.letterGames) { begin(); return; }
+  const script = document.createElement('script');
+  script.src = 'js/letter-games.js';
+  script.onload = begin;
+  document.head.append(script);
+})(() => {
+  const ink = window.shakeInk, families = SHAKE_FAMILIES, COLORS = window.shake.COLORS, G = window.letterGames;
+  const { scene, inOrder, key, shapeOf, asks } = G;
   const $ = (id) => document.getElementById(id);
   const live = new URLSearchParams(location.search).has('live');
-  const SHELF = { line: 0.56, size: 0.23, shelf: 0.9 };       // the stage of a game with a shelf: the line higher, the letters smaller
-  const INK = '#4A3424', PALE = '#C9BBA6';
-  let stage = null, rigs = {}, mode = 'lesson', fam = 0, level = 0, run = [], at = 0, playing = 0, deriveLoaded = null, spots = [], cards = [];
+  const PALE = '#C9BBA6';
+  let mode = 'lesson', fam = 0, level = 0, run = [], at = 0;
   /* What to do, in words: shown at the top of each game and said once as the game begins; a tap on it says it
      again (the father, 2026-12-12: the game "has no instruction at all", and marks alone "are not universally
      understood"). The two new lines are drafts, with a card each on the Record page. */
   const LINES = {
     build: { text: 'رَكِّبِ الْكَلِمَةَ', clip: 'build-word' },
     who: { text: 'أَيُّ حَرْفٍ هَذَا؟', clip: 'shake-who' },
-    find: { text: 'اِلْمَسْ هَذَا الْحَرْفَ فِي كُلِّ كَلِمَةٍ', clip: 'shake-find' },
+    find: { text: 'اِلْمِسْ هَذَا الْحَرْفَ فِي كُلِّ كَلِمَةٍ', clip: 'shake-find' },
   };
   const told = new Set();                 // the lines already said in this run of rounds
   const tell = (kind) => { if (told.has(kind)) return Promise.resolve(); told.add(kind); return say(LINES[kind].clip); };
@@ -88,59 +101,10 @@
   const buzz = () => { if (!fast()) sound.wrong(); };
   const hush = () => sound.stop();
   const ahead = (clips) => { if (!fast()) sound.preload(clips.filter(Boolean)); };      // fetched and decoded before they are wanted
-  const nameOf = (letter) => (SHAKE_NAMES[letter] ? `name-${SHAKE_NAMES[letter]}` : null);
-  const picture = (w) => { if (w.pic) $('pic').src = w.pic; };
-  const card = (w) => { if (w.pic) $('card').classList.add('on'); };
 
-  const scene = (w) => ({ word: w.word, order: w.order || ink.units(w.word).map((_, i) => i), then: w.then, final: w.final });
-  const inOrder = (w) => ({ word: w.word, order: ink.units(w.word).map((_, i) => i), then: [], final: null });
-  const key = (sc) => `${sc.word}|${sc.order.join('')}|${(sc.then || []).join('')}`;
-  /* which shape a letter has in a word: 0 alone, 1 at the start, 2 in the middle, 3 at the end of joined letters */
-  const shapeOf = (us, k) => { const r = k > 0 && ink.joins(us[k - 1], us[k]), l = k < us.length - 1 && ink.joins(us[k], us[k + 1]); return r ? (l ? 2 : 3) : (l ? 1 : 0); };
+  /* ---------- the games' rounds (worked out in letter-games.js) ---------- */
 
-  /* ---------- the games' rounds ---------- */
-
-  /* the words the app has a picture and a recording for, and of the new words (drafts, with neither yet) the one
-     the father took as his example */
-  const ASKED = ['سَهْم'];
-  const BUILD = [];
-  for (const f of families) for (const w of f.words) if ((!w.draft || ASKED.includes(w.word)) && !w.then.length && ink.units(w.word).length <= 5 && !BUILD.some((b) => b.word === w.word)) BUILD.push(w);
-  BUILD.sort((a, b) => ink.units(a.word).length - ink.units(b.word).length);      // the short words first, each length in the families' order
-  const BANK = BUILD.filter((w) => !w.draft).map((w) => ({ w, us: ink.units(w.word) }));
-  /* a question of who is this: the letter at place i of a word, among two letters that look like it */
-  const asks = (w, i, n) => {
-    const letter = ink.units(w.word)[i].base, others = [...SHAKE_LOOK[letter]], choices = [others[n % others.length], others[(n + 1) % others.length]];
-    choices.splice(n % 3, 0, letter);
-    return { w, i, letter, choices };
-  };
-  const WHO = [];
-  {
-    const used = new Set();
-    for (const { w, us } of BANK) {
-      let i = -1;
-      for (const want of [2, 1, 3]) { for (let k = 0; k < us.length && i < 0; k++) if (shapeOf(us, k) === want && SHAKE_LOOK[us[k].base] && !used.has(us[k].base + want)) i = k; if (i >= 0) break; }
-      if (i < 0) continue;
-      used.add(us[i].base + shapeOf(us, i));
-      WHO.push(asks(w, i, WHO.length));
-    }
-  }
-  const FIND = [];
-  if (typeof PATH_STAGES !== 'undefined') {
-    const pool = [];
-    for (const st of PATH_STAGES) for (const [clip, word] of st.words) { const us = ink.units(word); if (us.length <= 5 && !pool.some((p) => p.word === word)) pool.push({ word, clip, us, pic: `images/${pathPicture(clip)}.webp` }); }
-    /* and the lessons' own words, once one has a picture and a recording (a new word that is accepted joins by itself) */
-    for (const f of families) for (const w of f.words) { const us = ink.units(w.word); if (!w.draft && w.pic && w.clip && !w.then.length && us.length <= 5 && !pool.some((p) => p.word === w.word)) pool.push({ word: w.word, clip: w.clip, us, pic: w.pic }); }
-    pool.sort((p, q) => p.us.length - q.us.length);
-    for (const letter of Object.keys(SHAKE_NAMES)) {
-      const words = [];
-      for (const want of [1, 2, 3, 0]) {
-        const w = pool.find((p) => !words.includes(p) && p.us.some((u, k) => u.base === letter && shapeOf(p.us, k) === want));
-        if (w && words.length < 3) words.push(w);
-      }
-      for (const p of pool) if (words.length < 3 && !words.includes(p) && p.us.some((u) => u.base === letter)) words.push(p);
-      if (words.length) FIND.push({ letter, words });
-    }
-  }
+  const { build: BUILD, who: WHO, find: FIND, bank: BANK } = G.lists;
   const lists = { build: BUILD, who: WHO, find: FIND };
 
   /* ---------- the ladder's rungs ---------- */
@@ -202,24 +166,15 @@
     });
   }
 
-  function needDerive() {
-    if (!deriveLoaded) deriveLoaded = new Promise((done, fail) => {
-      const el = document.createElement('script');
-      el.src = 'js/shake-derive.js';
-      el.onload = () => { const sp = document.createElement('script'); sp.src = 'js/shake-special.js'; sp.onload = done; sp.onerror = done; document.body.append(sp); };
-      el.onerror = fail;
-      document.body.append(el);
-    });
-    return deriveLoaded;
-  }
-  async function rigOf(sc) {
-    const k = key(sc);
-    if (!live && rigs[k]) return rigs[k];
-    await needDerive();
-    window.shakeGame.derived++;
-    return (rigs[k] = window.shakeDerive.derive(sc));
-  }
-  const need = () => { if (!stage) stage = window.shake.create($('stage'), { rig: (sc) => rigs[key(sc)], chime: soft, pick: soft, wrong: buzz }); };
+  /* the games themselves, on this page's stage, picture card, choices and word cards */
+  const games = G.create({
+    els: { stage: $('stage'), card: $('card'), pic: $('pic'), choices: $('choices'), findLetter: $('find-letter'), findWords: $('find-words') },
+    live, fast, say, chime, soft, buzz, pause, ahead,
+    tell: (kind) => tell(kind),
+    done: (token) => done(token),
+    watched: (item) => { seen.add(families[item.f].id + item.w.word); keep(); },
+    chips: () => chips(),
+  });
 
   /* ---------- the map ---------- */
 
@@ -293,8 +248,7 @@
   /* where he stands: the rung he is on (all of them done: the last), and how far along it */
   const standing = () => { const n = clamp(saved.track.level, 0, LEVELS.length - 1); return { n, at: clamp(saved.track.at, 0, LEVELS[n].items.length - 1) }; };
   function home(risen) {
-    playing++;
-    if (stage) stage.stop();
+    games.halt();
     hush();
     praise(null);
     mode = 'track';
@@ -328,7 +282,7 @@
   }
   function climb(n, from) {
     mode = 'track'; level = clamp(n, 0, LEVELS.length - 1); run = LEVELS[level].items; told.clear();
-    need();
+    games.need();
     show(from || 0);
   }
   /* What he hears and sees for what he has done, climbing in his order: أحسنت for a step, مَا شَاءَ اللَّهُ for a rung,
@@ -364,20 +318,19 @@
   function open(i) {
     mode = 'lesson'; fam = i;
     run = families[i].words.map((w) => ({ kind: 'lesson', f: i, w }));
-    need();
+    games.need();
     show(0);
   }
   function game(kind, i) {
     if (kind === 'track') { if (i === undefined) home(); else climb(i, 0); return; }
     mode = kind; told.clear();
     run = kind === 'build' ? BUILD.map((w) => ({ kind, w })) : lists[kind].map((r) => ({ kind, r }));
-    if (kind !== 'find') need();
+    if (kind !== 'find') games.need();
     show(i === undefined ? saved[kind] : i);
   }
   function close() {
     if (mode === 'track' && $('view-track').hidden) { home(); return; }      // out of a rung: back to the ladder
-    playing++;
-    if (stage) stage.stop();
+    games.halt();
     hush();
     praise(null);
     $('card').classList.remove('on');
@@ -393,7 +346,6 @@
     saved.track.level = next < 0 ? LEVELS.length - 1 : next; saved.track.at = 0;
     keep();
   }
-  const note = () => { if (stage) window.shakeGame.checks.push({ error: stage.error, jumps: stage.jumps.map((j) => j.ofEmSquare), joints: stage.joints.slice() }); };
   const arrow = () => $(run[at] && run[at].kind === 'find' ? 'find-next' : 'next');
   /* a round is finished: the way on breathes; on the ladder, the praise he has earned comes first */
   async function done(token) {
@@ -406,9 +358,9 @@
        sections where no effort was made such as watching the letters join each other") */
     if (stepEnds && run[at].kind !== 'lesson') {
       await pause(650);
-      if (token !== playing) return;
+      if (!games.alive(token)) return;
       await praise(last ? (lv.landing ? 'landing' : 'rung') : 'step');
-      if (token !== playing) return;
+      if (!games.alive(token)) return;
     }
     arrow().classList.add('ready');
   }
@@ -416,18 +368,19 @@
     at = clamp(i, 0, run.length - 1);
     const item = run[at];
     view(item.kind === 'find' ? 'view-find' : 'view-play', item);
-    if (item.kind !== 'find') stage.resize();
+    if (item.kind !== 'find') games.stage.resize();
     for (const id of ['next', 'find-next']) $(id).classList.remove('ready');
     $('prev').disabled = $('find-prev').disabled = at === 0;
     $('card').classList.remove('on');
     $('choices').innerHTML = '';
     praise(null);
     hush();
-    if (stage) stage.stop();
-    const token = ++playing;
-    window.shakeGame.finished = false; window.shakeGame.checks = []; window.shakeGame.praised = null;
+    const token = games.begin();
+    window.shakeGame.finished = false; window.shakeGame.praised = null;
     if (mode === 'track') { saved.track.level = level; saved.track.at = at; keep(); }
-    ({ lesson, build, who, find })[item.kind](item, token).catch((e) => console.error(e));
+    /* the game's own line and the praise it may end on are fetched before they are wanted */
+    ahead([LINES[item.kind] && LINES[item.kind].clip, 'well-done']);
+    games[item.kind](item, token).catch((e) => console.error(e));
   }
   /* the way on: the next round; past a rung's last round, the ladder, where he is seen to have gone up */
   function onward(step) {
@@ -440,7 +393,7 @@
     show(at + step);
   }
 
-  /* ---------- a family's word, watched ---------- */
+  /* ---------- a family's words, as chips under the stage ---------- */
 
   function chips() {
     const el = $('words');
@@ -455,197 +408,6 @@
       el.append(b);
     });
   }
-  async function lesson(item, token) {
-    const f = families[item.f], w = item.w, sc = scene(w);
-    chips();
-    picture(w);
-    ahead([w.clip]);
-    await rigOf(sc);
-    if (token !== playing) return;
-    const played = await stage.play(sc);
-    note();
-    if (!played || token !== playing) return;
-    seen.add(f.id + w.word); keep();
-    card(w);
-    await say(w.clip);
-    if (token !== playing) return;
-    chips();
-    done(token);
-  }
-
-  /* ---------- build the word ---------- */
-
-  async function build(item, token) {
-    const w = item.w, sc = inOrder(w);
-    picture(w);
-    ahead([w.clip, LINES.build.clip, 'well-done']);
-    await rigOf(sc);
-    if (token !== playing) return;
-    tell('build');
-    if (!item.quick) {
-      /* his turn: each next letter waits for his finger */
-      const turned = await stage.play(sc, Object.assign({ mode: 'turn', speed: 1.15, quiet: true }, SHELF));
-      note();
-      if (!turned || token !== playing) return;
-      card(w);
-      await say(w.clip);
-      if (token !== playing) return;
-      await pause(700);
-      if (token !== playing) return;
-    } else card(w);
-    /* then the letters scatter, each back in its shape alone, and he brings them on in order */
-    const built = await stage.play(sc, Object.assign({ mode: 'build', scatter: true, speed: 1.3, quiet: true }, SHELF));
-    note();
-    if (!built || token !== playing) return;
-    chime();
-    await pause(550);
-    if (token !== playing) return;
-    await say(w.clip);
-    if (token !== playing) return;
-    done(token);
-  }
-
-  /* ---------- who is this? ---------- */
-
-  async function who(item, token) {
-    const r = item.r, sc = inOrder(r.w), box = $('choices');
-    picture(r.w);
-    ahead([r.w.clip, LINES.who.clip, ...r.choices.map(nameOf)]);
-    await rigOf(sc);
-    if (token !== playing) return;
-    stage.show(sc, { lit: r.i });
-    tell('who');
-    box.innerHTML = '';
-    let answered = false;
-    r.choices.forEach((letter) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'shake-choice'; b.textContent = letter;
-      b.onclick = async () => {
-        if (answered || token !== playing || b.disabled) return;
-        if (letter !== r.letter) {
-          b.disabled = true; b.classList.add('no');
-          buzz();
-          say(nameOf(letter));
-          return;
-        }
-        answered = true;
-        b.classList.add('yes');
-        chime();
-        await pause(550);
-        await say(nameOf(letter));
-        if (token !== playing) return;
-        /* the proof: the word built by its handshakes */
-        const proved = await stage.play(sc, { speed: 1.3 });
-        note();
-        if (!proved || token !== playing) return;
-        card(r.w);
-        await say(r.w.clip);
-        if (token !== playing) return;
-        done(token);
-      };
-      box.append(b);
-    });
-  }
-
-  /* ---------- find the letter ---------- */
-
-  /* A word drawn to fit its card, whatever its letters: read at a first size, measured, and read again smaller
-     if its ink (marks and all) would not lie inside the card with room to spare. (ثَلَّاجَة and ثُعْبَان were cut off
-     when the size was guessed from the number of letters: the father, 2026-12-11.) */
-  function fitted(w, cw, ch) {
-    const n = w.us.length;
-    let px = Math.floor(Math.min(cw / (n * 0.8 + 0.6), ch / 2.1)), out = null;
-    for (let tries = 0; tries < 4; tries++) {
-      const A = ink.analyser(px, n), letters = ink.split(A, w.us, true).letters;
-      A.forget();
-      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-      for (const L of letters) { x0 = Math.min(x0, L.x0); x1 = Math.max(x1, L.x0 + L.w); y0 = Math.min(y0, L.y0); y1 = Math.max(y1, L.y0 + L.h); }
-      out = { px, letters, x0, x1, y0, y1 };
-      const k = Math.min(cw * 0.9 / (x1 - x0), ch * 0.88 / (y1 - y0));
-      if (k >= 1) break;
-      px = Math.max(12, Math.floor(px * k * 0.97));
-    }
-    return out;
-  }
-  async function find(item, token) {
-    const r = item.r, color = COLORS[Math.max(0, FIND.indexOf(r)) % COLORS.length];
-    const head = $('find-letter'), row = $('find-words');
-    head.textContent = r.letter; head.style.color = color;
-    head.onclick = () => say(nameOf(r.letter));
-    row.innerHTML = '';
-    ahead([nameOf(r.letter), LINES.find.clip, ...r.words.map((w) => w.clip)]);
-    let left = r.words.length;
-    spots = []; cards = [];
-    const made = r.words.map((w) => {
-      const el = document.createElement('div'); el.className = 'find-card';
-      const img = document.createElement('img'); img.src = w.pic; img.alt = '';
-      const canvas = document.createElement('canvas');
-      el.append(img, canvas);
-      row.append(el);
-      return { w, el, canvas };
-    });
-    await pause(30);                                   // the cards are laid out before their words are drawn
-    if (token !== playing) return;
-    for (const c of made) {
-      const { w, canvas, el } = c, box = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-      const cw = canvas.width = Math.max(40, Math.round(box.width * dpr)), ch = canvas.height = Math.max(40, Math.round(box.height * dpr));
-      const { px, letters, x0, x1, y0, y1 } = fitted(w, cw, ch), g = canvas.getContext('2d');
-      const ox = Math.round((cw - (x1 - x0)) / 2 - x0), oy = Math.round((ch - (y1 - y0)) / 2 - y0);
-      /* the word lies whole inside its canvas, and the canvas whole inside its card, clear of the picture */
-      const outer = el.getBoundingClientRect(), pic = el.querySelector('img').getBoundingClientRect();
-      const clear = box.left >= outer.left - 1 && box.right <= outer.right + 1 && box.top >= outer.top - 1 && box.bottom <= outer.bottom + 1 && (box.right <= pic.left + 1 || box.left >= pic.right - 1 || box.bottom <= pic.top + 1 || box.top >= pic.bottom - 1);
-      cards.push({ word: w.word, fits: clear && ox + x0 >= 0 && ox + x1 <= cw && oy + y0 >= 0 && oy + y1 <= ch, px });
-      const found = letters.map(() => false), shook = letters.map(() => 0);
-      const draw = () => {
-        g.clearRect(0, 0, cw, ch);
-        const now = performance.now();
-        let moving = false;
-        letters.forEach((L, k) => {
-          const t = now - shook[k], wob = t < 400 ? Math.sin(t / 32) * px * 0.05 * (1 - t / 400) : 0;
-          if (t < 400) moving = true;
-          g.drawImage(ink.sprite(L, found[k] ? color : INK), ox + L.x0 + Math.round(wob), oy + L.y0);
-        });
-        if (moving) requestAnimationFrame(draw);
-      };
-      draw();
-      /* a point of ink inside each letter, on the screen */
-      letters.forEach((L, k) => {
-        let sx = 0, sy = 0, n = 0;
-        for (let y = 0; y < L.h; y += 2) for (let x = 0; x < L.w; x += 2) if (L.a[y * L.w + x] > 200) { sx += x; sy += y; n++; }
-        let best = [0, 0], least = 1e9;
-        for (let y = 0; y < L.h; y += 2) for (let x = 0; x < L.w; x += 2) if (L.a[y * L.w + x] > 200) { const d = Math.hypot(x - sx / n, y - sy / n); if (d < least) { least = d; best = [x, y]; } }
-        spots.push({ word: w.word, letter: w.us[k].base, want: w.us[k].base === r.letter, x: box.left + (ox + L.x0 + best[0]) * box.width / cw, y: box.top + (oy + L.y0 + best[1]) * box.height / ch, found: () => found[k] });
-      });
-      canvas.onpointerdown = (ev) => {
-        if (token !== playing) return;
-        const b = canvas.getBoundingClientRect(), x = (ev.clientX - b.left) * cw / b.width - ox, y = (ev.clientY - b.top) * ch / b.height - oy, reach = Math.round(Math.max(12 * dpr, 0.16 * px));
-        let best = -1, least = reach + 1;
-        letters.forEach((L, k) => {
-          for (let dy = -reach; dy <= reach; dy += 2) for (let dx = -reach; dx <= reach; dx += 2) {
-            const cx = Math.round(x + dx - L.x0), cy = Math.round(y + dy - L.y0), d = Math.hypot(dx, dy);
-            if (d < least && cx >= 0 && cy >= 0 && cx < L.w && cy < L.h && L.a[cy * L.w + cx] > 60) { least = d; best = k; }
-          }
-        });
-        if (best < 0 || found[best]) return;
-        if (w.us[best].base !== r.letter) { shook[best] = performance.now(); draw(); buzz(); return; }
-        found[best] = true;
-        draw();
-        if (!w.us.every((u, k) => u.base !== r.letter || found[k])) { soft(); return; }
-        /* the card is whole: the chime, then its word */
-        el.classList.add('done');
-        left--;
-        chime();
-        const last = !left;
-        pause(550).then(() => (token === playing ? say(w.clip) : null)).then(() => { if (last && token === playing) done(token); });
-      };
-    }
-    /* what to do (the first time), then the letter's name */
-    await pause(400);
-    if (token !== playing) return;
-    await tell('find');
-    if (token === playing) say(nameOf(r.letter));
-  }
-
   $('back').onclick = close;
   $('find-back').onclick = close;
   $('track-back').onclick = close;
@@ -663,10 +425,7 @@
   let timer = 0;
   addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (!$('view-play').hidden || !$('view-find').hidden) show(at); }, 250); });
 
-  const ready = Promise.all([
-    document.fonts.load(`700 100px "${window.shake.FONT}"`, 'أسد'),
-    live ? null : fetch('shapes/rigs.json').then((r) => (r.ok ? r.json() : null)).then((file) => { if (file && file.rigs) rigs = file.rigs; }).catch(() => {}),
-  ]).then(() => {
+  const ready = games.ready.then(() => {
     map();
     window.shakeGame.ready = true;
     const ask = new URLSearchParams(location.search), kind = ask.get('game'), n = ask.has('at') ? Number(ask.get('at')) - 1 || 0 : undefined;
@@ -674,12 +433,13 @@
   });
 
   window.shakeGame = {
-    ready: false, whenReady: ready, families, lists, levels: LEVELS, derived: 0, live, fast: false, finished: false, checks: [], praised: null,
-    open, game, climb, home, show, onward, close, key, rigOf, inOrder, scene: (w) => scene(w),
-    spots: () => spots.map((p) => ({ word: p.word, letter: p.letter, want: p.want, x: p.x, y: p.y, found: p.found() })),
-    cut: () => cards.filter((c) => !c.fits).map((c) => c.word),
-    get stage() { need(); return stage; },
+    ready: false, whenReady: ready, families, lists, levels: LEVELS, live, fast: false, finished: false, praised: null,
+    open, game, climb, home, show, onward, close, key, rigOf: games.rigOf, inOrder, scene: (w) => scene(w),
+    spots: games.spots, cut: games.cut,
+    get derived() { return games.derived; },
+    get checks() { return games.checks; },
+    get stage() { return games.stage; },
     get at() { return at; },
     get saved() { return JSON.parse(JSON.stringify(saved)); },
   };
-})();
+});

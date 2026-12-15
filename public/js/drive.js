@@ -13,7 +13,20 @@
    Two roads are in the list twice: their second copies (chase: true) are the
    same drives seen from behind the car, drawn by chase.js, and at their end
    the side street leaves the road at a slant, so that nothing has to turn.
-   The ride to the oasis is a game of its own, in desert.js. */
+   The ride to the oasis is a game of its own, in desert.js.
+   The journey (journey.html, رِحْلَةُ سَلَمَةَ) opens this page for one ride and
+   takes it back at its end: drive.html?from=journey, the ride itself kept
+   in the journey's own save (localStorage `journey`, its `ride`). A ride is
+   a trip (home to the farm, the farm to the forest, the forest to the
+   garden: the belt, the du'a, the place's own road, the arrival), or the
+   car's gates, a stop's mission on its place's road: no belt and no du'a, a
+   short quiet road with a row of three gates every so often, a sign over
+   each lane. The car stops before a row as at a red light and the voice
+   asks; he steers to a lane and presses a pedal: the right gate lifts,
+   with the soft note and what was asked said again; a wrong one shakes,
+   fades and stays down, with the soft buzzer, and he steers again. Nothing
+   is lost and nothing is timed. What comes back is whether each row was
+   right at the first try. */
 const $ = (id) => document.getElementById(id);
 
 const KEY = 'drive';
@@ -28,6 +41,30 @@ const INK = '#2B1F16';
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 
 const LANES = [-1, 0, 1];
+/* A ride of the journey, if this page was opened for one. */
+const JOURNEY = (() => {
+  if (new URLSearchParams(location.search).get('from') !== 'journey') return null;
+  try {
+    const saved = JSON.parse(localStorage.getItem('journey') || 'null');
+    return saved && saved.v === 1 && saved.ride && !saved.ride.result ? saved.ride : null;
+  } catch {
+    return null;
+  }
+})();
+/* Back to the journey, with what the ride brought (nothing, when he leaves before its end). */
+function journeyBack(result) {
+  try {
+    const saved = JSON.parse(localStorage.getItem('journey') || 'null');
+    if (saved && saved.ride && result) {
+      saved.ride.result = result;
+      localStorage.setItem('journey', JSON.stringify(saved));
+    }
+  } catch {
+    // Private browsing: the journey finds no ride and shows its place.
+  }
+  if (LOCAL) window.driveGame.back = result || null;
+  if (!(LOCAL && window.driveGame.stay)) location.replace('journey.html');
+}
 /* Speeds in lanes per second, for the roads seen from above and the roads
    seen from behind (whose picture is drawn STRETCH times longer along the
    road, so the same number covers more of it). The father found both too
@@ -67,10 +104,12 @@ const SPRITES = {
   // The desert's own, sized in desert.js.
   acacia: 1.088, atv: 0.569, boulder: 1.051, camel: 1.229, eagle: 1.598, fox: 0.685, gazelle: 0.738, rocks: 0.693, shrub: 1.153, tent: 2.046,
   well: 0.763,
+  // The journey's places, drawn by hand in the same plain way: the farm's barn, the forest's edge, the garden's gate.
+  barn: 1.143, woods: 1.2, gate: 1.143,
 };
 const SIZE = {
   'house-a': 2.7, 'house-b': 2, 'house-c': 3.1, bakery: 2.1, masjid: 3.7, tower: 4.4, palm: 3.1, tree: 2.1,
-  lamp: 1.8, cart: 1.4, felucca: 2.1, 'masjid-big': 5, 'grand-house': 3.3, grandma: 1.2,
+  lamp: 1.8, cart: 1.4, felucca: 2.1, 'masjid-big': 5, 'grand-house': 3.3, grandma: 1.2, barn: 3.6, woods: 3.9, gate: 3.3,
 };
 
 /* The roads. A stop is a red light or a crossing; a special is a building
@@ -96,7 +135,45 @@ const ROADS = [
   },
   // The ride to the oasis is a game of its own, in desert.js: a bike steered across the desert.
   { id: 'waha', name: 'الْوَاحَةُ', desert: true, goal: 'palm', goalName: 'الْوَاحَةُ', goalClip: 'place-oasis', seed: 47 },
+  // The journey's road from home to the farm, seen from behind; it is not in the list of roads.
+  {
+    id: 'farm', name: 'الْمَزْرَعَةُ', goal: 'barn', goalName: 'الْمَزْرَعَةُ', goalClip: 'place-farm', chase: true, journey: true,
+    length: 300, seed: 61, ground: '#CFE3A8', walk: '#DCC9A6',
+    left: { row: ['tree', 'house-a', 'tree', 'tree', 'cart', 'tree'] },
+    right: { row: ['tree', 'tree', 'house-c', 'tree', 'house-b', 'tree'] },
+    stops: [{ y: 118, kind: 'crossing' }, { y: 212, kind: 'light' }],
+  },
+  // ... and its roads on: from the farm to the forest, the trees thickening, and from the forest to the garden, at a town's edge.
+  {
+    id: 'forest', name: 'الْغَابَةُ', goal: 'woods', goalName: 'الْغَابَةُ', goalClip: 'place-forest', chase: true, journey: true,
+    length: 280, seed: 67, ground: '#BEDD9C', walk: '#D6C7A2',
+    left: { row: ['tree', 'tree', 'cart', 'tree', 'tree', 'tree'] },
+    right: { row: ['tree', 'house-b', 'tree', 'tree', 'tree', 'tree'] },
+    stops: [{ y: 96, kind: 'light' }, { y: 196, kind: 'crossing' }],
+  },
+  {
+    id: 'garden', name: 'الْحَدِيقَةُ', goal: 'gate', goalName: 'الْحَدِيقَةُ', goalClip: 'place-garden', chase: true, journey: true,
+    length: 290, seed: 71, ground: '#CDE7AE', walk: '#E2D6B8',
+    left: { row: ['house-a', 'tree', 'palm', 'house-c', 'tree', 'bakery'] },
+    right: { row: ['tree', 'house-b', 'tree', 'palm', 'house-a', 'tree'] },
+    stops: [{ y: 104, kind: 'crossing' }, { y: 204, kind: 'light' }],
+  },
 ];
+/* The car's gates: the journey's road, short and quiet, with a row of gates for each question. */
+const GATES = { first: 34, apart: 26, after: 62 };
+/* The line over a gates ride, shown or hidden. An older saved page has no such button (a device may open its
+   saved drive.html while this file comes from the network), and every drive must still start there. */
+function gateLine(shown) {
+  const line = $('gate-line');
+  if (line) line.hidden = !shown;
+}
+function gatesRoad(ride) {
+  const base = ROADS.find((item) => item.id === ride.road && item.journey) || ROADS.find((item) => item.journey);
+  return {
+    ...base, id: `${base.id}-gates`, quiet: true, length: GATES.first + (ride.rows.length - 1) * GATES.apart + GATES.after,
+    stops: ride.rows.map((row, i) => ({ y: GATES.first + i * GATES.apart, kind: 'gate', ask: row.ask, alt: row.alt, signs: row.signs, right: row.right })),
+  };
+}
 
 /* Each street is also offered seen from behind the car: the same drive with
    the same rules, drawn by chase.js, its card right after the original's.
@@ -308,7 +385,7 @@ const pedals = new Set();
 const pedalDown = () => pedals.size > 0 || keys.gas;
 
 tripView.addEventListener('pointerdown', (event) => {
-  if (event.target.closest('[data-pedal]') || tilting() || finger.id !== null) return;
+  if (event.target.closest('[data-pedal]') || event.target.closest('.jr-gateline') || tilting() || finger.id !== null) return;
   finger.id = event.pointerId;
   finger.x = event.clientX;
   try {
@@ -902,8 +979,9 @@ function startTrip(deal = Math.floor(performance.now() % 1000)) {
     l: road.chase ? CAR.l / chase.STRETCH : CAR.l, was: 0, slip: road.chase ? slipOf(road) : null,
     phase: 'drive', angle: 0, out: 0, parked: false, done: false,
     earned: 0, streak: 0, picked: -9, bumped: -9, random, signal: 0, lit: false,
-    cars: seedTraffic(road, random), lines: seedPickups(road, random),
+    cars: road.quiet ? [] : seedTraffic(road, random), lines: road.quiet ? [] : seedPickups(road, random),
     stops: road.stops.map((stop) => ({ ...stop, state: 'open', clock: 0, waited: 0, people: [] })),
+    gates: road.stops.filter((stop) => stop.kind === 'gate').map(() => null), // each row of gates: right at the first try, or not
     scenery: [], shown: -1,
   };
   if (!road.desert) trip.pickups = trip.lines.flatMap((line) => line.stars);
@@ -919,6 +997,7 @@ function startTrip(deal = Math.floor(performance.now() % 1000)) {
   tilt.latched = null;
   tilt.level = 0;
   $('zikr').hidden = true;
+  gateLine(false);
   show('trip');
   // Birds in town, wind over the water by the river, an eagle and small birds in the desert.
   trip.ambience = road.desert ? 'desert' : road.left.river ? 'river' : 'town';
@@ -942,7 +1021,7 @@ const behind = (gap, leadSpeed) => {
 };
 
 /* True while a stop holds the road. */
-const blocks = (stop) => stop.state === 'red' || stop.state === 'walk';
+const blocks = (stop) => stop.state === 'red' || stop.state === 'walk' || stop.state === 'ask';
 
 function stopLimit(front, laneIndex = -1) {
   let limit = Infinity;
@@ -961,7 +1040,79 @@ function stopLimit(front, laneIndex = -1) {
   return limit;
 }
 
+/* A row of gates. It holds the road from a little way off, so the car comes
+   to it gently; once the car has stopped before it the voice asks, and a
+   press of a pedal (a new press: one held from before does not count)
+   answers with the lane the car is in. */
+const nearestLane = () => LANES.reduce((best, x, i) => (Math.abs(trip.x - x) < Math.abs(trip.x - LANES[best]) ? i : best), 0);
+/* What a row asks, said: its recording, or, for a new word whose recording is not made yet, its pieces one after another. */
+function gateSay(stop) {
+  const mine = trip;
+  return sound.buffer(stop.ask).then((there) => {
+    if (trip !== mine) return null;
+    if (there || !stop.alt) return sound.play(stop.ask);
+    return stop.alt.reduce((before, clip) => before.then(() => (trip === mine ? sound.play(clip) : null)), Promise.resolve());
+  });
+}
+function gateAsk(stop, again) {
+  const ride = JOURNEY || {};
+  const line = ride.line && ride.line.clip;
+  const mine = stop;
+  const first = !again && !trip.asked;
+  trip.asked = true;
+  // The line of instruction before the first question, and whenever he asks for it again.
+  ((first || again === 'line') && line ? within(sound.play(line), 6000) : Promise.resolve()).then(() => {
+    if (trip && trip.stops.includes(mine) && mine.state === 'ask') gateSay(stop);
+  });
+}
+function updateGate(stop, dt) {
+  const front = trip.y + trip.l / 2;
+  const away = stop.y - front;
+  stop.clock += dt;
+  if (stop.state === 'open' && away > 0 && away < Math.max(16, trip.v * 2.2)) {
+    stop.state = 'ask';
+    stop.clock = 0;
+    stop.wrong = {};
+    stop.tries = 0;
+    stop.armed = false;
+    stop.asked = false;
+  }
+  if (stop.state !== 'ask') return;
+  const stopped = trip.v < 0.15 && away < 1.8;
+  if (!stopped) return;
+  if (!stop.asked) {
+    stop.asked = true;
+    trip.gate = stop;
+    gateLine(true);
+    gateAsk(stop);
+  }
+  const down = pedalDown();
+  if (!down) stop.armed = true;
+  if (!down || !stop.armed) return;
+  stop.armed = false;
+  const laneIndex = nearestLane();
+  if (stop.wrong[laneIndex] !== undefined) return; // a gate that has shaken once stays down: he steers to another
+  if (laneIndex !== stop.right) {
+    stop.wrong[laneIndex] = trip.t;
+    stop.tries += 1;
+    sound.wrong();
+    return;
+  }
+  trip.gates[trip.stops.filter((item) => item.kind === 'gate').indexOf(stop)] = stop.tries === 0;
+  stop.state = 'done';
+  stop.clock = 0;
+  stop.lane = laneIndex;
+  trip.gate = null;
+  gateLine(false);
+  beep('tone', 1047, 0, 0.16, 0.055); // the soft note: one right thing
+  gateSay(stop); // what he chose, said once more as the gate lifts
+}
+
 function updateStop(stop, dt) {
+  if (stop.kind === 'gate') {
+    updateGate(stop, dt);
+    return;
+  }
   const front = trip.y + trip.l / 2;
   const away = stop.y - front;
   stop.clock += dt;
@@ -1024,7 +1175,7 @@ function driveOn(dt, steer) {
     limit = Math.min(limit, behind(car.y - car.l / 2 - front, car.v));
   }
   // Held: stopped at a red light or a crossing, or behind a car that is.
-  trip.held = limit < 0.4 && trip.stops.some((stop) => blocks(stop) && stop.y > front - 0.3 && stop.y - front < 12);
+  trip.held = limit < 0.4 && trip.stops.some((stop) => blocks(stop) && stop.kind !== 'gate' && stop.y > front - 0.3 && stop.y - front < 12);
   let turn = steer;
   if (ending) {
     // It waits for a gap rather than push into a car on its right.
@@ -1046,6 +1197,9 @@ function driveOn(dt, steer) {
   const edge = 1.5 - CAR.w / 2 - 0.05;
   const rate = trip.chase ? STEER.rate.behind : STEER.rate.above;
   trip.x = clamp(trip.x + turn * rate * (0.45 + (0.55 * trip.v) / speed.max) * dt, -edge, edge);
+  // Through a gate that has lifted the car keeps to its lane: the gates beside it are still down.
+  const through = trip.stops.find((stop) => stop.kind === 'gate' && stop.state === 'done' && front > stop.y - 2.2 && trip.y - trip.l / 2 < stop.y + 1.2);
+  if (through) trip.x += (LANES[through.lane] - trip.x) * Math.min(1, dt * 9);
   trip.yaw += (turn * 0.2 * Math.min(1, trip.v / 3 + 0.25) - trip.yaw) * (1 - Math.exp(-dt / 0.08));
   if (ending && trip.y >= turnAt - 0.03 && Math.abs(1 - trip.x) <= 0.12) {
     trip.phase = 'turn';
@@ -1307,6 +1461,27 @@ async function arrive(starX, starY) {
   trip.parked = true;
   trip.done = true;
   trip.signal = 0;
+  if (JOURNEY && JOURNEY.kind === 'gates') {
+    // The mission is done: أحسنت, when the stop's mission ends here, and back to the journey.
+    save();
+    $('arrived-name').textContent = 'أحسنت';
+    $('arrived-name').hidden = !JOURNEY.praise;
+    document.querySelector('.arrived-text').hidden = true;
+    $('arrived-stars').hidden = true;
+    $('arrived-controls').hidden = true;
+    show('arrived');
+    if (JOURNEY.praise) {
+      sound.chime();
+      await delay(600);
+      if (trip !== mine) return;
+      await within(sound.play('well-done'), 5000);
+      if (trip !== mine) return;
+    }
+    await delay(JOURNEY.praise ? 900 : 500);
+    if (trip !== mine) return;
+    journeyBack({ first: trip.gates.map(Boolean) });
+    return;
+  }
   trip.earned += 5;
   stars += 5;
   save();
@@ -1333,6 +1508,10 @@ async function arrive(starX, starY) {
   }
   await delay(Math.max(0, 3200 - (performance.now() - began)));
   if (trip !== mine) return;
+  if (JOURNEY) {
+    journeyBack({ arrived: true });
+    return;
+  }
   $('arrived-controls').hidden = false;
 }
 
@@ -1529,10 +1708,27 @@ function showDua() {
   });
 }
 
+/* Every script of the page is in: chase.js and desert.js come after this
+   file, and a ride needs them. A ride of the journey shows its button to
+   set off as this file runs, so a quick tap, or a slow network (the offline
+   copy waits on it for up to three seconds a file), could come before them
+   and start nothing: found on 2026-12-13, when the journey's test tapped at
+   once and now and then no ride began. The tap is kept, and the ride begins
+   when they are in. */
+const scriptsIn = new Promise((resolve) => {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', resolve, { once: true });
+  else resolve();
+});
+let settingOff = false;
+
 $('go').addEventListener('click', async () => {
+  if (settingOff) return;
+  settingOff = true;
   duaRun += 1;
   sound.stop();
   await askMotion();
+  await scriptsIn;
+  settingOff = false;
   startTrip();
 });
 
@@ -1548,6 +1744,7 @@ function buildRoads() {
   const list = $('road-cards');
   list.innerHTML = '';
   for (const item of ROADS) {
+    if (item.journey) continue; // the journey's own road is opened only by the journey
     if (item.chase && typeof chase === 'undefined') continue; // an older saved page does not load chase.js
     const card = document.createElement('button');
     card.type = 'button';
@@ -1567,11 +1764,22 @@ $('again').addEventListener('click', () => {
 });
 // The ✕ leaves a drive for the list of roads; from the list it is a link to the games.
 $('exit').addEventListener('click', (event) => {
+  if (JOURNEY) {
+    event.preventDefault();
+    leave();
+    journeyBack(null);
+    return;
+  }
   if (view === 'roads') return;
   event.preventDefault();
   leave();
   show('roads');
 });
+if ($('gate-line')) {
+  $('gate-line').addEventListener('click', () => {
+    if (trip && trip.gate) gateAsk(trip.gate, 'line');
+  });
+}
 $('to-roads').addEventListener('click', () => {
   leave();
   show('roads');
@@ -1631,8 +1839,34 @@ askMotion();
 loadSprites();
 fetch('dua/riding.json').then((response) => response.json()).then((data) => {
   dua = data;
-  buildDua();
+  if (!(JOURNEY && JOURNEY.kind === 'gates')) buildDua();
 }).catch(() => {});
+/* A ride of the journey begins at once: a trip with the seat belt, as every
+   drive; the gates with their line of instruction and the button to set off
+   (the tap is also what lets the page speak, and on an iPad what lets it
+   feel the tablet turn). */
+if (JOURNEY) {
+  document.querySelector('.head a').href = 'journey.html';
+  $('score').hidden = JOURNEY.kind === 'gates';
+  if (JOURNEY.kind === 'gates') {
+    if (typeof sound.noSwitch === 'function') sound.noSwitch(); // the gates speak Fusha only, as the journey does
+    road = gatesRoad(JOURNEY);
+    const line = JOURNEY.line || {};
+    $('dua').innerHTML = '';
+    const words = document.createElement('p');
+    words.className = 'prompt';
+    words.textContent = line.text || '';
+    $('dua').append(words);
+    if ($('gate-line')) $('gate-line').querySelector('span').textContent = line.text || '';
+    sound.preload([line.clip, 'well-done', ...JOURNEY.rows.map((row) => row.ask)].filter(Boolean));
+    document.fonts.load('700 60px "Noto Naskh Arabic"', JOURNEY.rows.flatMap((row) => row.signs).join(''));
+    $('go').hidden = false;
+    show('dua');
+  } else {
+    road = ROADS.find((item) => item.id === JOURNEY.road) || road;
+    begin();
+  }
+}
 /* Every line the drives can say, announced as the page opens, so the page's
    dialect switch is there from the start. The seat belt's line is in
    Egyptian when its Egyptian recording is the one said (sound.caption). */
@@ -1648,5 +1882,7 @@ if (LOCAL) {
     streets: ROADS.filter((item) => !item.desert).map((item) => item.id),
     hold() { running = false; cancelAnimationFrame(raf); },
     update, draw, render, tilt, steerAngle, onOrientation, keys, pedals, startTrip, show,
+    journey: JOURNEY, back: undefined, stay: false, // stay: a test keeps the page when a journey's ride ends, and reads what it would bring back
+    get view() { return view; }, get road() { return road; },
   };
 }

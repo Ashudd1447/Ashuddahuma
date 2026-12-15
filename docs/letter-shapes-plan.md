@@ -204,7 +204,7 @@ His words: "In the game type select the letter/where is the letter, there is no 
 
 Mended the same day, as they are rules for whatever comes next too:
 
-- *Instructions in words.* Each game shows what to do at its top, as a button with a speaker that says it again, and says it once as the game begins: `رَكِّبِ الْكَلِمَةَ` (recorded), and two drafts with a card each on the Record page ("Letters shake hands"): `أَيُّ حَرْفٍ هَذَا؟` (file `shake-who`) and `اِلْمَسْ هَذَا الْحَرْفَ فِي كُلِّ كَلِمَةٍ` (file `shake-find`, said before the letter's name). The strip of marks at the top left is gone.
+- *Instructions in words.* Each game shows what to do at its top, as a button with a speaker that says it again, and says it once as the game begins: `رَكِّبِ الْكَلِمَةَ` (recorded), and two drafts with a card each on the Record page ("Letters shake hands"): `أَيُّ حَرْفٍ هَذَا؟` (file `shake-who`) and `اِلْمِسْ هَذَا الْحَرْفَ فِي كُلِّ كَلِمَةٍ` (file `shake-find`, said before the letter's name; first written with `اِلْمَسْ`, a vowel the dictionaries do not give for this verb, and corrected on 2026-12-12 before it was recorded). The strip of marks at the top left is gone.
 - *The arrow.* It had breathed without end since the first build: its class was `go`, and the site's stylesheet has a `.go` of the driving games that breathes forever. The class is `fwd` now, and the arrow breathes only when a round is done. (The same kind of clash as `.stars`; `.top` on the finished ladder was a third, renamed `reached`. A new class name is checked against `style.css`.)
 - *Praise for effort only.* No praise follows a step he only watched; the test expects none there.
 

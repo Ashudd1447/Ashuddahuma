@@ -204,7 +204,10 @@ async function open(url, options = {}) {
   };
   page.resize = (w, h) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: scale, mobile: touch });
   page.close = async () => {
-    try { await send('Browser.close'); } catch { /* already gone */ }
+    /* The browser may close before it answers, and an answer that never comes must not be waited for: with
+       nothing else left to do Node then ended the whole script silently, with exit code 0, and whatever was
+       to run after this page (another size, the sound check, the summary line) never ran. */
+    await Promise.race([send('Browser.close').catch(() => {}), sleep(1500)]);
     try { socket.close(); } catch { /* already closed */ }
     await sleep(200);
     try { child.kill(); } catch { /* already gone */ }
