@@ -1,0 +1,82 @@
+/* The game world (world.html): a painted place the child drives through.
+   The picture itself is a canvas (Phaser); everything written is here, over
+   it, in the site's own letters. Every name begins with wd-. */
+.wd-page{overflow:hidden;overscroll-behavior:none;background:#22402b;touch-action:none}
+.wd{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+.wd-stage{position:absolute;inset:0}
+.wd-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+
+/* loading */
+.wd-load{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#FEF9EF;transition:opacity .5s}
+.wd-load img{width:112px;height:112px}
+.wd-load i{display:block;width:min(260px,60vw);height:10px;border-radius:999px;background:#EBDCC4;overflow:hidden}
+.wd-load b{display:block;width:0;height:100%;border-radius:999px;background:#C98A45;transition:width .2s}
+.wd:not([data-state="load"]) .wd-load{opacity:0;pointer-events:none}
+
+/* the first screen */
+.wd-first{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3.5vh,30px);padding:16px;background:radial-gradient(ellipse at center,rgba(20,40,26,.10) 0,rgba(20,40,26,.55) 100%);transition:opacity .6s}
+.wd-first.wd-off{opacity:0;pointer-events:none}
+.wd-title{margin:0;color:#fff;font-size:clamp(2.6rem,min(11vh,9vw),5.4rem);line-height:1.5;text-shadow:0 3px 0 rgba(60,36,14,.55),0 8px 26px rgba(0,0,0,.45)}
+.wd-go{width:clamp(96px,min(22vh,20vw),150px);aspect-ratio:1;padding:0;border:6px solid #fff;border-radius:50%;background:#2A9D8F;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;animation:wd-breathe 1.8s ease-in-out infinite}
+.wd-go svg{width:58%;height:58%;transform:translateX(4%)}
+.wd-go:active{transform:scale(.95)}
+.wd-again{padding:.1em 1.2em .3em;border:3px solid #fff;border-radius:999px;background:rgba(74,52,36,.82);color:#fff;font:700 clamp(1.05rem,min(3.6vh,3.8vw),1.45rem)/1.8 "Noto Naskh Arabic","Geeza Pro",serif;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.wd-again:active{transform:scale(.96)}
+.wd-parents{margin:0;max-width:min(92vw,620px);padding:.35em 1.1em .5em;border-radius:18px;background:rgba(254,249,239,.94);color:#4A3424;text-align:center;font-size:clamp(1rem,min(3.4vh,3.6vw),1.35rem);line-height:1.8;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.wd-parents b{display:block;color:#A9603A;font-size:.85em}
+@keyframes wd-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+/* what to do, in words */
+.wd-line{position:absolute;z-index:16;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100vw - 150px);margin:0;padding:.12em 1em .3em;border:0;border-radius:999px;background:rgba(254,249,239,.95);color:#4A3424;font:700 clamp(1.25rem,min(4.6vh,4.4vw),2.1rem)/1.7 "Noto Naskh Arabic","Geeza Pro",serif;box-shadow:0 4px 16px rgba(0,0,0,.28);transition:opacity .35s,transform .35s}
+.wd-line.wd-off{opacity:0;transform:translate(-50%,-16px);pointer-events:none}
+.wd-line.wd-new{animation:wd-pop .5s ease-out}
+@keyframes wd-pop{0%{transform:translateX(-50%) scale(.86)}60%{transform:translateX(-50%) scale(1.06)}100%{transform:translateX(-50%) scale(1)}}
+
+/* a name, while it is said; praise */
+.wd-name{position:absolute;z-index:8;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;padding:.05em .9em .25em;border-radius:20px;background:rgba(255,255,255,.95);color:#A9603A;font:700 clamp(1.5rem,min(6vh,5.4vw),2.6rem)/1.7 "Noto Naskh Arabic","Geeza Pro",serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.28);transition:opacity .3s}
+.wd-name.wd-off{opacity:0}
+.wd-praise{position:absolute;z-index:9;left:50%;top:42%;transform:translate(-50%,-50%);margin:0;color:#fff;font:700 clamp(3rem,min(17vh,14vw),7rem)/1.4 "Noto Naskh Arabic","Geeza Pro",serif;white-space:nowrap;text-shadow:0 4px 0 #A9603A,0 10px 30px rgba(0,0,0,.5);pointer-events:none;transition:opacity .4s,transform .5s cubic-bezier(.2,1.4,.4,1)}
+.wd-praise.wd-off{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+
+.wd-horn{position:absolute;z-index:8;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;width:clamp(64px,min(13vh,12vw),88px);height:clamp(64px,min(13vh,12vw),88px);padding:clamp(13px,2.6vh,18px);background:rgba(254,249,239,.95);color:#A9603A;transition:opacity .35s}
+.wd-horn.wd-off{opacity:0;pointer-events:none}
+
+/* the story: bars above and below, the line in the lower one, a still over the world */
+.wd-bar{position:absolute;left:0;right:0;z-index:6;background:#101510;transition:transform .7s ease;pointer-events:none}
+.wd-bar-top{top:0;height:7vh;transform:translateY(-101%)}
+.wd-bar-bottom{bottom:0;height:clamp(84px,19vh,170px);transform:translateY(101%);display:flex;align-items:center;justify-content:center}
+.wd[data-film] .wd-bar{transform:none}
+.wd-say{margin:0;padding:0 18px;color:#FEF9EF;text-align:center;font:700 clamp(1.4rem,min(6vh,4.8vw),2.7rem)/1.7 "Noto Naskh Arabic","Geeza Pro",serif;transition:opacity .4s}
+.wd-say.wd-off{opacity:0}
+.wd-still{position:absolute;inset:0;z-index:5;overflow:hidden;background:#0b1220;transition:opacity .9s}
+.wd-still.wd-off{opacity:0}
+.wd-still-pic{position:absolute;inset:-4%;background:center/cover no-repeat;animation:wd-drift 9s ease-in-out both}
+@keyframes wd-drift{from{transform:scale(1.02) translate(1.2%,.6%)}to{transform:scale(1.12) translate(-1.2%,-.8%)}}
+.wd-rain{position:absolute;inset:-20%;background:repeating-linear-gradient(104deg,rgba(210,225,255,0) 0 22px,rgba(210,225,255,.16) 22px 24px,rgba(210,225,255,0) 24px 61px);animation:wd-rain .38s linear infinite}
+@keyframes wd-rain{from{transform:translate(0,0)}to{transform:translate(-30px,120px)}}
+.wd-flash{position:absolute;inset:0;background:#dfe9ff;opacity:0;animation:wd-flash 3.6s linear infinite}
+@keyframes wd-flash{0%,5%{opacity:0}6%{opacity:.6}8%{opacity:.05}10%{opacity:.45}14%,100%{opacity:0}}
+
+/* an activity opened inside the place */
+.wd-act{position:absolute;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;background:rgba(16,28,18,.45);transition:opacity .45s}
+.wd-act.wd-off{opacity:0}
+.wd-act-box{position:relative;width:min(96vw,1100px);height:min(94vh,94dvh);border:6px solid #C98A45;border-radius:26px;background:#FEF9EF;box-shadow:0 18px 60px rgba(0,0,0,.5);overflow:hidden;transition:transform .5s cubic-bezier(.2,1.1,.3,1)}
+.wd-act.wd-off .wd-act-box{transform:scale(.72)}
+.wd-act-box iframe{display:block;width:100%;height:100%;border:0;background:#FEF9EF}
+.wd-act-close{position:absolute;top:8px;left:8px;z-index:2;width:46px;height:46px;padding:10px;border:0;border-radius:50%;background:#fff;color:#A9603A;box-shadow:0 2px 6px rgba(74,52,36,.08),0 10px 28px rgba(74,52,36,.10)}
+.wd-act-close svg{display:block;width:100%;height:100%}
+
+/* the sign's board */
+.wd-word{position:absolute;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;background:rgba(16,28,18,.5);transition:opacity .45s}
+.wd-word.wd-off{opacity:0}
+.wd-board{position:relative;width:min(94vw,calc(84vh*1.25),900px);aspect-ratio:1.25;border-radius:22px;background:linear-gradient(#f6e4bf,#ecd2a0);border:10px solid #a9743e;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 18px 60px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.2,1.1,.3,1)}
+.wd-word.wd-off .wd-board{transform:scale(.7) translateY(8%)}
+.wd-board::before,.wd-board::after{content:"";position:absolute;left:0;right:0;height:3px;background:rgba(140,96,48,.35)}
+.wd-board::before{top:34%}
+.wd-board::after{top:67%}
+.wd-board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+
+@media (prefers-reduced-motion:reduce){.wd-go{animation:none}.wd-still-pic{animation:none}}
+
+/* while a game of the site is open inside the place, its own ✕ is the way out */
+.wd[data-inside] ~ .exit-button,.wd[data-inside] ~ .menu-button{display:none}

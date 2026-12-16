@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>عَالَمُ سَلَمَةَ</title>
+<link rel="icon" href="images/logo.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="أَشُدَّهُمَا">
+<meta name="theme-color" content="#2E5E3A">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/world.css">
+<script src="js/account.js"></script>
+<script src="js/drafts.js"></script>
+</head>
+<body class="wd-page">
+<div class="wd" id="wd" data-state="load">
+  <div class="wd-stage" id="wd-stage"></div>
+
+  <!-- the story: a still picture over the world, two bars, and the line being told -->
+  <div class="wd-still" id="wd-still" hidden><i class="wd-still-pic" id="wd-still-pic"></i><i class="wd-rain"></i><i class="wd-flash"></i></div>
+  <i class="wd-bar wd-bar-top" aria-hidden="true"></i>
+  <div class="wd-bar wd-bar-bottom"><p class="wd-say" id="wd-say"></p></div>
+
+  <!-- what to do, in words: a button that says it again -->
+  <button class="wd-line" id="wd-line" type="button" hidden></button>
+  <!-- the name of what answered a touch, while it is said -->
+  <p class="wd-name" id="wd-name" hidden></p>
+  <p class="wd-praise" id="wd-praise" hidden></p>
+  <button class="round wd-horn" id="wd-horn" type="button" aria-label="الْبُوقُ" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+
+  <!-- an activity of the site, opened inside the place -->
+  <section class="wd-act" id="wd-act" hidden>
+    <div class="wd-act-box" id="wd-act-box">
+      <button class="wd-act-close" id="wd-act-close" type="button" aria-label="خُرُوجٌ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    </div>
+  </section>
+
+  <!-- the bridge's sign: the word is built on its board -->
+  <section class="wd-word" id="wd-word" hidden>
+    <div class="wd-board"><canvas id="wd-word-stage"></canvas></div>
+  </section>
+
+  <!-- the first screen -->
+  <section class="wd-first" id="wd-first" hidden>
+    <h1 class="wd-title" id="wd-title"></h1>
+    <button class="wd-go" id="wd-go" type="button" aria-label="اِبْدَأْ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button>
+    <button class="wd-again" id="wd-again" type="button" hidden>مِنَ الْبِدَايَةِ</button>
+    <p class="wd-parents"><b>لِلْوَالِدَيْنِ</b><span id="wd-parents"></span></p>
+  </section>
+
+  <div class="wd-load" id="wd-load"><img src="images/logo.webp" alt=""><i><b id="wd-load-bar"></b></i></div>
+</div>
+<script src="js/app.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/vendor/phaser.min.js"></script>
+<script src="js/shake-ink.js"></script>
+<script src="js/shake.js"></script>
+<script src="js/path-words.js"></script>
+<script src="js/shake-words.js"></script>
+<script src="js/letter-games.js"></script>
+<script src="js/world-data.js"></script>
+<script src="js/world.js"></script>
+</body>
+</html>

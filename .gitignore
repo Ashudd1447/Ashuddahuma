@@ -61,6 +61,8 @@ web_modules/
 
 # Output of 'npm pack'
 *.tgz
+# the family's own copy of the game library's package is kept (vendor/phaser/README.md)
+!vendor/phaser/*.tgz
 
 # Yarn Integrity file
 .yarn-integrity

@@ -16,6 +16,18 @@ const $ = (id) => document.getElementById(id);
 const KEY = 'mazes';
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 
+/* Opened inside the game world (world.html, in a frame: mazes.html?world=1&maze=122&line=...&clip=...), the page
+   is one maze and nothing else: no list, no logo, no ✕ and no next maze; his red car stands at its start and
+   the carpenter's yard at its end, the line is the world's, and when the maze is done the page says so to the
+   world, which closes it. Fusha only, as the world is. */
+const ASKED = new URLSearchParams(location.search);
+const IN_WORLD = ASKED.get('world') === '1' && window.parent !== window;
+let losses = 0;
+if (IN_WORLD) {
+  document.documentElement.classList.add('in-world');
+  if (typeof sound.noSwitch === 'function') sound.noSwitch();
+}
+
 /* What the child sees and hears. The parents approve every line. The titles,
    the pictures' names and the instructions that name a maze's two pictures
    come with the mazes. */
@@ -336,6 +348,7 @@ function check(out) {
 /* A dead end: a soft buzz, a short vibration, and the line turns red and
    fades. The finger that drew it must lift before a line begins again. */
 function lose() {
+  losses++;
   if (finger !== null) lift = finger;
   finger = null;
   beep('buzz');
@@ -537,6 +550,11 @@ function startMorph() {
 }
 
 function showButtons() {
+  if (IN_WORLD) {
+    enter('done');
+    window.parent.postMessage({ from: 'ashudd-activity', id: 'maze', completed: true, attempts: losses + 1 }, location.origin);
+    return;
+  }
   $('buttons').hidden = false;
   enter('done');
 }
@@ -641,7 +659,7 @@ function pictureOf(name) {
       drawSheet();
       draw();
     });
-    image.src = `images/mazes/${name}.png`;
+    image.src = name.includes('/') ? name : `images/mazes/${name}.png`;
     pictures.set(name, image);
   }
   return image;
@@ -1053,6 +1071,14 @@ fetch('mazes/mazes.json')
     // The order of the list: section by section, each in the order of the file.
     mazes = SECTIONS.flatMap((kind) => data.mazes.filter((m) => kindOf(m) === kind));
     // Every line the mazes can say, announced at once, for the page's dialect switch.
+    if (IN_WORLD) {
+      const one = data.mazes.find((m) => m.number === Number(ASKED.get('maze'))) || mazes[0];
+      const line = { text: ASKED.get('line') || TEXT.draw.text, clip: ASKED.get('clip') || TEXT.draw.clip };
+      mazes = [{ ...one, picture: null, help: { ...line, from: { image: 'images/world/maze-car.webp', w: 150, h: 123 }, to: { image: 'images/world/maze-yard.webp', w: 240, h: 191 } } }];
+      sound.preload([line.clip]);
+      openMaze(mazes[0].number);
+      return;
+    }
     if (typeof sound.uses === 'function') sound.uses(mazes.flatMap((m) => [m.help && m.help.clip, m.picture && m.picture.clip]).filter(Boolean));
     showList();
   })

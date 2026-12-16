@@ -808,3 +808,7 @@ html[lang="ar"] :is(input,textarea,select,[contenteditable="true"]){user-select:
 /* A draft page (js/drafts.js) shows nothing until it is known to be opened by the admin. */
 html.drafts-wait body{visibility:hidden}
 .drafts-note{margin:-6px 0 14px;text-align:center;color:var(--muted);font-size:1rem}
+
+/* A game opened inside the game world (world.html) is one round and nothing else: the world has the ✕. */
+html.in-world .exit-button,html.in-world .menu-button,html.in-world .menu,html.in-world .dialect-switch,html.in-world .mazes .head,html.in-world .maze-title{display:none!important}
+html.in-world .mazes{padding-top:8px}
