@@ -14,7 +14,7 @@
    costs a quick question per file rather than the whole site again.
    A page asked for with a query (story.html?s=<id>) is found offline even if
    it was never opened online: the saved page without the query is used. */
-const CACHE = 'ashudd-2026-12-15T04:28Z'; // the version: the time of the deploy, stamped by tools/prepare-deploy.py; the home page shows it as a date
+const CACHE = 'ashudd-2026-12-16T23:02Z'; // the version: the time of the deploy, stamped by tools/prepare-deploy.py; the home page shows it as a date
 const FILES = [
   '/',
   '/arabic.html',
@@ -1454,6 +1454,31 @@ const FILES = [
   '/images/puzzle/p9.webp',
   '/images/puzzle/p10.webp',
   '/images/puzzle/p11.webp',
+  '/images/puzzle/p12.webp',
+  '/images/puzzle/p13.webp',
+  '/images/puzzle/p14.webp',
+  '/images/puzzle/p15.webp',
+  '/images/puzzle/p16.webp',
+  '/images/puzzle/p17.webp',
+  '/images/puzzle/p18.webp',
+  '/images/puzzle/p19.webp',
+  '/images/puzzle/p20.webp',
+  '/images/puzzle/p21.webp',
+  '/images/puzzle/p22.webp',
+  '/images/puzzle/p23.webp',
+  '/images/puzzle/p24.webp',
+  '/images/puzzle/p25.webp',
+  '/images/puzzle/p26.webp',
+  '/images/puzzle/p27.webp',
+  '/images/puzzle/p28.webp',
+  '/images/puzzle/p29.webp',
+  '/images/puzzle/p30.webp',
+  '/images/puzzle/p31.webp',
+  '/images/puzzle/p32.webp',
+  '/images/puzzle/p33.webp',
+  '/images/puzzle/l1.webp',
+  '/images/puzzle/l2.webp',
+  '/images/puzzle/l3.webp',
   '/wudu.html',
   '/egyptian.json',
   '/404.html',

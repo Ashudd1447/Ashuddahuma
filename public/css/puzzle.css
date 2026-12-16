@@ -34,3 +34,17 @@
 .pz-board img{position:absolute;inset:0;z-index:900;width:100%;height:100%;border-radius:4px;opacity:0;transition:opacity 1s ease .3s;pointer-events:none}
 .pz-done .pz-board{z-index:900}
 .pz-done .pz-board img{opacity:1}
+
+/* the lessons: plain wooden pieces; their card shows them, one lifted */
+.pz-lesson .art{background:#FBF5EC}
+.pz-is-lesson .pz-board{background:#FBF6EE}
+/* on the board: where the pieces of this step go, and a lesson's outlines */
+.pz-board-marks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+/* over the table: why a piece does not fit, and what a lesson shows */
+.pz-marks{position:absolute;inset:0;z-index:1500;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .15s ease}
+.pz-marks.pz-show{opacity:1}
+.pz-piece.pz-slow{transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.pz-piece.pz-jolt{transition:transform .06s linear}
+.pz-piece.pz-dim{opacity:.35;transition:opacity .4s ease}
+.pz-piece{transition:opacity .4s ease}
+.pz-showing .pz-table{cursor:pointer}

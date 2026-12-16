@@ -1,6 +1,6 @@
 # The Egyptian wording, for review
 
-Every prompt the site can say in Egyptian: 272 of them. When the switch is on Egyptian and a line's Egyptian recording exists, that recording plays and its Egyptian text, exactly as on the card, shows in place of the Fusha (the father, 2026-11-26): record each line as the card reads, or change the card first. The salah door is Fusha only. All of the Egyptian lines are Claude's drafts until a parent corrects them.
+Every prompt the site can say in Egyptian: 284 of them. When the switch is on Egyptian and a line's Egyptian recording exists, that recording plays and its Egyptian text, exactly as on the card, shows in place of the Fusha (the father, 2026-11-26): record each line as the card reads, or change the card first. The salah door is Fusha only. All of the Egyptian lines are Claude's drafts until a parent corrects them.
 
 Where they live: the recording cards in `public/js/record.js` (each `-masri` card, and the lists `COUNT_MASRI` and `HOURS_MASRI` at its top), shown on the Record page (`/admin` → Record audio) beside their Fusha cards. Tell Claude what to change, or change the card; then `node tools/list-egyptian.js` writes this list again.
 
@@ -397,3 +397,15 @@ A prompt with no Egyptian card is said the same way in both settings (one record
 | Said when | On screen (Fusha) | Egyptian, to say | Clip |
 |---|---|---|---|
 | The jigsaw puzzles: put the picture together. Said when a puzzle opens and when the line is tapped. A draft | رَكِّبِ الصُّورَةَ | ركّب الصورة | `puzzle-line-masri` |
+| The hint of a 9, 12 or 16 piece puzzle and of the lessons, first step: start with the corners (said when the puzzle opens). A draft | اِبْدَأْ بِالزَّوَايَا | ابدأ بالأركان | `puzzle-corners-masri` |
+| The hint, second step: put the edge pieces (said when the corners are in). A draft | ضَعْ قِطَعَ الْحَافَّةِ | حط حتت الطرف | `puzzle-edges-masri` |
+| The hint, last step: finish the middle (said when the edge is in). A draft | أَكْمِلِ الْوَسَطَ | كمّل النص | `puzzle-middle-masri` |
+| A bump does not go into a bump: said in the third lesson, and the first time a piece is let go where two bumps meet. A draft | لَا يَدْخُلُ نُتُوءٌ فِي نُتُوءٍ | الطالعة ما تدخلش في الطالعة | `puzzle-bump-masri` |
+| A bump goes into a gap: said in the third lesson, and the first time a piece is let go where two gaps meet. A draft | النُّتُوءُ يَدْخُلُ فِي الْفَجْوَةِ | الطالعة تدخل في الداخلة | `puzzle-fit-masri` |
+| The straight side goes on the edge: said the first time a straight side is let go in the middle, or a bump or gap at the frame. A draft | الْجَانِبُ الْمُسْتَقِيمُ عَلَى الْحَافَّةِ | الجنب المستقيم على الطرف | `puzzle-flat-masri` |
+| The first lesson: this is a bump (a piece held up, its bump in orange). A draft | هَذَا نُتُوءٌ | دي طالعة | `puzzle-knob-masri` |
+| The first lesson: and this is a gap (its gap in blue). A draft | وَهَذِهِ فَجْوَةٌ | ودي داخلة | `puzzle-gap-masri` |
+| The first lesson: and this is a straight side (in gold). A draft | وَهَذَا جَانِبٌ مُسْتَقِيمٌ | وده جنب مستقيم | `puzzle-straight-masri` |
+| The first lesson: put every piece in its shape (the outlines printed on the board). A draft | ضَعْ كُلَّ قِطْعَةٍ فِي شَكْلِهَا | حط كل حتة في شكلها | `puzzle-shape-masri` |
+| The second lesson: a corner has two straight sides. A draft | الزَّاوِيَةُ لَهَا جَانِبَانِ مُسْتَقِيمَانِ | الركن ليه جنبين مستقيمين | `puzzle-corner-two-masri` |
+| The second lesson: an edge piece has one straight side. A draft | قِطْعَةُ الْحَافَّةِ لَهَا جَانِبٌ مُسْتَقِيمٌ وَاحِدٌ | حتة الطرف ليها جنب مستقيم واحد | `puzzle-edge-one-masri` |

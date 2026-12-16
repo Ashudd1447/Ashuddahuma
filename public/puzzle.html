@@ -20,14 +20,15 @@
     <button class="sheet-line" id="line" type="button"></button>
   </header>
 
-  <!-- The eleven puzzles: a closed one shows no picture -->
+  <!-- The puzzles, smallest first, with three lessons of plain pieces: a closed one shows no picture -->
   <section class="pz-list" id="list">
     <nav class="games sheet-cards pz-cards" id="cards"></nav>
   </section>
 
   <!-- The table: the board, the loose pieces, the box's lid -->
   <main class="pz-table" id="table">
-    <div class="pz-board" id="board"><img id="whole" alt="" draggable="false"></div>
+    <div class="pz-board" id="board"><svg class="pz-board-marks" id="board-marks" aria-hidden="true" preserveAspectRatio="none"></svg><img id="whole" alt="" draggable="false"></div>
+    <svg class="pz-marks" id="marks" aria-hidden="true"></svg>
     <img class="pz-lid" id="lid" alt="" draggable="false">
     <div class="pz-peek" aria-hidden="true"><img id="peek" alt="" draggable="false"></div>
     <section class="pz-end" id="end" hidden>

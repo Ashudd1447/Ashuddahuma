@@ -270,5 +270,17 @@
  "order-topic-factory": "مصنع العربيات",
  "order-topic-wheat": "رحلة القمح",
  "order-line": "رتّب الصور",
- "puzzle-line": "ركّب الصورة"
+ "puzzle-line": "ركّب الصورة",
+ "puzzle-corners": "ابدأ بالأركان",
+ "puzzle-edges": "حط حتت الطرف",
+ "puzzle-middle": "كمّل النص",
+ "puzzle-bump": "الطالعة ما تدخلش في الطالعة",
+ "puzzle-fit": "الطالعة تدخل في الداخلة",
+ "puzzle-flat": "الجنب المستقيم على الطرف",
+ "puzzle-knob": "دي طالعة",
+ "puzzle-gap": "ودي داخلة",
+ "puzzle-straight": "وده جنب مستقيم",
+ "puzzle-shape": "حط كل حتة في شكلها",
+ "puzzle-corner-two": "الركن ليه جنبين مستقيمين",
+ "puzzle-edge-one": "حتة الطرف ليها جنب مستقيم واحد"
 }
