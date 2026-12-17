@@ -608,8 +608,30 @@
   table.addEventListener('pointerup', drop);
   table.addEventListener('pointercancel', drop);
 
-  /* the lid: held, the whole picture large over the table; let go, it is gone */
-  const showPeek = (on) => root.classList.toggle('pz-peeking', on);
+  /* the lid: held, the whole picture large over the whole screen; let go, it
+     is gone. The overlay hangs from the page itself, so nothing clips it, and
+     the picture's size is worked out here in pixels from the screen and the
+     picture: it was a percentage of the overlay, which the Samsung tablet's
+     browser did not resolve held sideways (the father, 2026-12-16), showing
+     the picture at its own size, cut off. */
+  const peekBox = document.querySelector('.pz-peek');
+  document.body.append(peekBox);
+  function fitPeek() {
+    const vv = window.visualViewport;
+    const W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight;
+    const nw = peek.naturalWidth || 4, nh = peek.naturalHeight || 3;
+    const k = Math.min(Math.min(W * 0.94, W - 24) / nw, Math.min(H * 0.92, H - 24) / nh);
+    peek.style.width = `${Math.floor(nw * k)}px`;
+    peek.style.height = `${Math.floor(nh * k)}px`;
+  }
+  const showPeek = (on) => {
+    if (on) fitPeek();
+    root.classList.toggle('pz-peeking', on);
+    peekBox.classList.toggle('pz-peek-on', on);
+  };
+  peek.addEventListener('load', fitPeek);
+  addEventListener('resize', fitPeek);
+  if (window.visualViewport) visualViewport.addEventListener('resize', fitPeek);
   lid.addEventListener('pointerdown', (e) => {
     /* a loose piece drawn over the lid is taken, not the lid */
     if (layout && !finished) { const [x, y] = local(e); if (pieceAt(x, y)) return; }

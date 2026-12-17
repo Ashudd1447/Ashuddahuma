@@ -7,9 +7,13 @@
    corners in gold and moves on to the edge, that a piece let go in a wrong
    corner shows the clash and goes back, and that every puzzle finishes.
 
-     node tools/test-puzzle.js [quick] [--base http://localhost:5000]
+     node tools/test-puzzle.js [quick | lid] [--base http://localhost:5000]
 
    quick plays one puzzle of each size and the three lessons; without it, all 36.
+   lid only holds the box's lid at ten screen sizes, tablets held both ways
+   among them, and checks the large picture lies whole on the screen at the
+   picture's own shape (the Samsung tablet held sideways showed it cut off,
+   2026-12-16); every other run checks it too, at its three sizes.
    A run is whole only when its last line, the count of checks, is printed. */
 const { open } = require('./browser.js');
 
@@ -20,7 +24,32 @@ const SIZES = [[1024, 768, false], [800, 1280, true], [390, 844, true]];
 let checks = 0, bad = 0;
 const ok = (cond, what) => { checks++; if (!cond) { bad++; console.log('  FAIL', what); } };
 
+/* the lid held: the large picture whole inside the screen, at the picture's
+   shape, filling most of the room it has; let go, it is gone */
+async function lidCheck(page, w, h) {
+  await page.eval(`(() => { const lid = document.getElementById('lid'); const r = lid.getBoundingClientRect(); lid.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 9, clientX: r.left + 6, clientY: r.top + 6, pointerType: 'touch' })); })()`);
+  await page.wait(350);
+  const m = JSON.parse(await page.eval(`(() => { const i = document.getElementById('peek'), r = i.getBoundingClientRect(), box = i.closest('.pz-peek'); return JSON.stringify({ l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, W: innerWidth, H: innerHeight, nw: i.naturalWidth, nh: i.naturalHeight, shown: getComputedStyle(box).visibility === 'visible' && getComputedStyle(box).opacity > 0.5 }); })()`));
+  const inside = m.l >= -0.5 && m.t >= -0.5 && m.r <= m.W + 0.5 && m.b <= m.H + 0.5;
+  const shape = Math.abs((m.w - 16) / (m.h - 16) - m.nw / m.nh) < 0.03;
+  const big = Math.max(m.w / m.W, m.h / m.H) > 0.8;
+  ok(m.shown && inside && shape && big, `${w}x${h}: the lid held shows the whole picture (${JSON.stringify(m)})`);
+  await page.eval(`document.getElementById('lid').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 9 }))`);
+  await page.wait(250);
+  ok(!(await page.eval(`document.querySelector('.pz-peek').classList.contains('pz-peek-on')`)), `${w}x${h}: let go, the picture is gone`);
+}
+
 (async () => {
+  if (args.includes('lid')) {
+    for (const [w, h] of [[1280, 800], [1138, 712], [962, 601], [1024, 768], [1366, 1024], [800, 1280], [712, 1138], [390, 844], [844, 390], [1920, 1080]]) {
+      const page = await open(`${base}/puzzle.html?p=p5&all`, { width: w, height: h, touch: true });
+      await page.until('window.puzzleGame && puzzleGame.layout() && document.getElementById("peek").naturalWidth', 15000);
+      await lidCheck(page, w, h);
+      await page.close();
+    }
+    console.log(bad ? `${bad} problems in ${checks} checks` : `all ${checks} checks pass`);
+    process.exit(bad ? 1 : 0);
+  }
   for (const [w, h, touch] of SIZES) {
     const page = await open(`${base}/think.html`, { width: w, height: h, touch });
     /* a save of the first version: the first four done, three pieces of the fifth placed */
@@ -52,6 +81,7 @@ const ok = (cond, what) => { checks++; if (!cond) { bad++; console.log('  FAIL',
         ok(!(await page.eval('puzzleGame.state().demo')), `${L.id}: a tap ends the showing`);
         await page.wait(500);
       }
+      if (!L.lesson && L.n === 16) await lidCheck(page, w, h);
       const guided = L.lesson || [9, 12, 16].includes(L.n);
       if (guided) {
         const st = await page.eval(`JSON.stringify({ phase: puzzleGame.state().phase, gold: puzzleGame.pieces().filter((p) => p.gold).length, corners: puzzleGame.pieces().filter((p) => !p.placed && Object.values(p.edges).filter((e) => e === 0).length === 2).length, line: document.getElementById('line').textContent })`);

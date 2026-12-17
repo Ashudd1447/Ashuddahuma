@@ -23,9 +23,11 @@
 
 /* the box's lid: the whole picture, small, held to be seen large */
 .pz-lid{position:absolute;z-index:5;border:5px solid #fff;border-radius:6px;box-shadow:0 3px 10px rgba(60,35,15,.35);object-fit:cover;cursor:zoom-in;touch-action:none;-webkit-user-drag:none;-webkit-touch-callout:none}
-.pz-peek{position:absolute;inset:0;z-index:2000;display:grid;place-items:center;background:rgba(40,25,10,.35);opacity:0;visibility:hidden;transition:opacity .15s ease,visibility .15s;pointer-events:none}
-.pz-peek img{max-width:92%;max-height:92%;border:8px solid #fff;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
-.pz.pz-peeking .pz-peek{opacity:1;visibility:visible}
+/* held, the whole picture over the whole screen; its size is set in pixels
+   by puzzle.js (fitPeek), and limited by the screen's own units here besides */
+.pz-peek{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;background:rgba(40,25,10,.45);opacity:0;visibility:hidden;transition:opacity .15s ease,visibility .15s;pointer-events:none}
+.pz-peek img{display:block;box-sizing:border-box;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);object-fit:contain;border:8px solid #fff;border-radius:8px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.pz-peek.pz-peek-on{opacity:1;visibility:visible}
 
 /* the end: praise over the finished picture */
 .pz-end{position:absolute;z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,3vh,24px);container-type:size}
