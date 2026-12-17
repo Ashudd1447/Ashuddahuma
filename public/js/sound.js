@@ -516,9 +516,24 @@ const sound = (() => {
     } catch {
       // Private browsing: the choice lasts for this page only.
     }
+    lastDialect = dialect();
     /* A page that hides its Fusha text while Egyptian is spoken listens for this. */
     try { window.dispatchEvent(new Event('dialectchange')); } catch { /* no events here */ }
   }
+
+  /* One choice for the whole app (the father, 2026-12-16): the home page's
+     switch sets it, a page's own switch sets it too, and every page follows,
+     also one already open in another tab, or one the browser brings back from
+     its history as it was (pageshow). */
+  let lastDialect = dialect();
+  const resync = () => {
+    const now = dialect();
+    if (now === lastDialect) return;
+    lastDialect = now;
+    try { window.dispatchEvent(new Event('dialectchange')); } catch { /* no events here */ }
+  };
+  window.addEventListener('storage', (event) => { if (event.key === 'dialect' || event.key === null) resync(); });
+  window.addEventListener('pageshow', resync);
 
   const variants = (name) => (dialect() === 'masri' ? [`${name}-masri`, name] : [name]);
 
@@ -646,6 +661,37 @@ const sound = (() => {
   function noSwitch() { plain = true; }
   function twoDialects() {
     return recordings().then((set) => !plain && [...announced].some((name) => set.has(name) && set.has(`${name}-masri`)));
+  }
+
+  /* What is on the screen now, for the page's switch: the father's rule of
+     2026-12-14, "The Fusha/Egyptian toggle ONLY when BOTH recordings exist.
+     The duaa of riding has the toggle when only one recording exists", so the
+     switch shows only while something the screen shows is recorded in both
+     dialects, and not through a whole page that has both somewhere. A text is
+     on the screen when it is laid out (getClientRects; a text waiting unseen
+     for its dialect still counts, or the switch would blink). Two kinds are
+     known: every caption() (most games), and what a page names with
+     watch(el, clips) for texts it writes in its own way (أَيْنَ؟, the time
+     door): el shows, and clips are what it says. A later watch() on the same
+     el replaces the earlier one. bothOnScreen() is a Promise of the answer. */
+  const watched = new Map(); // element -> [clip]
+  function watch(el, clips) {
+    if (!el) return;
+    const list = [].concat(clips).filter((clip) => typeof clip === 'string');
+    watched.set(el, list);
+    uses(list);
+    try { window.dispatchEvent(new Event('screenchange')); } catch { /* no events here */ }
+  }
+  const laidOut = (el) => el.isConnected && el.getClientRects().length > 0;
+  function onScreen() {
+    const clips = [];
+    for (const [el, entry] of captions) if (laidOut(el)) clips.push(entry.clip);
+    for (const [el, list] of watched) if (laidOut(el)) clips.push(...list);
+    return clips;
+  }
+  function bothOnScreen() {
+    if (plain) return Promise.resolve(false);
+    return recordings().then((set) => onScreen().some((name) => set.has(name) && set.has(`${name}-masri`)));
   }
 
   /* Keeps the page's sound session open for a made sound of this many seconds. */
@@ -1171,7 +1217,7 @@ const sound = (() => {
   });
 
   return {
-    preload, preloadPrompts, buffer, play, say, stop, pause, resume, paused, current, speak, lock, locked, quiet, listenFirst, nudge, hush, dialect, setDialect, masri, caption, uses, twoDialects, noSwitch, unlock: warm,
+    preload, preloadPrompts, buffer, play, say, stop, pause, resume, paused, current, speak, lock, locked, quiet, listenFirst, nudge, hush, dialect, setDialect, masri, caption, uses, twoDialects, noSwitch, watch, bothOnScreen, unlock: warm,
     chime, buzz, tick, click, honk, pop, blink, eagle, knock, ratchet, thud, splash, backup, drill, spray, pour, rev, zip, spark, ambience, engine, engineOff, wrong,
     /* The two building blocks, for a game that makes a sound of its own in its own file:
        tone(frequency, startsIn, length, volume, type, slideTo) and rush(frequency, startsIn, length, volume, q, slideTo). */

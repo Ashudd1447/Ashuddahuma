@@ -934,6 +934,11 @@
       const eg = inEgyptian(clipOf.word(b.dataset.w));
       write(b, `<span${eg ? ' lang="arz"' : ''}>${eg ? words[b.dataset.w].masri : words[b.dataset.w].text}</span>`);
     }
+    /* What the screen shows, for the page's dialect switch (sound.watch). */
+    if (typeof sound.watch === 'function') {
+      const head = step.kind === 'fill' ? clipOf.ask(thing) : step.kind === 'find' ? clipOf.which : step.kind === 'put' ? clipOf.put : null;
+      sound.watch($('view-play'), [clipOf.sentence(step.s), clipOf.word(word), head, ...[...$('choices').children].map((b) => clipOf.word(b.dataset.w))]);
+    }
   }
 
   /* Whatever shows is drawn again from what is known now. */
@@ -1003,6 +1008,7 @@
     nav.classList.toggle('w-hold', unsure(wordClips));
     const next = STAGES.findIndex((_, i) => !kept.done.includes(i));
     write(nav, STAGES.map((st, i) => `<button type="button" class="w-stage-card${kept.done.includes(i) ? ' done' : ''}${i === next ? ' invite' : ''}" data-stage="${i}"><span class="w-stage-words">${st.words.map(chip).join('')}</span></button>`).join(''));
+    if (typeof sound.watch === 'function') sound.watch(nav, wordClips);
   }
 
   $('stages').addEventListener('click', (event) => {
@@ -1420,6 +1426,7 @@
     const names = STAGES[stage].words.map(clipOf.word);
     $('done-words').classList.toggle('w-hold', unsure(names));
     write($('done-words'), STAGES[stage].words.map(chip).join(''));
+    if (typeof sound.watch === 'function') sound.watch($('done-words'), names);
   }
 
   /* A word at the end of a stage says itself when tapped. */

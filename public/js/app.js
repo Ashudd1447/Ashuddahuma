@@ -152,16 +152,14 @@ if (installButton) {
   });
 }
 
-/* The ☰ menu, top right: the dialect switch for the spoken prompts, and
-   whatever a page adds of its own (a new board, from the beginning, the way
-   to steer). The switch is there on the home page, where the family sets
-   the dialect, and in an activity only when something of that activity is
-   recorded in both dialects (the father, 2026-12-12: "This toggle appears in
-   the master home page, and in activities where there are both Fusha AND
-   Egyptian sounds RECORDED. Otherwise, no toggle"): buildDialectSwitch()
-   below asks sound.twoDialects(), which reads what is recorded from sw.js,
-   so it comes when an Egyptian recording is added and goes when it is taken
-   down. A menu with nothing in it is not shown at all. */
+/* The ☰ menu, top right: on the home page the dialect switch, the master
+   switch for the whole app (the father, 2026-12-16: "The home page should
+   still have the toggle as a master switch"), and on any page whatever it
+   adds of its own (a new board, from the beginning, the way to steer). An
+   activity's choice of dialect is its own switch on the page
+   (buildDialectSwitch below), never also in the menu ("If it's a dedicated
+   toggle, no need to duplicate inside the three dashes"). A menu with
+   nothing in it is not shown at all. */
 const MENU_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const FLAG = '<svg class="flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#CE1126"/><rect y="13.33" width="60" height="13.34" fill="#FFFFFF"/><rect y="26.67" width="60" height="13.33" fill="#000000"/><g fill="#C09300" transform="translate(30 19.6)"><path d="M-2.2 -1.2 C-5 -4.4 -8.4 -3.6 -8.6 -1.4 C-7.6 0.6 -5 1.9 -2.6 2.2 Z"/><path d="M2.2 -1.2 C5 -4.4 8.4 -3.6 8.6 -1.4 C7.6 0.6 5 1.9 2.6 2.2 Z"/><ellipse cx="0" cy="0.6" rx="2.3" ry="3.6"/><circle cx="0" cy="-3.8" r="1.35"/><path d="M-1.1 -4.1 L-2.9 -3.5 L-1.2 -2.9 Z"/><path d="M-1.6 4 H1.6 L2.3 5.8 H-2.3 Z"/><rect x="-3.4" y="5.9" width="6.8" height="1.1" rx="0.4"/><rect x="-1.1" y="-0.6" width="2.2" height="3" rx="0.4" fill="#FFFFFF"/></g></svg>';
 
@@ -177,8 +175,11 @@ function buildMenu() {
   menu.className = 'menu';
   menu.hidden = true;
   const page = location.pathname.split('/').pop().replace(/\.html$/, '');
-  menu.innerHTML = `<div class="menu-dialect" id="menu-dialect"${!page || page === 'index' ? '' : ' hidden'}><p class="menu-label" id="dialect-label">لَهْجَةُ التَّعْلِيمَاتِ</p>
+  const home = !page || page === 'index';
+  if (home) {
+    menu.innerHTML = `<div class="menu-dialect" id="menu-dialect"><p class="menu-label" id="dialect-label">لَهْجَةُ التَّعْلِيمَاتِ</p>
     <button class="dialect" id="dialect" type="button" aria-describedby="dialect-label"></button></div>`;
+  }
   document.body.append(button, menu);
   /* the button is there while the menu holds something, and a dividing line only under something */
   const tidy = () => {
@@ -195,6 +196,7 @@ function buildMenu() {
   tidy();
   const dialectButton = menu.querySelector('#dialect');
   const renderDialect = () => {
+    if (!dialectButton) return;
     const masri = typeof sound !== 'undefined' && sound.dialect() === 'masri';
     dialectButton.innerHTML = masri ? FLAG : '<span>فُصْحَى</span>';
     dialectButton.setAttribute('aria-label', masri ? 'مِصْرِي' : 'فُصْحَى');
@@ -205,14 +207,16 @@ function buildMenu() {
     if (on) renderDialect();
   };
   button.addEventListener('click', () => open(menu.hidden));
-  dialectButton.addEventListener('click', () => {
-    if (typeof sound === 'undefined') return;
-    const next = sound.dialect() === 'masri' ? 'fusha' : 'masri';
-    sound.setDialect(next);
-    renderDialect();
-    sound.play(next);
-  });
-  addEventListener('dialectchange', renderDialect);
+  if (dialectButton) {
+    dialectButton.addEventListener('click', () => {
+      if (typeof sound === 'undefined') return;
+      const next = sound.dialect() === 'masri' ? 'fusha' : 'masri';
+      sound.setDialect(next);
+      renderDialect();
+      sound.play(next);
+    });
+    addEventListener('dialectchange', renderDialect);
+  }
   document.addEventListener('pointerdown', (event) => {
     if (!menu.hidden && !menu.contains(event.target) && !button.contains(event.target)) open(false);
   });
@@ -276,19 +280,25 @@ function stopZoom() {
 
 stopZoom();
 
-/* The dialect switch on the page itself, beside the menu, when the activity
-   that is open has anything recorded in both dialects (sound.twoDialects()):
-   the father, 2026-11-25: "there should be something to signal that you
-   should toggle". Two sides, the word for Fusha and the flag, the chosen one
-   filled. It breathes twice when it comes, on every visit, and then rests:
-   once for the activity, never again for each word ("the user already
-   knows"). A tap switches and says the dialect's name, as the menu's button
-   does, and a page that hides its Fusha text under Egyptian speech follows
-   through 'dialectchange'. With nothing recorded in both dialects it is not
-   there, and neither is the menu's (see buildMenu). On a phone it takes the
-   top left corner, as the row has no room beside the two round buttons. */
+/* The dialect switch on the page itself, beside the ✕, in an activity: the
+   father, 2026-11-25: "there should be something to signal that you should
+   toggle". Two sides, the word for Fusha and the flag, the chosen one filled.
+   It is there only while something the screen shows is recorded in both
+   dialects (sound.bothOnScreen(), which reads what is recorded from sw.js;
+   the father, 2026-12-14: "The Fusha/Egyptian toggle ONLY when BOTH
+   recordings exist. The duaa of riding has the toggle when only one recording
+   exists"), so it comes and goes from screen to screen, and with the
+   recordings as they are added or taken down. It breathes twice the first
+   time it comes on a visit, and then rests ("the user already knows"). A tap
+   switches the whole app, as the home page's switch does, and says the
+   dialect's name; every switch and every text follows through
+   'dialectchange'. It comes at once and goes only after a moment, so a screen
+   that is being redrawn does not make it blink. On a phone it takes the top
+   left corner, as the row has no room beside the two round buttons. */
 function buildDialectSwitch() {
-  if (document.documentElement.lang !== 'ar' || typeof sound === 'undefined' || typeof sound.twoDialects !== 'function') return;
+  if (document.documentElement.lang !== 'ar' || typeof sound === 'undefined' || typeof sound.bothOnScreen !== 'function') return;
+  const page = location.pathname.split('/').pop().replace(/\.html$/, '');
+  if (!page || page === 'index') return; // the home page's switch is in its menu
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'dialect-switch';
@@ -307,23 +317,49 @@ function buildDialectSwitch() {
     sound.play(next);
   });
   addEventListener('dialectchange', render);
-  let there = false;
-  const look = () => {
-    if (there) return;
-    sound.twoDialects().then((yes) => {
-      if (!yes || there) return;
-      there = true;
+  let showing = false, greeted = false, going = 0, asked = 0;
+  const set = (on) => {
+    if (on) {
+      clearTimeout(going);
+      going = 0;
+      if (showing) return;
+      showing = true;
       render();
-      const inMenu = document.getElementById('menu-dialect');
-      if (inMenu) inMenu.hidden = false;
-      if (!document.getElementById('exit')) toggle.classList.add('alone');
+      toggle.classList.toggle('alone', !document.getElementById('exit'));
       toggle.hidden = false;
-      toggle.classList.add('hello');
-      document.body.classList.add('two-dialects');
-      toggle.addEventListener('animationend', () => toggle.classList.remove('hello'), { once: true });
-    });
+      if (!greeted) {
+        greeted = true;
+        toggle.classList.add('hello');
+        toggle.addEventListener('animationend', () => toggle.classList.remove('hello'), { once: true });
+      }
+    } else if (showing && !going) {
+      going = setTimeout(() => {
+        going = 0;
+        showing = false;
+        toggle.hidden = true;
+      }, 400);
+    }
   };
-  addEventListener('promptsannounced', look);
+  const look = () => {
+    const mine = ++asked;
+    sound.bothOnScreen().then((yes) => { if (mine === asked) set(yes); }, () => {});
+  };
+  /* At most one look every 150 ms: a game that changes the page every frame
+     would starve a timer that waited for the page to be quiet. */
+  let soon = 0;
+  const later = () => {
+    if (soon) return;
+    soon = setTimeout(() => { soon = 0; look(); }, 150);
+  };
+  /* The screen changes in many ways (a view shown, a card drawn, a text
+     written, a data- attribute a stylesheet reads, as the building game's
+     scenes do): any change of the page but the switch's own is a reason to
+     look again. */
+  new MutationObserver((records) => {
+    if (records.every((r) => toggle.contains(r.target))) return;
+    later();
+  }).observe(document.body, { subtree: true, childList: true, attributes: true });
+  for (const name of ['promptsannounced', 'screenchange', 'resize', 'pageshow']) addEventListener(name, later);
   look();
 }
 

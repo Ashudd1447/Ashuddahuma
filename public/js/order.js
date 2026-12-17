@@ -254,6 +254,11 @@
       const name = $('slots').children[i] && $('slots').children[i].querySelector('.time-name');
       if (name && place.shown) name.textContent = textOf(place.step);
     });
+    /* What the screen shows, for the page's dialect switch (sound.watch). */
+    if (typeof sound.watch === 'function') {
+      sound.watch($('topic'), round.sequence.topic.clip);
+      sound.watch($('line'), LINE.clip);
+    }
   }
   addEventListener('dialectchange', () => {
     if (!round || views.play.hidden) return;
