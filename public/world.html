@@ -25,9 +25,12 @@
 
   <!-- what to do, in words: a button that says it again -->
   <button class="wd-line" id="wd-line" type="button" hidden></button>
-  <!-- the name of what answered a touch, while it is said -->
+  <!-- what someone says, or the name of what answered a touch, while it is said -->
   <p class="wd-name" id="wd-name" hidden></p>
-  <p class="wd-praise" id="wd-praise" hidden></p>
+  <!-- written large beside the talk: the letter the rabbit names, the word on the sign -->
+  <p class="wd-card" id="wd-card" hidden></p>
+  <!-- the first time he is to drive: a hand that taps the lane -->
+  <i class="wd-hand" id="wd-hand" hidden></i>
   <button class="round wd-horn" id="wd-horn" type="button" aria-label="الْبُوقُ" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 
   <!-- an activity of the site, opened inside the place -->
@@ -35,11 +38,6 @@
     <div class="wd-act-box" id="wd-act-box">
       <button class="wd-act-close" id="wd-act-close" type="button" aria-label="خُرُوجٌ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
     </div>
-  </section>
-
-  <!-- the bridge's sign: the word is built on its board -->
-  <section class="wd-word" id="wd-word" hidden>
-    <div class="wd-board"><canvas id="wd-word-stage"></canvas></div>
   </section>
 
   <!-- the first screen -->
@@ -55,11 +53,6 @@
 <script src="js/app.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/vendor/phaser.min.js"></script>
-<script src="js/shake-ink.js"></script>
-<script src="js/shake.js"></script>
-<script src="js/path-words.js"></script>
-<script src="js/shake-words.js"></script>
-<script src="js/letter-games.js"></script>
 <script src="js/world-data.js"></script>
 <script src="js/world.js"></script>
 </body>

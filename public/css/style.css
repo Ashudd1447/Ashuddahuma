@@ -812,3 +812,6 @@ html.drafts-wait body{visibility:hidden}
 /* A game opened inside the game world (world.html) is one round and nothing else: the world has the ✕. */
 html.in-world .exit-button,html.in-world .menu-button,html.in-world .menu,html.in-world .dialect-switch,html.in-world .mazes .head,html.in-world .maze-title{display:none!important}
 html.in-world .mazes{padding-top:8px}
+html.in-world,html.in-world body{background:#EAD7A6}
+html.in-world .maze-paper{background:#F7E9C6}
+@media (max-width:520px){html.in-world .maze-text{padding-left:54px}}

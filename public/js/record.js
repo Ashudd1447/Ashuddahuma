@@ -540,23 +540,11 @@ const STATIC_SLOTS = [
   /* The journey's 197 cards (journeySlots()) are off the page since 2026-12-14, when the father set the journey
      aside: the page is not to ask him to record for a draft. His letter script's cards come back with the game
      that uses them. */
-  /* The game world's demo (world.html, behind the drafts door): what the river crossing says that the site has
-     no recording for. All drafts, Fusha only, in the order they are heard. The texts are js/world-data.js's. */
-  ...[
-    ['world-drive', 'اِخْتَرْ أَيْنَ تَذْهَبُ السَّيَّارَةُ', 'The first instruction, when the car has rolled out of the gate: choose where the car goes'],
-    ['world-story-1', 'فِي اللَّيْلِ هَبَّتْ عَاصِفَةٌ شَدِيدَةٌ.', 'The story, over the picture of the storm: narration, told as a story is told'],
-    ['world-story-2', 'وَفِي الصَّبَاحِ كَانَ الْجِسْرُ مَكْسُورًا.', 'The story, over the broken bridge'],
-    ['world-story-3', 'شَاحِنَةُ الْفَلَّاحِ لَا تَسْتَطِيعُ الْعُبُورَ.', 'The story, as the farmer\'s truck is seen waiting on the far bank'],
-    ['world-story-4', 'هَيَّا نُصْلِحِ الْجِسْرَ!', 'The story\'s last line, back at the car; بِسْمِ اللَّهِ follows it (already recorded)'],
-    ['world-seek', 'اِبْحَثْ عَنِ الطَّرِيقِ إِلَى النَّجَّارِ', 'The instruction for the way through the palm grove; the maze shows and says it too'],
-    ['world-lead', 'قُدِ الشَّاحِنَةَ إِلَى الْجِسْرِ', 'The instruction when the carpenter\'s truck is to follow his car'],
-    ['world-build', 'ضَعِ الْأَلْوَاحَ فِي أَمَاكِنِهَا', 'The instruction for laying the five sections of the bridge\'s deck'],
-    ['w-jisr', 'جِسْر', 'The word he builds on the bridge\'s sign, said when it is whole'],
-    ['world-end-1', 'عَبَرَتِ الشَّاحِنَةُ الْجِسْرَ.', 'The ending, as the farmer\'s truck has crossed; الْحَمْدُ لِلَّهِ follows it (already recorded)'],
-    ['world-cross', 'اُعْبُرِ الْجِسْرَ', 'The last instruction: the bridge is open to his own car'],
-    ['world-duck', 'اِخْتَرِ الْبَطَّةَ لِتَسْمَعَ صَوْتَهَا', 'Shown and said once a visit while the duck is pointed out (a ring and an arrow), until he has touched it once: choose the duck to hear its sound'],
-    ['world-frog', 'اِخْتَرِ الضِّفْدَعَ لِتَسْمَعَ صَوْتَهُ', 'The same for the frog on its rock: choose the frog to hear its sound'],
-  ].map(([file, text, note]) => ({ group: 'Game world: the river crossing (draft)', file, text, note: `${note}. A draft (Fusha)` })),
+  /* The game world's first adventure (world.html, behind the drafts door) has no cards: its 24 lines are generated
+     voices (the father's cloned voice for the narrator, the designed voices of the rabbit, of Salama and of his
+     mother: elevenlabs-raw/world-1/), drafts until he has heard them, and the counting is his own recordings. The
+     13 draft cards of the demo of 2026-12-15 (its instructions, its story, the word جِسْر) are gone with their
+     lines (2026-12-18). */
   { group: 'Thinking: رَكِّبِ الصُّورَةَ', file: 'puzzle-line', text: 'رَكِّبِ الصُّورَةَ', note: 'The jigsaw puzzles: put the picture together. Said when a puzzle opens and when the line is tapped. A draft (Fusha)' },
   { group: 'Thinking: رَكِّبِ الصُّورَةَ', file: 'puzzle-line-masri', text: 'ركّب الصورة', note: 'Put the picture together (Egyptian: shown and said exactly as written here)' },
   { group: 'Thinking: رَكِّبِ الصُّورَةَ', file: 'puzzle-corners', text: 'اِبْدَأْ بِالزَّوَايَا', note: 'The hint of a 9, 12 or 16 piece puzzle and of the lessons, first step: start with the corners (said when the puzzle opens). A draft (Fusha)' },

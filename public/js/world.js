@@ -1,7 +1,9 @@
-/* The game world (world.html), a demo for the father's review: one painted
+/* The game world (world.html), a draft for the father's review: one painted
    place, the river crossing, that the child drives through in his red car,
-   and one mission in it, "mend the bridge" (2026-12-15; the plan and his
-   words are docs/game-world-notes.md). The picture is drawn by Phaser 4
+   and the first adventure in it, "the broken bridge" (the demo of
+   2026-12-15, and the adventure as he asked for it on 2026-12-17: a guide
+   who leads, talk in place of instructions; the plan and his words are
+   docs/game-world-notes.md). The picture is drawn by Phaser 4
    (js/vendor/phaser.min.js); everything written stands over it in the
    page, in the site's own letters; every sound is the site's (sound.js).
 
@@ -13,17 +15,29 @@
      contract. launch(id, data) gives a Promise of { completed, attempts,
      time }, or of null when the child left it. A game on its own page runs
      in a frame and reports with postMessage ({ from: 'ashudd-activity',
-     id, completed, attempts, time }); the letters' game plays on a board of
-     this page;
-   - the content: js/world-data.js (places, lines, the mission's spots);
-   - progress: one entry in localStorage, `world`: { v: 1, step, boards,
-     car }, the step being where the mission stands.
+     id, completed, attempts, time }), and may send notes on the way
+     ({ from: 'ashudd-activity-note', id, lost }: a dead end in the maze,
+     which the guide answers);
+   - the content: js/world-data.js (places, the talk, the ways the guide
+     leads);
+   - progress: one entry in localStorage, `world`: { v: 2, step, boards,
+     car, heard }, the step being where the adventure stands (a game kept
+     by the demo, v 1, is not taken up: the adventure begins anew, with its
+     opening).
 
-   The mission's steps: intro (the car rolls out of the gate), explore
-   (until he finds the bridge: the story), seek (the way through the palm
-   grove: a maze), lead (the carpenter's truck follows him to the bridge),
-   build (he lays the five sections of deck, counted aloud), word (the
-   sign: he builds the word), cross (the farmer's truck crosses), free.
+   Who is in it: Salama, the boy whose car it is (seen when he steps out of
+   it); the rabbit, his guide here, who hops ahead and waits (nothing is
+   pointed at with rings or arrows: the father, 2026-12-17); the carpenter;
+   the farmer in his truck; Salama's mother, heard and not seen; and the
+   narrator, who tells what happened and what the carpenter says.
+
+   The steps: intro (his mother sends him off, the car rolls out of the
+   gate, the rabbit greets him and names its letter), explore (he follows
+   the rabbit to the bridge: the story), seek (to the palm grove, and
+   through it: a maze), lead (the carpenter's truck follows him back to the
+   bridge), build (he lays the five sections of deck, counted aloud), word
+   (the carpenter's sign, read to him), cross (the farmer's truck crosses),
+   free.
 
    On localhost, window.worldGame steps it by hand: state(), go(x, y),
    put(x, y), step(name), fast (nothing waits), and the scene itself. */
@@ -38,7 +52,7 @@
   const NORTH = 0.64;                     // a length going north shows this much shorter than one going east
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
-  const api = { fast: false, tight: Infinity };
+  const api = { fast: false, tight: Infinity, brush: Infinity };
   const wait = (ms) => new Promise((done) => setTimeout(done, api.fast ? 0 : ms));
   const turnTo = (from, to) => ((to - from + 540) % 360) - 180;     // the shorter way round, in degrees
 
@@ -47,9 +61,9 @@
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (s && s.v === 1 && STEPS.includes(s.step)) return { v: 1, step: s.step, boards: clamp(s.boards | 0, 0, 5), car: Array.isArray(s.car) ? s.car : null, heard: s.heard && typeof s.heard === 'object' ? s.heard : {} };
+      if (s && s.v === 2 && STEPS.includes(s.step)) return { v: 2, step: s.step, boards: clamp(s.boards | 0, 0, 5), car: Array.isArray(s.car) ? s.car : null, heard: s.heard && typeof s.heard === 'object' ? s.heard : {} };
     } catch { /* nothing kept */ }
-    return { v: 1, step: 'intro', boards: 0, car: null, heard: {} };
+    return { v: 2, step: 'intro', boards: 0, car: null, heard: {} };
   }
   let save = load();
   let dropped = false;                          // "from the beginning" was asked: nothing more is kept on the way out
@@ -110,7 +124,7 @@
     walk.set(ground);
     const pad = D.bodies.car.r + GAP + 20;            // the car's half width, the gap, and what a cell's own size may hide
     for (const b of solids) {
-      if (!b.on || b === car || moving(b)) continue;
+      if (!b.on || b === car || b.soft || moving(b)) continue;      // a small creature that keeps out of the way by itself closes no ground
       const [ax, ay, bx, by] = spine(b), reach = b.r + pad;
       const c0 = Math.max(0, Math.floor((Math.min(ax, bx) - reach) / CELL)), c1 = Math.min(COLS - 1, Math.floor((Math.max(ax, bx) + reach) / CELL));
       const r0 = Math.max(0, Math.floor(((Math.min(ay, by) - reach) * NORTH) / CELL)), r1 = Math.min(ROWS - 1, Math.floor(((Math.max(ay, by) + reach) * NORTH) / CELL));
@@ -136,14 +150,14 @@
   let fenced = '';
   function refence() {
     let now = '';
-    for (const b of solids) if (b.on && b !== car && !moving(b)) now += `${Math.round(b.x / 12)},${Math.round(b.y / 12)},${Math.round((b.h || 0) / 10)};`;
+    for (const b of solids) if (b.on && b !== car && !b.soft && !moving(b)) now += `${Math.round(b.x / 12)},${Math.round(b.y / 12)},${Math.round((b.h || 0) / 10)};`;
     if (now !== fenced) { fenced = now; fence(); }
   }
   /* Would this body, put there and turned so, come into another, and nearer to it than it is now? The one rule
      nothing breaks: the car, a truck, a turn on the spot. Moving apart is always allowed. */
   const bars = (v, nx, ny, nh) => solids.some((o) => { if (o === v || !o.on) return false; const then = apart(v, o, nx, ny, nh); return then < GAP && then < apart(v, o) - 0.01; });
   /* the least ground between any vehicle and anything solid, now (the test watches it) */
-  const clearance = (who) => { let least = Infinity; for (const a of solids) { if (!a.on || !a.half) continue; for (const b of solids) if (b !== a && b.on) { const d = apart(a, b); if (d < least) { least = d; if (who) who.pair = [a, b]; } } } return least; };
+  const clearance = (who, soft = false) => { let least = Infinity; for (const a of solids) { if (!a.on || !a.half) continue; for (const b of solids) if (b !== a && b.on && Boolean(b.soft) === soft) { const d = apart(a, b); if (d < least) { least = d; if (who) who.pair = [a, b]; } } } return least; };
   /* a body that was put somewhere (a kept place, a scene's own places) and lies in another is moved to the nearest free ground */
   function settle(v) {
     const lies = (x, y) => solids.some((o) => o !== v && o.on && apart(v, o, x, y) < GAP);
@@ -219,53 +233,62 @@
 
   /* ---------- the page around the picture ---------- */
 
-  const lineEl = $('wd-line'), nameEl = $('wd-name'), praiseEl = $('wd-praise'), sayEl = $('wd-say'), hornEl = $('wd-horn');
+  const lineEl = $('wd-line'), nameEl = $('wd-name'), sayEl = $('wd-say'), hornEl = $('wd-horn'), cardEl = $('wd-card'), handEl = $('wd-hand');
   const show = (el, on) => { if (on) { el.hidden = false; void el.offsetWidth; el.classList.remove('wd-off'); } else { el.classList.add('wd-off'); } };
-  for (const el of [lineEl, nameEl, praiseEl, sayEl, hornEl]) el.classList.add('wd-off');
+  for (const el of [lineEl, nameEl, sayEl, hornEl, cardEl, handEl]) el.classList.add('wd-off');
   let lineNow = null;
-  /* the line of what to do: shown, said, and said again when it is touched */
+  /* the line of what to do: shown, said, and said again when it is touched. On the way it is the guide's own
+     "follow me", in his voice. */
   function setLine(line, speak = true) {
     lineNow = line;
     if (!line) { show(lineEl, false); return Promise.resolve(); }
     lineEl.textContent = line.text;
+    if (line.who) lineEl.dataset.who = line.who; else delete lineEl.dataset.who;
     show(lineEl, true);
     lineEl.classList.remove('wd-new'); void lineEl.offsetWidth; lineEl.classList.add('wd-new');
     return speak ? sound.play(line.clip) : Promise.resolve();
   }
-  lineEl.addEventListener('click', () => { if (lineNow) sound.play(lineNow.clip); });
-  /* a text with its recording: it stays while it is said, and at least long enough to be read to him */
-  const spoken = async (line) => { await Promise.all([sound.play(line.clip), wait(900 + 380 * line.text.split(' ').length)]); };
+  lineEl.addEventListener('click', () => { if (lineNow) { if (lineNow.who === 'r' && rabbit) perk(1600); sound.play(lineNow.clip); } });
+  /* One voice at a time: a newer line, or the name of what was touched, takes the place of an older one, on the
+     screen as in the ear. */
   let nameTurn = 0;
   async function sayName(text, clip, before, hold = 1500) {
     const mine = ++nameTurn;
     if (before) await before();
     if (mine !== nameTurn) return;
     nameEl.textContent = text;
+    delete nameEl.dataset.who;
+    show(sayEl, false);
     show(nameEl, true);
     await Promise.all([sound.play(clip), wait(hold)]);
     if (mine === nameTurn) show(nameEl, false);
   }
-  async function praise(line, hold = 1500) {
-    praiseEl.textContent = line.text;
-    show(praiseEl, true);
-    await Promise.all([sound.play(line.clip), wait(hold)]);
-    show(praiseEl, false);
+  /* Someone speaks: the words stand at the foot of the picture (in the story's lower bar while it is told), in the
+     speaker's color and beside his picture, for as long as the recording says them, and at least long enough to
+     be read to him. */
+  async function talk(line, after = 320) {
+    const mine = ++nameTurn, el = root.dataset.film ? sayEl : nameEl;
+    show(el === sayEl ? nameEl : sayEl, false);
+    el.textContent = line.text;
+    if (line.who) el.dataset.who = line.who; else delete el.dataset.who;
+    show(el, true);
+    const said = sound.play(line.clip);
+    await Promise.all([api.fast ? null : said, wait(650 + 230 * line.text.split(' ').length)]);
+    if (mine === nameTurn) show(el, false);
+    await wait(after);
   }
   const film = (on) => { if (on) root.dataset.film = '1'; else delete root.dataset.film; show(hornEl, !on && controlsOn); };
-  async function tell(line) {
-    sayEl.textContent = line.text;
-    show(sayEl, true);
-    await spoken(line);
-    show(sayEl, false);
-    await wait(350);
-  }
+  /* what is written large beside the talk: the letter the rabbit names with his name, the word on the sign */
+  const card = (html) => { if (html) { cardEl.innerHTML = html; show(cardEl, true); } else show(cardEl, false); };
 
   /* ---------- the activities ---------- */
 
   const actEl = $('wd-act'), actBox = $('wd-act-box');
   actEl.classList.add('wd-off');
-  /* A game of the site on its own page, in a frame over the place. It answers when it is done; the ✕ leaves it. */
-  function framed(id, url) {
+  /* A game of the site on its own page, in a frame over the place: it opens out of where it is in the picture
+     (`from`, a place on the screen). It answers when it is done; the ✕ leaves it; `note` hears what it tells on
+     the way. */
+  function framed(id, url, how = {}) {
     return new Promise((resolve) => {
       const frame = document.createElement('iframe');
       frame.title = id;
@@ -286,63 +309,32 @@
         resolve(result);
       };
       const heard = (event) => {
-        if (event.origin !== location.origin || !event.data || event.data.from !== 'ashudd-activity' || event.data.id !== id) return;
+        if (event.origin !== location.origin || !event.data || event.data.id !== id) return;
+        if (event.data.from === 'ashudd-activity-note') { if (how.note) how.note(event.data); return; }
+        if (event.data.from !== 'ashudd-activity') return;
         end({ completed: Boolean(event.data.completed), attempts: event.data.attempts || 1, time: Math.round((performance.now() - began) / 1000) });
       };
       addEventListener('message', heard);
       $('wd-act-close').onclick = () => end(null);
       actBox.append(frame);
+      actEl.hidden = false;
+      const box = actBox.getBoundingClientRect(), [fx, fy] = how.from || [innerWidth / 2, innerHeight / 2];
+      actBox.style.transformOrigin = `${Math.round(fx - (innerWidth - box.width) / 2)}px ${Math.round(fy - (innerHeight - box.height) / 2)}px`;
       root.dataset.inside = '1';
       show(actEl, true);
-      setTimeout(() => { if (!over) game.loop.sleep(); }, 500);
+      setTimeout(() => { if (!over) game.loop.sleep(); }, 700);
       api.frame = frame;
       api.endFrame = end;
     });
   }
-  /* The letters' game "build the word", on a board of this page (letter-games.js). */
-  const wordEl = $('wd-word');
-  wordEl.classList.add('wd-off');
-  let letters = null;
-  function wordBoard(data) {
-    return new Promise((resolve) => {
-      const began = performance.now();
-      let wrongs = 0, token = 0;
-      const soft = () => sound.tone(1047, 0, 0.16, 0.055);
-      if (!letters) {
-        letters = window.letterGames.create({
-          els: { stage: $('wd-word-stage') },
-          fast: () => api.fast,
-          say: (clip) => (clip ? sound.play(clip) : Promise.resolve()),
-          chime: () => sound.chime(), soft, buzz: () => { wrongs++; sound.wrong(); },
-          ahead: (clips) => sound.preload(clips), pause: wait,
-          tell: () => Promise.resolve(),
-          done: (t) => letters.over && letters.over(t),
-        });
-      }
-      letters.over = async (t) => {
-        if (t !== token) return;
-        await wait(700);
-        show(wordEl, false);
-        await wait(450);
-        wordEl.hidden = true;
-        resolve({ completed: true, attempts: wrongs + 1, time: Math.round((performance.now() - began) / 1000) });
-      };
-      show(wordEl, true);
-      api.word = letters;
-      letters.ready.then(() => wait(500)).then(() => {
-        token = letters.begin();
-        api.wordToken = token;
-        letters.build({ w: { word: data.word, clip: data.clip, then: [] }, quick: true }, token);
-      });
-    });
-  }
-  const launch = (id, data) => (id === 'maze'
-    ? framed('maze', `mazes.html?world=1&maze=${data.number}&line=${encodeURIComponent(D.lines.seek.text)}&clip=${D.lines.seek.clip}`)
-    : wordBoard(data));
+  /* The maze: the site's own page, with the guide's words as its line (he has just said them, so the page does
+     not say them again as it opens). */
+  const launch = (id, data, how) => framed(id, `mazes.html?world=1&quiet=1&maze=${data.number}&line=${encodeURIComponent(data.line.text)}&clip=${data.line.clip}`, how);
 
   /* ---------- the picture ---------- */
 
   let scene = null, game = null, car = null, truck = null, farmer = null, cam = null;
+  let rabbit = null, salama = null, carpenter = null;
   let controlsOn = false, finger = null, lastWay = 0;
   const focus = { x: 0, y: 0, zoom: 1, mode: 'car' };
   let baseZoom = 1;
@@ -358,10 +350,14 @@
     for (const key of ['bridge-whole', 'bridge-rail', 'farmer', 'duck', 'duck-flap', 'frog', 'frog-leap', 'butterfly', 'egret', 'barrier', 'sign']) img(key);
     this.load.spritesheet('car', 'images/world/car.webp', { frameWidth: 375, frameHeight: 375 });
     this.load.spritesheet('truck', 'images/world/truck.webp', { frameWidth: 375, frameHeight: 375 });
+    /* the rabbit sitting, standing up and in a hop; Salama standing, greeting and in two steps; the carpenter with his mallet and greeting */
+    this.load.spritesheet('rabbit', 'images/world/rabbit.webp', { frameWidth: 120, frameHeight: 104 });
+    this.load.spritesheet('salama', 'images/world/salama.webp', { frameWidth: 130, frameHeight: 200 });
+    this.load.spritesheet('carpenter', 'images/world/carpenter.webp', { frameWidth: 190, frameHeight: 300 });
     this.load.on('progress', (p) => { $('wd-load-bar').style.width = `${Math.round(p * 100)}%`; });
   }
 
-  /* small pictures made here: a soft shadow for each heading, a puff, a sparkle, a ring */
+  /* small pictures made here: a soft shadow for each heading, a puff, a sparkle, a cloud's shadow, a ripple */
   function drawn(sc) {
     const canvas = (key, w, h, draw) => { const t = sc.textures.createCanvas(key, w, h); draw(t.getContext()); t.refresh(); };
     /* soft shapes are painted with gradients, not with the canvas's blur, which an iPad's Safari does not have */
@@ -372,8 +368,6 @@
     });
     canvas('puff', 48, 48, (g) => { const f = g.createRadialGradient(24, 24, 2, 24, 24, 23); f.addColorStop(0, 'rgba(255,255,255,.9)'); f.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = f; g.fillRect(0, 0, 48, 48); });
     canvas('spark', 32, 32, (g) => { g.translate(16, 16); g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 3 : 15, a = (i * Math.PI) / 4; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); });
-    canvas('ring', 200, 200, (g) => { g.translate(100, 100); g.scale(1, NORTH); g.shadowColor = 'rgba(255,190,40,1)'; g.shadowBlur = 18; g.lineWidth = 15; g.strokeStyle = 'rgba(255,244,200,.98)'; g.beginPath(); g.arc(0, 0, 70, 0, Math.PI * 2); g.stroke(); g.lineWidth = 7; g.strokeStyle = 'rgba(255,205,80,1)'; g.stroke(); });
-    canvas('arrow', 96, 104, (g) => { g.translate(48, 50); g.lineJoin = 'round'; g.beginPath(); g.moveTo(-15, -40); g.lineTo(15, -40); g.lineTo(15, 0); g.lineTo(37, 0); g.lineTo(0, 44); g.lineTo(-37, 0); g.lineTo(-15, 0); g.closePath(); g.shadowColor = 'rgba(60,30,0,.5)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = '#ffc533'; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke(); });
     canvas('cloud', 512, 320, (g) => { for (const [x, y, r] of [[170, 170, 150], [270, 140, 170], [350, 180, 140]]) { g.save(); g.translate(x, y); g.scale(r, r); soft(g, '10,25,15'); g.restore(); } });
     canvas('wave', 120, 120, (g) => { g.translate(60, 60); g.scale(1, NORTH); g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(0, 0, 50, 0, Math.PI * 2); g.stroke(); });
   }
@@ -384,6 +378,7 @@
     solids.push(v);
     v.shade = sc.add.image(0, 0, 'shade-0').setAlpha(0.6).setScale(long / 148 * U * 1.0);
     v.sprite = sc.add.sprite(0, 0, key, 0).setOrigin(0.5, 0.62).setScale(SPR);
+    v.over = sc.add.sprite(0, 0, key, 0).setOrigin(0.5, 0.62).setScale(SPR).setAlpha(THROUGH).setVisible(false);
     v.bob = 0;
     place(v);
     return v;
@@ -392,7 +387,35 @@
     const k = ((Math.round(v.h / 22.5) % 16) + 16) % 16;
     v.sprite.setFrame(k).setPosition(v.x * U, v.y * U - v.bob).setDepth(1000 + v.y * U);
     v.shade.setTexture(`shade-${k}`).setPosition(v.x * U + 7, v.y * U + 5).setDepth(999 + v.y * U);
+    const under = leafy(v.x, v.y);
+    v.over.setVisible(under && v.sprite.visible);
+    if (under) v.over.setFrame(k).setPosition(v.sprite.x, v.sprite.y).setDepth(9001 + v.y / 10000);
   }
+  /* Under the palms a car or a truck is seen through the leaves: the same picture again, over them, a little
+     faint. Hidden whole and then back again, the truck seemed to the father to "faint in and out of the picture"
+     (2026-12-17); the leaves still pass over it, as a light shade. */
+  const THROUGH = 0.85;
+  /* where the palms' leaves really are: read once from the leaves' own pictures, in cells of 32 of the painting's
+     pixels, so that nothing is drawn twice where no leaf is over it (two cars seen through each other, in the
+     carpenter's yard, was the price of asking only whether a thing stood in the grove) */
+  const leaves = { cols: 0, rows: 0, at: null };
+  function readLeaves() {
+    const C = D.canopy, cols = Math.ceil(C.size[0] / 32), rows = Math.ceil(C.size[1] / 32), cv = document.createElement('canvas');
+    cv.width = cols; cv.height = rows;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    for (let k = 0; k < C.parts; k++) g.drawImage(scene.textures.get(`canopy-${k}`).getSourceImage(), (k * cols) / C.parts, 0, cols / C.parts, rows);
+    const d = g.getImageData(0, 0, cols, rows).data;
+    leaves.cols = cols; leaves.rows = rows; leaves.at = new Uint8Array(cols * rows);
+    for (let i = 0; i < cols * rows; i++) leaves.at[i] = d[i * 4 + 3] > 50 ? 1 : 0;
+  }
+  /* is a leaf over what stands at (x, y)? its picture reaches `wide` to each side and `tall` upward */
+  const leafy = (x, y, wide = 150, tall = 190) => {
+    if (!leaves.at) return false;
+    const C = D.canopy, c0 = Math.max(0, Math.floor((x - wide - C.at[0]) / 32)), c1 = Math.min(leaves.cols - 1, Math.floor((x + wide - C.at[0]) / 32));
+    const r0 = Math.max(0, Math.floor((y - tall - C.at[1]) / 32)), r1 = Math.min(leaves.rows - 1, Math.floor((y + 50 - C.at[1]) / 32));
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (leaves.at[r * leaves.cols + c]) return true;
+    return false;
+  };
   const send = (v, pts) => { v.path = pts && pts.length > 1 ? pts : null; v.i = 1; v.spin = 0; v.held = 0; };
   const SLIDE = [0, 25, -25, 50, -50, 75, -75];        // the bends tried, in degrees, when the straight step is barred
   const goTo = (v, x, y) => send(v, way(v.x, v.y, x, y));
@@ -434,12 +457,184 @@
     if (d - step < 10) { v.i++; if (v.i >= v.path.length) { v.path = null; } }
   }
 
+  /* ---------- who is in the story ---------- */
+
+  /* A figure on the ground: its picture stands on its feet at (x, y), with a soft shade under it, sorted among the
+     cars by where it stands; under the palms it is seen through the leaves, as they are. The rabbit alone is
+     drawn over everything: he is small, he is the one to follow, and through the leaves he was hard to see. */
+  function figure(key, scale, shade) {
+    const f = { key, x: 0, y: 0, lift: 0, flip: false, on: false };
+    f.shade = scene.add.image(0, 0, 'shade-0').setScale(shade, shade * 0.85).setAlpha(0.55).setVisible(false);
+    f.sprite = scene.add.sprite(0, 0, key, 0).setOrigin(0.5, 0.97).setScale(scale).setVisible(false);
+    f.over = scene.add.sprite(0, 0, key, 0).setOrigin(0.5, 0.97).setScale(scale).setVisible(false);
+    f.put = (at, flip) => { [f.x, f.y] = at; if (flip !== undefined) f.flip = flip; f.on = true; f.lift = 0; scene.tweens.killTweensOf(f.sprite); f.sprite.setAlpha(1).setVisible(true); f.shade.setVisible(true); stand(f); return f; };
+    f.hide = () => { f.on = false; f.sprite.setVisible(false); f.shade.setVisible(false); f.over.setVisible(false); return f; };
+    f.frame = (n) => { f.sprite.setFrame(n); return f; };
+    return f;
+  }
+  function stand(f) {
+    const depth = f.top ? 9002 + f.y / 10000 : 1000 + f.y * U, under = f.on && !f.top && leafy(f.x, f.y, 34, 112);
+    f.sprite.setPosition(f.x * U, f.y * U - f.lift).setFlipX(f.flip).setDepth(depth);
+    f.shade.setPosition(f.x * U + 2, f.y * U + 1).setDepth(depth - 0.4);
+    f.over.setVisible(under);
+    if (under) f.over.setFrame(f.sprite.frame.name).setPosition(f.sprite.x, f.sprite.y).setFlipX(f.flip).setAlpha(f.sprite.alpha * THROUGH).setDepth(9001 + f.y / 10000);
+  }
+  /* It walks to a place: its two walking pictures in turn (one who has none bobs as he goes), then stands. Salama's
+     pictures look to the right, so going left they are turned; the carpenter is never turned, as his raised hand
+     is his right. */
+  function stride(f, to, how = {}) {
+    return new Promise((done) => {
+      const x0 = f.x, y0 = f.y, dx = to[0] - x0, dy = to[1] - y0, d = Math.hypot(dx, dy), frames = how.frames || [0, 0];
+      if (how.turn !== false && Math.abs(dx) > 6) f.flip = dx < 0;
+      const end = () => { f.x = to[0]; f.y = to[1]; f.lift = 0; f.frame(how.rest || 0); if (how.flip !== undefined) f.flip = how.flip; stand(f); if (how.carry) how.carry(f); done(); };
+      if (api.fast || d < 2) { end(); return; }
+      const t = { k: 0 };
+      scene.tweens.add({ targets: t, k: 1, duration: (d / (how.speed || 150)) * 1000, onUpdate: () => {
+        const steps = (t.k * d) / 24;
+        f.x = x0 + dx * t.k; f.y = y0 + dy * t.k;
+        f.frame(frames[Math.floor(steps) % 2]);
+        f.lift = Math.abs(Math.sin(steps * Math.PI)) * 1.6;
+        stand(f);
+        if (how.carry) how.carry(f);
+      }, onComplete: end });
+    });
+  }
+  const fade = (f, to, ms = 240) => new Promise((done) => { if (api.fast) { f.sprite.setAlpha(to); stand(f); done(); return; } scene.tweens.add({ targets: f.sprite, alpha: to, duration: ms, onUpdate: () => stand(f), onComplete: done }); });
+  /* out of a car or a truck, and back into it: he is seen beside it, and walks */
+  async function stepOut(f, [from, to], how = {}) { f.put(from, how.turn === false ? false : to[0] < from[0]); f.frame(how.frames ? how.frames[0] : 0); f.sprite.setAlpha(0); sound.tick(); await fade(f, 1); await stride(f, to, how); }
+  async function stepIn(f, to, how = {}) { await stride(f, to, how); await fade(f, 0); f.hide(); sound.tick(); }
+
+  /* The rabbit: a way it is taken along (a scene's own), or the way it leads. Leading, it keeps a good stretch
+     ahead of the car along its way, waits standing up when the car falls behind, comes back when he wanders
+     off, and at the way's end sits and waits. It never hops into a car, and no car may drive into it: it is a
+     body like the others, a soft one (the car's way is not planned round it, and it may itself pass close by a
+     car that stands). */
+  const LEAD = 460;
+  const ground2 = (ax, ay, bx, by) => Math.hypot(bx - ax, (by - ay) / NORTH);
+  function route(pts) {
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + ground2(...pts[i - 1], ...pts[i]));
+    return { pts, cum, len: cum[cum.length - 1] };
+  }
+  /* a place on a way: `at` along it and `side` to one side of it (both measured on the ground), and which way the way runs there */
+  const pointAt = (r, at, side = 0) => {
+    const a = clamp(at, 0, r.len);
+    let i = 1;
+    while (i < r.cum.length - 1 && r.cum[i] < a) i++;
+    const t = (a - r.cum[i - 1]) / (r.cum[i] - r.cum[i - 1] || 1), [ax, ay] = r.pts[i - 1], [bx, by] = r.pts[i];
+    const dx = bx - ax, dy = (by - ay) / NORTH, d = Math.hypot(dx, dy) || 1, tx = dx / d, ty = dy / d;
+    return [lerp(ax, bx, t) - ty * side, lerp(ay, by, t) + tx * side * NORTH, tx, ty];
+  };
+  /* how far along a way the place nearest (x, y) lies, and how far from the way that is */
+  const along = (r, x, y, about) => {
+    let best = 0, least = Infinity;
+    for (let i = 1; i < r.pts.length; i++) {
+      if (about !== undefined && (r.cum[i] < about - 420 || r.cum[i - 1] > about + 420)) continue;      // only the stretch about where he was: a way may pass near itself
+      const [ax, ay] = r.pts[i - 1], [bx, by] = r.pts[i], dx = bx - ax, dy = (by - ay) / NORTH, t = clamp(((x - ax) * dx + ((y - ay) / NORTH) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+      const d = Math.hypot(x - ax - dx * t, (y - ay) / NORTH - dy * t);
+      if (d < least) { least = d; best = r.cum[i - 1] + (r.cum[i] - r.cum[i - 1]) * t; }
+    }
+    return { at: best, off: least };
+  };
+  const bunny = { mode: 'rest', way: null, at: 0, bend: 0, going: false, arrived: false, phase: 0, up: 0, far: 0, called: -60, took: null, look: null };
+  /* he is taken along a list of places (a scene's own way) */
+  function run(pts, speed = 460) {
+    return new Promise((done) => {
+      if (api.fast) { [rabbit.x, rabbit.y] = pts[pts.length - 1]; stand(rabbit); done(); return; }
+      bunny.took = { pts, i: 0, speed, done };
+    });
+  }
+  function lead(name) {
+    bunny.way = route(D.cast.routes[name]);
+    bunny.mode = 'lead';
+    bunny.took = null;
+    bunny.going = false;
+    bunny.far = 0;
+    bunny.called = clock;
+    const c = along(bunny.way, car.x, car.y);
+    /* he begins where he is on the way, if he is on it; else ahead of the car */
+    const me = rabbit.on ? along(bunny.way, rabbit.x, rabbit.y) : null;
+    bunny.at = me && me.off < 60 ? me.at : Math.min(bunny.way.len, c.at + LEAD);
+    bunny.bend = 0;
+    rabbit.put(pointAt(bunny.way, bunny.at));
+    bunny.arrived = bunny.at >= bunny.way.len - 6;
+  }
+  function rest(at) { bunny.mode = 'rest'; bunny.took = null; bunny.way = null; bunny.arrived = false; if (at) rabbit.put(at); }
+  /* he stands up on his hind legs for a while: he speaks, or was touched */
+  const perk = (ms) => { bunny.up = Math.max(bunny.up, ms / 1000); };
+  /* would he, put there, come into a car or a truck, and nearer to it than he is? */
+  const crowds = (nx, ny) => solids.some((o) => { if (!o.on || !o.half) return false; const now = apart(rabbit, o), then = apart(rabbit, o, nx, ny); return now >= 0 && then < 8 && then < now - 0.01; });      // (put into a car by a scene's own jump, he hops out along his way)
+  function hop(dt) {
+    const R = rabbit, B = bunny;
+    if (!R.on) return;
+    B.up = Math.max(0, B.up - dt);
+    let nx = R.x, ny = R.y, step = 0;
+    if (B.took) {
+      const T = B.took, [tx, ty] = T.pts[T.i], d = ground2(R.x, R.y, tx, ty);
+      step = Math.min(d, T.speed * dt);
+      if (d < 1) { T.i++; if (T.i >= T.pts.length) { B.took = null; if (B.mode === 'lead') B.at = along(B.way, R.x, R.y).at; T.done(); } } else { nx = R.x + ((tx - R.x) / d) * step; ny = R.y + ((ty - R.y) / d) * step; }
+    } else if (B.mode === 'lead') {
+      /* how far along his way he wants to be: a stretch ahead of the car; near it, when the car has left his way; and
+         once he has arrived he stays, unless the car is driven back along the way */
+      const c = along(B.way, car.x, car.y), off = c.off > 380;
+      let want = Math.min(B.way.len, c.at + (off ? 150 : LEAD));
+      if (B.arrived && (off || want > B.way.len - 250)) want = B.way.len;
+      /* and never so far ahead that he is out of the picture: on a narrow screen he waits nearer */
+      for (let n = 0; n < 12 && want > c.at + 90 && want < B.way.len - 1; n++) { const [wx, wy] = pointAt(B.way, want); if (inSight(wx, wy, 26)) break; want -= 36; }
+      /* He makes for a place a little ahead of him on his way. Where a car or a truck stands in it he goes round
+         it, bending his hop to one side (the north one first, where he is seen best) and keeping to that side
+         until he is past: so he can always get by, at a corner too, and never hops into anything. */
+      const me = along(B.way, R.x, R.y, B.at);
+      B.at = me.at;
+      const gap = want - B.at;
+      if (!B.going && (Math.abs(gap) > 70 || me.off > 40)) B.going = true;
+      if (B.going) {
+        const dir = Math.abs(gap) < 6 ? 0 : Math.sign(gap), fast = dir >= 0 ? clamp(car.speed + 240, 430, 900) : 520;
+        const [cx, cy] = pointAt(B.way, dir >= 0 ? Math.min(want, B.at + 150) : Math.max(want, B.at - 150));
+        const gx = cx - R.x, gy = (cy - R.y) / NORTH, far = Math.hypot(gx, gy);
+        if (far < 4) B.going = false;
+        else {
+          const toward = Math.atan2(gy, gx), go = Math.min(far, fast * dt), north = Math.sin(toward - 0.6) < Math.sin(toward + 0.6) ? -1 : 1, first = B.bend || north;
+          for (const bend of [0, 35 * first, 70 * first, 105 * first, 140 * first, -35 * first, -70 * first, -105 * first]) {
+            const a = toward + (bend * Math.PI) / 180, px = R.x + Math.cos(a) * go, py = R.y + Math.sin(a) * go * NORTH;
+            if (crowds(px, py)) continue;
+            nx = px; ny = py; step = go;
+            if (bend) { B.bend = Math.sign(bend); B.straight = 0; } else if ((B.straight = (B.straight || 0) + dt) > 0.35) B.bend = 0;
+            break;
+          }
+        }
+      }
+      B.arrived = !B.going && B.at >= B.way.len - 6;
+      /* he is not being followed (the car stands, or has left his way): standing up where he can be seen, he calls, not often */
+      B.far = !B.arrived && !B.going && car.speed < 40 ? B.far + dt : 0;
+      if (B.far > 12 && clock - B.called > 28 && controlsOn && !busy && !sound.current() && inSight(R.x, R.y, 30)) { B.called = clock; B.far = 0; perk(2600); talk(D.cast.lines.rFollow); }
+    }
+    const going = step > 0.01 && !(nx === R.x && ny === R.y);
+    if (going) {
+      if (Math.abs(nx - R.x) > 0.2) R.flip = nx > R.x;
+      const before = Math.floor(B.phase / Math.PI);
+      B.phase += step / 62;
+      if (Math.floor(B.phase / Math.PI) !== before) things.dust.emitParticleAt(R.x * U, R.y * U, 1);
+      R.x = nx; R.y = ny;
+      R.lift = Math.abs(Math.sin(B.phase)) * 11;
+      R.frame(2);
+    } else {
+      R.lift = 0;
+      B.phase = 0;
+      /* waiting, he looks back at the car; sitting when he has arrived or is at rest, standing up while he is to be followed */
+      if (!B.took) R.flip = (B.look || car).x > R.x;
+      R.frame(B.up > 0 || (B.mode === 'lead' && !B.arrived) ? 1 : 0);
+    }
+    stand(R);
+  }
+
   function create() {
     scene = this;
     cam = this.cameras.main;
     const W = D.size[0] * U, H = D.size[1] * U;
     cam.setBounds(0, 0, W, H);
     drawn(this);
+    try { readLeaves(); } catch { /* the leaves' pictures could not be read: nothing is then seen through them */ }
     for (let r = 0; r < D.tiles.rows; r++) for (let c = 0; c < D.tiles.cols; c++) this.add.image(c * D.tiles.w * U, r * D.tiles.h * U, `ground-${c}-${r}`).setOrigin(0).setScale(GROUND_SCALE).setDepth(0);
 
     /* the bridge: each section of deck as he lays it, the whole of it when the last is in, the near railing in front */
@@ -448,8 +643,6 @@
     this.add.image(D.bridge.rail[0] * U, D.bridge.rail[1] * U, 'bridge-rail').setOrigin(0).setScale(SPR).setDepth(1000 + D.bridge.railBase * U);
     for (let k = 0; k < D.canopy.parts; k++) this.add.image((D.canopy.at[0] + (k * D.canopy.size[0]) / D.canopy.parts) * U, D.canopy.at[1] * U, `canopy-${k}`).setOrigin(0).setScale(SPR).setDepth(9000);
     things.outline = this.add.graphics().setDepth(4);
-    things.ring = this.add.image(0, 0, 'ring').setDepth(9050).setVisible(false);
-    this.tweens.add({ targets: things.ring, scale: { from: 0.75, to: 1.15 }, alpha: { from: 1, to: 0.35 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
     /* the road's ends */
     for (const [x, y] of D.edges) this.add.image(x * U, y * U, 'barrier').setOrigin(0.5, 0.9).setScale(SPR).setDepth(1000 + y * U);
@@ -468,6 +661,7 @@
     solids.push(farmer);
     farmer.shade = this.add.image(0, 0, 'shade-0').setAlpha(0.6).setScale((414 / 148) * U);
     farmer.sprite = this.add.image(0, 0, 'farmer').setOrigin(0.5, 0.86).setScale(SPR);
+    farmer.over = this.add.image(0, 0, 'farmer').setOrigin(0.5, 0.86).setScale(SPR).setAlpha(THROUGH).setVisible(false);
     placeFarmer();
     const [sx, sy, sh] = save.car && save.step !== 'intro' ? save.car : D.spots.start;
     car = vehicle(this, 'car', sx, sy, sh === undefined ? 180 : sh, 300, D.bodies.car);
@@ -476,8 +670,13 @@
     things.pileBody = { x: D.spots.pile[0], y: D.spots.pile[1], on: false, ...D.bodies.pile };
     things.signBody = { x: D.spots.sign[0], y: D.spots.sign[1], on: false, ...D.bodies.sign };
     solids.push(things.pileBody, things.signBody);
-    things.point = { ring: this.add.image(0, 0, 'ring').setScale(0.6).setDepth(9060).setVisible(false), arrow: this.add.image(0, 0, 'arrow').setScale(0.6).setDepth(9061).setVisible(false) };
-    this.tweens.add({ targets: things.point.ring, scale: { from: 0.5, to: 0.72 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    /* who is in the story: the rabbit (a soft body: nothing drives into it), Salama, the carpenter; and the frog's body while it crosses the lane */
+    { const Z = D.cast.scale;
+      rabbit = figure('rabbit', Z.rabbit, 0.13); rabbit.top = true; rabbit.r = 22; rabbit.soft = true; solids.push(rabbit);       // small, and always to be seen: he is drawn over the leaves
+      salama = figure('salama', Z.salama, 0.17);
+      carpenter = figure('carpenter', Z.carpenter, 0.25);
+      things.frogBody = { x: 0, y: 0, r: 14, on: false, soft: true };
+      solids.push(things.frogBody); }
     things.dust = this.add.particles(0, 0, 'puff', { lifespan: 650, speed: { min: 6, max: 26 }, angle: { min: 200, max: 340 }, scale: { start: 0.25, end: 0.85 }, alpha: { start: 0.42, end: 0 }, tint: 0xd9c49a, emitting: false });
     things.dust.setDepth(900);
 
@@ -516,14 +715,18 @@
     }
     placeFarmer();
     farmer.sprite.y -= Math.abs(Math.sin(farmer.x / 22)) * 1.4;
+    farmer.over.y = farmer.sprite.y;
     if (farmer.x > 1240 && farmer.x < 2280 && (farmer.knock = (farmer.knock || 0) - dt) <= 0) { farmer.knock = 0.16; sound.knock(); }
     const gone = farmer.i >= farmer.path.length;
     if ((farmer.x > 2950 || gone) && farmer.passed) { const p = farmer.passed; farmer.passed = null; focus.mode = 'held'; p(); }
-    if (gone) { farmer.path = null; farmer.speed = 0; farmer.on = false; farmer.sprite.setVisible(false); farmer.shade.setVisible(false); }
+    if (gone) { farmer.path = null; farmer.speed = 0; farmer.on = false; farmer.sprite.setVisible(false); farmer.shade.setVisible(false); farmer.over.setVisible(false); }
   }
   function placeFarmer() {
     farmer.sprite.setPosition(farmer.x * U, farmer.y * U).setDepth(1000 + farmer.y * U);
     farmer.shade.setPosition(farmer.x * U + 8, farmer.y * U + 4).setDepth(999 + farmer.y * U);
+    const under = leafy(farmer.x, farmer.y) && farmer.sprite.visible;
+    farmer.over.setVisible(under);
+    if (under) farmer.over.setPosition(farmer.sprite.x, farmer.sprite.y).setDepth(9001 + farmer.y / 10000);
   }
 
   /* the canvas takes the whole window, at the screen's own pixels (two to a point at most) */
@@ -562,7 +765,7 @@
       const d = { t: i * 0.9 + 0.2, lag: i * 46, away: 0, sprite: sc.add.image(0, 0, 'duck').setScale(SPR).setDepth(6) };
       things.ducks.push(d);
     }
-    /* the frog on its rock */
+    /* the frog: on its rock once it has come home across the lane (restore() and frogCross()) */
     things.frog = { home: true, sprite: sc.add.image(D.frog.at[0] * U, D.frog.at[1] * U, 'frog').setOrigin(0.5, 0.85).setScale(SPR).setDepth(1000 + D.frog.at[1] * U) };
     /* butterflies over the flowers */
     things.flies = D.butterflies.map(([x, y], i) => ({ x, y, a: i * 1.7, sprite: sc.add.image(x * U, y * U, 'butterfly').setScale(SPR * 0.9).setDepth(9100) }));
@@ -636,44 +839,84 @@
   function waves(x, y) {
     for (let i = 0; i < 2; i++) { const w = scene.add.image(x * U, y * U, 'wave').setDepth(9055).setScale(0.1).setAlpha(0).setTint(0xfff2b0); scene.tweens.add({ targets: w, scale: 0.55, alpha: { from: 0.95, to: 0 }, duration: 800, delay: i * 260, ease: 'Sine.easeOut', onComplete: () => w.destroy() }); }
   }
-  /* What answers a touch and has not been heard yet is pointed out to him while it is in sight and the car is his: a
-     ring round it, an arrow bobbing over it, its own soft call now and then, and once a visit the words (the
-     father, 2026-12-16: "Nothing tells the kid that clicking/touching the duck will cause it to quack ... Point the
-     kid to it"). Heard once, it is not pointed out again (kept), and only calls by itself now and then. */
-  const pointer = { on: null, told: new Set(), clock: 0, calls: 8, said: -1 };
+  /* Nothing points at a creature: no ring, no arrow, no line that says to touch it (the father, 2026-12-17: an
+     arrow over the frog could be taken for where the car is to go, and "I don't like the yellow circles either").
+     The world shows instead: the frog crosses the lane in front of the car and the rabbit asks whether he hears
+     it; the rabbit points the ducks out. A creature in sight that is at home still calls softly by itself, now
+     and then. */
   const creatures = () => [['duck', things.ducks[0].x, things.ducks[0].y, false], ['frog', D.frog.at[0], D.frog.at[1] - 24, !things.frog.home]];
   const inSight = (x, y, pad) => { const v = cam.worldView; return x * U > v.x + pad && x * U < v.right - pad && y * U > v.y + pad + 50 && y * U < v.bottom - pad; };
-  function point(dt, time) {
-    let pick = null;
-    if (controlsOn && !busy && !building) {
-      let least = Infinity;
-      for (const [kind, x, y, away] of creatures()) {
-        if (save.heard[kind] || away || !inSight(x, y, 70)) continue;
-        const d = Math.hypot(x - car.x, y - car.y);
-        if (d < least) { least = d; pick = [kind, x, y]; }
-      }
-    }
-    const { ring, arrow } = things.point;
+  let callIn = 14;
+  function calls(dt) {
     if (calling && sound.current()) hush();
-    if (!pick) { if (pointer.on) { pointer.on = null; ring.setVisible(false); arrow.setVisible(false); if (pointer.said === nameTurn) { nameTurn++; show(nameEl, false); } } } else {
-      const [kind, x, y] = pick;
-      if (pointer.on !== kind) { pointer.on = kind; pointer.clock = 1.4; ring.setVisible(true); arrow.setVisible(true); }
-      ring.setPosition(x * U, y * U + 4);
-      arrow.setPosition(x * U, (y - 104) * U - Math.abs(Math.sin(time / 260)) * 9);
-      pointer.clock -= dt;
-      if (pointer.clock <= 0 && !sound.current()) {
-        pointer.clock = 9;
-        if (!pointer.told.has(kind)) { pointer.told.add(kind); sayName(D.voices[kind].hint.text, D.voices[kind].hint.clip, null, 3200); pointer.said = nameTurn; } else { call(D.voices[kind].sound); waves(x, y - 30); }
+    callIn -= dt;
+    if (callIn > 0) return;
+    callIn = 20 + Math.random() * 16;
+    if (!controlsOn || busy || building || sound.current()) return;
+    const seen = creatures().filter(([, x, y, away]) => !away && inSight(x, y, 20));
+    if (seen.length) { const [kind, x, y] = seen[Math.floor(Math.random() * seen.length)]; call(D.voices[kind].sound); waves(x, y - 30); }
+  }
+  /* The frog's way home, across the lane in front of the car: the car stops for it (it is taken from his hand for
+     the moment of the crossing, and nothing drives into the frog in any case), it croaks, and the rabbit asks
+     whether he hears it. Then it goes on to its rock, where it lives from then on. */
+  const leap = (f, from, to) => new Promise((done) => {
+    const B = things.frogBody, t = { k: 0 };
+    if (api.fast) { f.sprite.setPosition(to[0] * U, to[1] * U); B.x = to[0]; B.y = to[1]; done(); return; }
+    f.sprite.setTexture('frog-leap').setFlipX(to[0] < from[0]);
+    scene.tweens.add({ targets: t, k: 1, duration: 300, ease: 'Sine.easeInOut', onUpdate: () => {
+      B.x = lerp(from[0], to[0], t.k); B.y = lerp(from[1], to[1], t.k);
+      f.sprite.setPosition(B.x * U, (B.y - Math.sin(t.k * Math.PI) * 58) * U).setDepth(1000 + B.y * U);
+    }, onComplete: () => { f.sprite.setTexture('frog').setFlipX(to[0] > from[0]); scene.time.delayedCall(90, done); } });
+  });
+  async function frogCross(shift) {
+    const f = things.frog, C = D.cast.frog, B = things.frogBody;
+    const pts = C.cross.map(([x, y], i) => [i < 3 ? x + shift : x, y]);
+    f.coming = true;
+    save.heard.frogHome = true;
+    keep();
+    busy = true;
+    controls(false);
+    send(car, null);
+    [B.x, B.y] = pts[0];
+    B.on = true;
+    f.sprite.setTexture('frog').setFlipX(false).setPosition(pts[0][0] * U, pts[0][1] * U).setDepth(1000 + pts[0][1] * U).setAlpha(1).setVisible(true);
+    sound.play(D.voices.frog.sound, { shaped: true, max: 1.7 });
+    for (let i = 1; i < pts.length; i++) {
+      await leap(f, pts[i - 1], pts[i]);
+      if (i === 3) {                                   // it is over the lane: the car is his again, and the rabbit speaks
+        B.on = false;
+        busy = false;
+        controls(true);
+        perk(2600);
+        talk(D.cast.lines.rFrog);
       }
     }
-    pointer.calls -= dt;
-    if (pointer.calls <= 0) {
-      pointer.calls = 18 + Math.random() * 18;
-      if (controlsOn && !busy && !building && !pointer.on && !sound.current()) {
-        const seen = creatures().filter(([kind, x, y, away]) => save.heard[kind] && !away && inSight(x, y, 20));
-        if (seen.length) { const [kind, x, y] = seen[Math.floor(Math.random() * seen.length)]; call(D.voices[kind].sound); waves(x, y - 30); }
-      }
-    }
+    f.sprite.setTexture('frog').setFlipX(false).setPosition(D.frog.at[0] * U, D.frog.at[1] * U).setDepth(1000 + D.frog.at[1] * U);
+    f.home = true;
+    f.coming = false;
+    if (!sound.current()) { call(D.voices.frog.sound); waves(D.frog.at[0], D.frog.at[1] - 30); }
+  }
+  /* it did not cross (he came to the bridge another way): it is simply at home */
+  function frogHome() {
+    const f = things.frog;
+    if (f.home || f.coming) return;
+    save.heard.frogHome = true;
+    f.home = true;
+    f.sprite.setTexture('frog').setFlipX(false).setPosition(D.frog.at[0] * U, D.frog.at[1] * U).setDepth(1000 + D.frog.at[1] * U).setAlpha(1).setVisible(true);
+  }
+  /* The ducks, as he comes to the river: the picture looks at them, they flap and quack, and the rabbit points
+     them out ("Look!"). It is the story's first moment, so that it is seen on every screen: left to the chance of
+     their being in sight while he drove, it seldom came, and on a phone never. */
+  async function ducksLook() {
+    const lead = things.ducks[0];
+    if (!inSight(lead.x, lead.y, 0)) things.ducks.forEach((d) => { d.t = 2.55; });         // unseen, they are brought to the near end of their round
+    await wait(60);
+    await camTo(lead.x + 120, lead.y + 190, 1500, 1);
+    for (const d of things.ducks) d.away = 1.6;
+    waves(lead.x, lead.y - 30);
+    await Promise.all([sound.play(D.voices.duck.sound, { shaped: true, max: 1.5 }), wait(900)]);
+    perk(3400);
+    await talk(D.cast.lines.rDucks);
   }
   function frogAway(loud) {
     const f = things.frog;
@@ -709,8 +952,10 @@
       if (f.home && Math.hypot(x - D.frog.at[0], y - (D.frog.at[1] - 20)) < 105) { met('frog'); voice('frog').then(() => frogAway(true)); return; }
       for (const d of things.ducks) if (Math.hypot(x - d.x, y - d.y) < 110) { d.away = 1.2; met('duck'); voice('duck'); return; }
       if (inside(D.river, x, y) && !(x > 1190 && x < 2290 && y > 1300 && y < 1580)) { ripple(x, y, 1.2); voice('water'); return; }
+      /* the rabbit touched: the car goes to him ("follow") */
+      if (rabbit.on && Math.hypot(x - rabbit.x, (y - (rabbit.y - 26)) / NORTH) < 105) { perk(1400); grove.held = false; drove(); goTo(car, rabbit.x, rabbit.y); return; }
       finger = p.id;
-      things.hint && hintOff();
+      drove();
     }
     if (finger !== p.id) return;
     steer(x, y);
@@ -731,7 +976,7 @@
     if (controlsOn && keys.size) {
       let dx = 0, dy = 0;
       for (const k of keys) { dx += KEYS[k][0]; dy += KEYS[k][1]; }
-      if (dx || dy) steer(car.x + dx * 260, car.y + dy * 200);
+      if (dx || dy) { drove(); steer(car.x + dx * 260, car.y + dy * 200); }
     } else if (pending && performance.now() - lastWay >= 90 && controlsOn) steer(...pending);
     for (const v of [car, truck]) {
       roll(v, dt);
@@ -740,12 +985,14 @@
     }
     live(dt);
     farm(dt);
+    hop(dt);
     /* dust behind the car */
     dustClock -= dt;
     if (car.speed > 150 && dustClock <= 0) { dustClock = 0.05; const r = (car.h * Math.PI) / 180; things.dust.emitParticleAt((car.x - Math.cos(r) * 110) * U, (car.y - Math.sin(r) * 110 * NORTH + 10) * U, 1); }
     refence();
-    point(dt, time);
-    if (LOCAL) { const who = {}, c = clearance(who); if (c < api.tight) { api.tight = c; if (c < GAP - 0.6) api.tightAt = { least: Math.round(c * 10) / 10, step: save.step, busy, pair: who.pair.map((b) => [b.key || (b === farmer ? 'farmer' : `thing r${b.r}`), Math.round(b.x), Math.round(b.y), Math.round(b.h || 0), Math.round(b.speed || 0)]) }; } }
+    calls(dt);
+    if (hand.on) handAt();
+    if (LOCAL) { const brush = clearance(null, true); if (brush < api.brush) api.brush = brush; const who = {}, c = clearance(who); if (c < api.tight) { api.tight = c; if (c < GAP - 0.6) api.tightAt = { least: Math.round(c * 10) / 10, step: save.step, busy, pair: who.pair.map((b) => [b.key || (b === farmer ? 'farmer' : `thing r${b.r}`), Math.round(b.x), Math.round(b.y), Math.round(b.h || 0), Math.round(b.speed || 0)]) }; } }
     /* the camera: with the car, a little ahead of it, or where the story holds it */
     if (focus.mode === 'car') {
       const r = (car.h * Math.PI) / 180, ahead = Math.min(1, car.speed / 500) * 90;
@@ -762,41 +1009,59 @@
     if (keepClock > 4) { keepClock = 0; keep(); }
   }
   /* the camera taken somewhere, and given back */
+  let camDone = null, camTurn = 0;
   const camTo = (x, y, ms = 1600, zoom = 1) => new Promise((done) => {
     focus.mode = 'held';
-    if (api.fast) { focus.x = x * U; focus.y = y * U; focus.zoom = zoom; done(); return; }
-    scene.tweens.add({ targets: focus, x: x * U, y: y * U, zoom, duration: ms, ease: 'Sine.easeInOut', onComplete: done });
+    camTurn++;
+    scene.tweens.killTweensOf(focus);                 // one move at a time: a newer one takes over, and the older is over there and then
+    if (camDone) { const over = camDone; camDone = null; over(); }
+    if (api.fast || ms <= 0) { focus.x = x * U; focus.y = y * U; focus.zoom = zoom; done(); return; }
+    camDone = done;
+    scene.tweens.add({ targets: focus, x: x * U, y: y * U, zoom, duration: ms, ease: 'Sine.easeInOut', onComplete: () => { if (camDone === done) camDone = null; done(); } });
   });
-  const camBack = async (ms = 1400) => { await camTo(car.x, car.y, ms, 1); focus.mode = 'car'; };
+  /* back to the car, which the camera then follows again (unless a newer move has taken over meanwhile): a little
+     nearer while there is a rabbit to follow, who is small */
+  const roam = () => (['explore', 'seek', 'lead'].includes(save.step) ? 1.28 : 1);
+  const camBack = async (ms = 1400) => { const move = camTo(car.x, car.y, ms, roam()), mine = camTurn; await move; if (mine === camTurn) focus.mode = 'car'; };
 
-  /* ---------- the mission ---------- */
+  /* ---------- the adventure ---------- */
 
   let busy = false, building = false;
-  const visited = new Set();
+  const grove = { held: false };                    // he left the maze: it does not open again until he has gone away and come back, or touched the rabbit
   function setStep(step) { save.step = step; keep(); }
-  function beacon(spot) {
-    if (!spot) { things.ring.setVisible(false); return; }
-    things.ring.setPosition(spot[0] * U, spot[1] * U).setVisible(true);
-  }
+  /* the picture near a talk: close enough for the figures to be read, on any screen */
+  const close = (k = 1) => clamp((1.78 * k) / (baseZoom / Math.min(2, devicePixelRatio || 1)), 1.2, 2.6);
+  const screenOf = (x, y) => { const z = cam.zoom, dpr = Math.min(2, devicePixelRatio || 1); return [((x * U - cam.worldView.x) * z) / dpr, ((y * U - cam.worldView.y) * z) / dpr]; };
   /* what the frame looks for as the car goes about */
   function watch() {
     if (busy || !controlsOn) return;
-    const near = (spot, r) => Math.hypot(car.x - spot[0], (car.y - spot[1]) / NORTH) < r;
-    if (save.step === 'explore' && near(D.spots.bridgeEast, 330)) story();
-    else if (save.step === 'seek' && car.y > D.spots.groveGate[1] - 30 && Math.abs(car.x - D.spots.groveGate[0]) < 90 && car.y < 1900) maze();
-    else if (save.step === 'lead' && near(D.spots.bridgeEast, 420)) { unload(); return; }
-    else if (save.step === 'free' && !visited.has('far') && car.x < 1120) { visited.add('far'); setLine(null); praise({ text: 'مَا شَاءَ اللَّهُ', clip: 'mashaallah' }); }
-    if (!visited.has('masjid') && near(D.spots.masjid, 170)) { visited.add('masjid'); sayName(D.places.masjid.name, D.places.masjid.clip); }
-    if (save.step === 'lead') trail();
+    const near = (spot, r) => ground2(car.x, car.y, spot[0], spot[1]) < r;
+    const toRabbit = rabbit.on ? ground2(car.x, car.y, rabbit.x, rabbit.y) : Infinity;
+    if (save.step === 'explore') {
+      if (near(D.spots.bridgeEast, 330)) { story(); return; }
+      const F = D.cast.frog, f = things.frog;
+      if (!f.home && !f.coming && Math.abs(car.y - 1436) < 70 && car.x < F.from) {
+        /* where it crosses: far enough ahead for the car to stop short of it, on the open stretch of the lane */
+        const ahead = car.x - 150 - (car.speed * car.speed) / 3400 - 110;
+        if (ahead >= F.cross[0][0] - 125) { frogCross(Math.min(0, ahead - F.cross[0][0])); return; }
+        if (car.x < F.to) frogHome();
+      }
+    } else if (save.step === 'seek') {
+      if (toRabbit > 430) grove.held = false;
+      if (!grove.held && ((bunny.arrived && toRabbit < 335) || (car.y > 1500 && car.y < 1900 && Math.abs(car.x - D.spots.groveGate[0]) < 90))) { maze(); return; }
+    } else if (save.step === 'lead') {
+      if (near(D.spots.bridgeEast, 420)) { unload(); return; }
+      trail();
+    }
   }
 
-  /* The first screen, then the car out of its gate. */
+  /* The first screen, then the adventure from where it stands. */
   function first() {
     $('wd-title').textContent = D.lines.title;
     $('wd-parents').textContent = D.lines.parents;
     const el = $('wd-first');
     el.hidden = false;
-    /* the mission begun or done on this device: it carries on, and the button under the arrow begins it again (the
+    /* the adventure begun or done on this device: it carries on, and the button under the arrow begins it again (the
        father found the bridge already whole, from a test's play, and nothing told him why: 2026-12-16) */
     const again = $('wd-again');
     again.hidden = save.step === 'intro';
@@ -810,27 +1075,64 @@
     }, { once: true });
   }
   async function begin() {
-    if (save.step === 'intro') {
-      busy = true;
-      await wait(500);
-      send(car, [[car.x, car.y], [D.spots.out[0], 1300], D.spots.out, [D.spots.out[0] - 190, D.spots.out[1] + 8]]);
-      await arrive(car);
-      setStep('explore');
-      busy = false;
-    }
+    if (save.step === 'intro') await opening();
     resume();
   }
-  /* The step the mission stands at, taken up: its line, and whatever waits on him. */
+  /* The opening: his mother sends him off (she is heard, not seen), he gets into his car, it rolls out of the gate,
+     and the rabbit comes hopping along the wall and stops before it. Salama steps out; they greet each other; the
+     rabbit says who he is and what letter his name begins with, and asks to be followed. */
+  async function opening() {
+    busy = true;
+    controls(false);
+    const C = D.cast, L = C.lines;
+    salama.put(C.home.salama[0], false);
+    await camTo(C.home.look[0], C.home.look[1], 1300, close(1.25));
+    await wait(350);
+    await talk(L.mFarewell);
+    await talk(L.sMother);
+    await stepIn(salama, C.home.salama[1], { frames: [2, 3] });
+    camTo(C.meet.look[0], C.meet.look[1] - 60, 2200, close(1.05));
+    send(car, [[car.x, car.y], ...C.meet.car]);
+    await bring(car, C.meet.car[1], 9000);
+    rest(C.meet.rabbit[0]);
+    camTo(C.meet.look[0], C.meet.look[1], 1300, close(1.45));
+    await run(C.meet.rabbit.slice(1), 440);
+    await stepOut(salama, C.meet.salama, { frames: [2, 3], flip: true });
+    bunny.look = salama;
+    perk(60000);
+    await talk(L.rSalam);
+    salama.frame(1);                                  // he raises his right hand
+    await talk(L.sSalam);
+    salama.frame(0);
+    card(`<b>${D.lines.letter.big}</b><span><i>${D.lines.letter.word[0]}</i>${D.lines.letter.word[1]}</span>`);
+    await talk(L.rLetter, 500);
+    card(null);
+    await talk(L.rFollow);
+    bunny.up = 0;
+    bunny.look = null;
+    setStep('explore');
+    lead('explore');
+    await stepIn(salama, C.meet.salama[0], { frames: [2, 3] });
+    busy = false;
+    camBack(1100);
+  }
+  /* The step the adventure stands at, taken up: who is where, the line, and whatever waits on him. */
   function resume() {
+    const C = D.cast;
     controls(true);
-    beacon(null);
-    if (save.step === 'explore') { setLine(D.lines.drive); hint(); }
-    else if (save.step === 'seek') { setLine(D.lines.seek); beacon(D.spots.groveWait); }
-    else if (save.step === 'lead') { setLine(D.lines.lead); crumbs = [[car.x, car.y]]; beacon(D.spots.bridgeEast); }
-    else if (save.step === 'build') build();
-    else if (save.step === 'word') word();
+    if (!at('lead')) carpenter.put(C.yard.carpenter);
+    else if (['build', 'word', 'cross'].includes(save.step)) carpenter.put(C.bridge.carpenter);
+    if (['explore', 'seek', 'lead'].includes(save.step)) {
+      lead(save.step);
+      setLine(D.lines.follow, false);
+      if (save.step === 'lead') crumbs = [[car.x, car.y]];
+      if (save.step === 'explore' && !save.heard.drove) handSoon();
+      return;
+    }
+    rest(C.routes.explore[C.routes.explore.length - 1]);
+    if (save.step === 'build') build();
+    else if (save.step === 'word') sign();
     else if (save.step === 'cross') cross();
-    else if (save.step === 'free') { if (car.x > 1150) setLine(D.lines.cross, false); }
   }
   /* The picture as the kept step has it. */
   function restore() {
@@ -840,97 +1142,142 @@
       [truck.x, truck.y, truck.h] = D.spots.truckBridge; place(truck);
       [car.x, car.y] = D.spots.carAside; car.h = 180; place(car);
     }
-    if (at('word')) { things.sign.setVisible(true); things.signBody.on = true; }
-    if (at('cross')) things.signWord.setVisible(true);
-    if (save.step === 'free') { farmer.on = false; farmer.sprite.setVisible(false); farmer.shade.setVisible(false); things.signWord.setScale(0.3); }
-    if (save.step === 'cross') things.signWord.setScale(0.3);
+    if (at('cross')) { things.sign.setVisible(true); things.signBody.on = true; things.signWord.setVisible(true).setScale(0.3); }
+    if (save.step === 'free') { farmer.on = false; farmer.sprite.setVisible(false); farmer.shade.setVisible(false); }
     if (save.step === 'lead' && !save.car) { [car.x, car.y] = D.spots.yard; }
+    /* the frog lives on its rock once it has come home across the lane; until then it is not to be seen */
+    if (!save.heard.frogHome && !at('seek')) { things.frog.home = false; things.frog.sprite.setVisible(false); }
     /* wherever the car was kept, it does not lie in anything */
     fenced = '';
     refence();
     settle(car);
   }
-  /* a ring on the ground ahead of the car, the first time: where a finger may go */
-  function hint() {
-    things.hint = scene.add.image((car.x - 430) * U, 1452 * U, 'ring').setDepth(9050);
-    scene.tweens.add({ targets: things.hint, scale: { from: 0.7, to: 1.2 }, alpha: { from: 1, to: 0.3 }, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-  }
-  function hintOff() { things.hint.destroy(); things.hint = null; }
+  /* The first time he is to drive, a drawn hand taps the lane beside the car, until he has touched the ground or
+     the rabbit once (kept). It shows the touch; it marks no place to go: the rabbit does that. */
+  const hand = { on: false, timer: 0 };
+  function handAt() { const [x, y] = screenOf(...D.cast.hand); handEl.style.left = `${Math.round(x)}px`; handEl.style.top = `${Math.round(y)}px`; }
+  function handSoon() { hand.timer = setTimeout(() => { if (save.heard.drove || busy || !controlsOn) return; hand.on = true; handAt(); show(handEl, true); }, api.fast ? 0 : 3500); }
+  function drove() { if (save.heard.drove) return; save.heard.drove = true; keep(); clearTimeout(hand.timer); hand.on = false; show(handEl, false); }
 
-  /* The story, when he finds the bridge: the night's storm, the broken bridge, the farmer who cannot cross. */
+  /* The story, when he comes to the river: the rabbit points out the ducks; Salama sees that the bridge is broken;
+     the narrator tells of the night's storm, the broken bridge and the farmer who cannot cross; Salama wants to
+     mend it, and the rabbit knows who can. */
   async function story() {
     busy = true;
     controls(false);
     send(car, null);
     setLine(null);
+    drove();
+    frogHome();
+    const still = $('wd-still'), L = D.cast.lines, S = D.cast.story;
+    await ducksLook();
+    await camTo(1750, 1440, 1400, 1);
+    await talk(L.sBroken);
     film(true);
-    const still = $('wd-still'), S = D.lines.story;
-    await camTo(1750, 1440, 1700);
     $('wd-still-pic').style.backgroundImage = 'url(images/world/storm.webp)';
     still.classList.add('wd-off'); still.hidden = false; void still.offsetWidth; still.classList.remove('wd-off');
     await wait(700);
     await sound.play('sounds/thunder.mp3', { shaped: true, max: 3.2 });
-    await tell(S[0]);
+    await talk(S[0]);
     sound.play('sounds/rain.mp3', { shaped: true, max: 3 });
     await wait(2200);
     still.classList.add('wd-off');
     await wait(900);
     still.hidden = true;
     sound.stop();
-    await Promise.all([tell(S[1]), camTo(1700, 1480, 3600, 1.16)]);
+    await Promise.all([talk(S[1]), camTo(1700, 1480, 3200, 1.16)]);
     await camTo(farmer.x + 180, farmer.y - 40, 1900, 1.05);
     sound.honk();
-    await tell(S[2]);
-    await camTo(car.x, car.y, 2100, 1);
-    await tell(S[3]);
-    await tell(S[4]);
-    await camTo(D.spots.groveWait[0], D.spots.groveWait[1] + 60, 1500, 1);
-    beacon(D.spots.groveWait);
-    await wait(1300);
-    await camBack(1300);
+    await talk(S[2]);
     film(false);
+    await camTo((car.x + rabbit.x) / 2, (car.y + rabbit.y) / 2 - 20, 1900, close(0.85));
+    await talk(L.sMend);
+    perk(60000);
+    await talk(L.rCarpenter);
+    bunny.up = 0;
     setStep('seek');
+    lead('seek');
     busy = false;
     controls(true);
-    setLine(D.lines.seek);
+    setLine(D.lines.follow, false);
+    camBack(1300);
   }
 
-  /* The way through the palm grove: the site's maze, opened here. Through it, the car comes out in the carpenter's yard. */
+  /* The way through the palm grove. At its mouth the rabbit says where the carpenter is, and hops in under the
+     palms; the picture goes in after him and the site's maze opens out of the grove, his words as its line. At a
+     dead end he says to turn back. Through it, they come out in the carpenter's yard. */
   async function maze() {
     busy = true;
     controls(false);
     send(car, null);
     setLine(null);
-    beacon(null);
-    await wait(350);
-    const result = await launch('maze', D.maze);
+    const C = D.cast, G = C.grove, L = C.lines;
+    camTo(G.look[0], G.look[1] - 90, 1300, close(1.15));
+    goTo(car, ...G.car);
+    await bring(car, G.car, 6000);
+    /* the rabbit is at the mouth before him, or comes to it now (the car may have stood in his way) */
+    for (let waited = 0; !bunny.arrived && waited < 5000 && !api.fast; waited += 100) await wait(100);
+    if (!bunny.arrived) rest(D.cast.routes.seek[D.cast.routes.seek.length - 1]);
+    perk(60000);
+    await talk(L.rGrove);
+    bunny.up = 0;
+    rest();
+    run(G.into, 430);
+    await camTo(G.look[0], G.look[1] + 50, 900, close(1.5));
+    const result = await launch('maze', { ...D.maze, line: L.rGrove }, { from: screenOf(...G.into[0]), note: (n) => { if (n.lost) talk(L.rBack); } });
     api.last = result;
     if (!result || !result.completed) {
-      send(car, [[car.x, car.y], D.spots.groveWait, [D.spots.groveWait[0] - 120, 1436]]);
-      await arrive(car);
+      /* he left it: the rabbit waits at the grove's mouth again, and the car backs out onto the lane */
+      grove.held = true;
+      lead('seek');
+      const out = [D.spots.groveWait[0] - 120, 1436];
+      send(car, [[car.x, car.y], D.spots.groveWait, out]);
+      await bring(car, out, 7000);
+      await camBack(900);
       busy = false;
       controls(true);
-      setLine(D.lines.seek, false);
-      beacon(D.spots.groveWait);
+      setLine(D.lines.follow, false);
       return;
     }
+    yard();
+  }
+  /* In the yard: the rabbit says they have arrived, Salama steps out and greets the carpenter, the narrator tells
+     his answer, and the carpenter gets into his truck, which will follow the car. */
+  async function yard() {
+    const C = D.cast, Y = C.yard, L = C.lines;
     cam.fadeOut(api.fast ? 1 : 260, 20, 40, 26);
     await wait(280);
-    [car.x, car.y] = D.spots.yardIn; car.h = 90; car.speed = 0;
-    focus.x = D.spots.yard[0] * U; focus.y = (D.spots.yard[1] - 120) * U;
+    [car.x, car.y] = D.spots.yardIn; car.h = 90; car.speed = 0; send(car, null); place(car);
+    rest(Y.rabbit[0]);
+    carpenter.put(Y.carpenter).frame(0);
+    camTo(Y.look[0], Y.look[1], 0, close(1.2));
     cam.fadeIn(api.fast ? 1 : 320, 20, 40, 26);
+    run([Y.rabbit[1]], 380);
     goTo(car, ...D.spots.yard);
-    await arrive(car);
-    await wait(400);
+    await bring(car, D.spots.yard, 9000);
+    perk(60000);
+    await talk(L.rArrived);
+    bunny.up = 0;
+    await stepOut(salama, Y.salama, { frames: [2, 3], flip: false });
+    bunny.look = carpenter;
+    await talk(L.sUncle);
+    carpenter.frame(1);                               // he raises his right hand
+    await talk(L.nCarpenter);
+    carpenter.frame(0);
+    await Promise.all([stepIn(carpenter, Y.cab, { turn: false, speed: 130 }), stepIn(salama, Y.salama[0], { frames: [2, 3] })]);
+    bunny.look = null;
     sound.honk();
     scene.tweens.add({ targets: truck.sprite, scaleX: SPR * 1.06, scaleY: SPR * 0.95, duration: 100, yoyo: true, repeat: 1 });
-    await wait(700);
+    await wait(600);
     setStep('lead');
     crumbs = [[car.x, car.y]];
+    lead('lead');
+    perk(2600);
+    await talk(L.rFollow);
     busy = false;
     controls(true);
-    setLine(D.lines.lead);
-    beacon(D.spots.bridgeEast);
+    setLine(D.lines.follow, false);
+    camBack(1000);
   }
 
   /* The truck follows where the car has been, a truck's length and a half behind. */
@@ -950,11 +1297,11 @@
     }
   }
 
-  /* At the bridge: the truck parks, and the five sections of deck come off it. */
+  /* At the bridge: the truck parks, the carpenter gets out, and the five sections of deck come off it. */
   /* A drive of the story's own cannot hang it: if the thing does not come to its place (something stood in a way
      the story did not foresee), the picture fades, it is put there, and the picture comes back. */
   async function bring(v, spot, ms = 14000) {
-    const came = await Promise.race([arrive(v).then(() => true), new Promise((late) => setTimeout(() => late(false), api.fast ? 600 : ms))]);
+    const came = await Promise.race([arrive(v).then(() => true), new Promise((late) => setTimeout(() => late(false), api.fast ? 900 : ms))]);
     if (came && Math.hypot(v.x - spot[0], v.y - spot[1]) < 70) return;
     cam.fadeOut(api.fast ? 1 : 260, 20, 40, 26);
     await wait(280);
@@ -965,20 +1312,20 @@
     await wait(320);
   }
   /* the car to where it waits while the work goes on: it comes to its place from the east, so it stands facing the bridge */
-  const aside = () => { const A = D.spots.carAside; send(car, [...(way(car.x, car.y, A[0] + 110, A[1]) || [[car.x, car.y]]), [A[0], A[1]]]); return bring(car, A, 9000); };
+  const aside = () => { const A = D.spots.carAside; send(car, [...(way(car.x, car.y, A[0] + 110, A[1]) || [[car.x, car.y]]), [A[0], A[1]]]); return bring(car, [A[0], A[1], 180], 9000); };
   async function unload() {
     busy = true;
     controls(false);
     send(car, null);
     setLine(null);
-    beacon(null);
-    const P = D.spots.truckBridge;
+    const P = D.spots.truckBridge, B = D.cast.bridge;
     /* the car makes room for the work, the truck comes up the lane to the bridge */
     camTo(2250, 1400, 1800, 1);
     await aside();
     send(truck, [[truck.x, truck.y], ...crumbs.filter(([x]) => x < truck.x - 60 && x > P[0] + 330), [P[0] + 300, 1425], [P[0] + 90, P[1] + 40], [P[0], P[1]]]);
     await bring(truck, P);
     truck.h = 180; place(truck);
+    await stepOut(carpenter, [B.cab, B.carpenter], { turn: false, speed: 130 });
     setStep('build');
     busy = false;
     build(true);
@@ -1004,6 +1351,7 @@
     scene.tweens.add({ targets: things.pileShade, alpha: boards.length ? 0.5 : 0, duration: 500 });
     boards.sort((a, b) => b.board.n - a.board.n);
     for (const b of boards) {
+      if (api.fast) { b.setPosition(b.board.home[0], b.board.home[1]).setScale(SPR * 0.8); continue; }
       scene.tweens.add({ targets: b, x: b.board.home[0], y: b.board.home[1], scale: SPR * 0.8, duration: 420, ease: 'Sine.easeOut' });
       await wait(240);
       sound.thud();
@@ -1050,7 +1398,7 @@
       scene.tweens.add({ targets: b, x: b.board.home[0], y: b.board.home[1], scale: SPR * 0.8, duration: 300, ease: 'Sine.easeOut', onComplete: () => { b.setDepth(1300 - b.board.n); next(); } });
       return;
     }
-    /* it lies in its place: two knocks, and its number */
+    /* it lies in its place: two knocks of the carpenter's mallet, and its number */
     b.disableInteractive();
     things.outline.clear();
     if (things.ghost) { scene.tweens.killTweensOf(things.ghost); things.ghost.destroy(); things.ghost = null; }
@@ -1062,10 +1410,13 @@
       things.slots[b.board.k].setVisible(true).setAlpha(0);
       scene.tweens.add({ targets: things.slots[b.board.k], alpha: 1, duration: 160 });
       scene.tweens.add({ targets: b, alpha: 0, duration: 200, onComplete: () => b.destroy() });
+      /* with the last section the whole bridge is there at once: no gap is left at either end */
+      if (save.boards >= 5) scene.tweens.add({ targets: things.whole, alpha: 1, duration: 200 });
     } });
     boards.splice(boards.indexOf(b), 1);
     sound.knock();
     setTimeout(() => sound.knock(), 190);
+    if (carpenter.on) scene.tweens.add({ targets: carpenter.sprite, scaleY: D.cast.scale.carpenter * 0.95, duration: 95, yoyo: true, repeat: 1 });
     await wait(420);
     await sayName(D.lines.counts[n], `count-${n + 1}`);
     if (save.boards < 5) { next(); return; }
@@ -1073,57 +1424,69 @@
     building = false;
     busy = true;
     setLine(null);
-    scene.tweens.add({ targets: things.whole, alpha: 1, duration: 700 });
     sound.chime();
     sparkle(1720, 1440, 26);
+    carpenter.frame(1);
     setStep('word');
-    await wait(500);
-    await praise(D.lines.praise);
+    await wait(1100);
+    carpenter.frame(0);
     busy = false;
-    word(true);
+    sign();
   }
   function sparkle(x, y, count) {
     const e = scene.add.particles(x * U, y * U, 'spark', { lifespan: 900, speed: { min: 60, max: 210 }, scale: { start: 0.5, end: 0 }, alpha: { start: 1, end: 0 }, tint: 0xffe08a, blendMode: 'ADD', emitting: false });
-    e.setDepth(8500);
+    e.setDepth(9600);
     e.explode(count);
     scene.time.delayedCall(1200, () => e.destroy());
   }
 
-  /* The bridge's sign: it comes off the truck, and he builds its word. */
-  async function word(fresh) {
+  /* The bridge's sign: the carpenter carries it from his truck and sets it up, its word on it, and the narrator
+     reads what he wrote. (The child built the word here until 2026-12-17: joining letters is not where the Arabic
+     begins, the father said, so the word is shown and read to him.) */
+  async function sign() {
     busy = true;
     controls(false);
-    await camTo(2330, 1330, 1100, 1.15);
-    if (!things.sign.visible || fresh) {
-      const s = things.sign;
-      things.signBody.on = true;
-      s.setVisible(true).setPosition(truck.x * U, (truck.y - 60) * U).setScale(SPR * 0.4);
-      await new Promise((done) => scene.tweens.add({ targets: s, x: D.spots.sign[0] * U, y: D.spots.sign[1] * U, scale: SPR, duration: api.fast ? 1 : 800, ease: 'Sine.easeInOut', onComplete: done }));
-      sound.knock();
-      await wait(180);
-      sound.knock();
-      await wait(500);
-    }
-    setLine(D.lines.word);
-    const result = await launch('word', D.word);
-    api.last = result;
-    setLine(null);
+    const B = D.cast.bridge, S = D.spots.sign, s = things.sign;
+    await camTo(S[0] + 70, S[1] - 30, 1100, close(1.2));
+    if (!carpenter.on) carpenter.put(B.carpenter);
+    things.signWord.setVisible(false);
+    s.setVisible(true).setScale(SPR * 0.8);
+    const carry = (f) => s.setPosition((f.x - 8) * U, (f.y - 70) * U).setDepth(1001 + f.y * U);
+    carry(carpenter);
+    await stride(carpenter, B.plant, { turn: false, speed: 140, carry });
+    await new Promise((done) => {
+      if (api.fast) { s.setPosition(S[0] * U, S[1] * U).setScale(SPR); done(); return; }
+      scene.tweens.add({ targets: s, x: S[0] * U, y: S[1] * U, scale: SPR, duration: 280, ease: 'Sine.easeIn', onComplete: done });
+    });
+    s.setDepth(1000 + S[1] * U);
+    things.signBody.on = true;
+    sound.knock();
+    await wait(180);
+    sound.knock();
+    await wait(300);
+    await stride(carpenter, B.sign, { turn: false, speed: 150 });        // he steps aside: the sign is to be read
     things.signWord.setVisible(true).setScale(0.06);
     scene.tweens.add({ targets: things.signWord, scale: 0.3, duration: 500, ease: 'Back.easeOut' });
-    sparkle(D.spots.sign[0], D.spots.sign[1] - 120, 14);
-    await wait(900);
+    sparkle(S[0], S[1] - 120, 14);
+    card(`<span>${D.word.word}</span>`);
+    await talk(D.cast.lines.nSign, 500);
+    card(null);
+    await stride(carpenter, B.carpenter, { turn: false, speed: 140 });
     setStep('cross');
     lay();
     busy = false;
     cross();
   }
 
-  /* The farmer's truck crosses the bridge; the way is open. */
+  /* The farmer's truck crosses the bridge; the narrator says so; by his car Salama thanks Allah, and the rabbit
+     praises him. Then the way is open, and the carpenter drives home. */
   async function cross() {
     busy = true;
     controls(false);
     film(true);
     lay();
+    const C = D.cast, B = C.bridge, L = C.lines;
+    if (!carpenter.on) carpenter.put(B.carpenter);
     if (Math.hypot(car.x - D.spots.carAside[0], car.y - D.spots.carAside[1]) > 70) await aside();
     farmer.held = 0;
     await camTo(farmer.x + 160, farmer.y - 30, 1900, 1.05);
@@ -1134,17 +1497,31 @@
     focus.mode = 'truck';
     const pts = [...D.roads.find((r) => r.id === 'far').pts.slice().reverse().filter(([x]) => x > farmer.x), [2300, 1447], ...D.roads.find((r) => r.id === 'lane').pts.slice(1), [D.size[0] + 400, 1560]];
     await new Promise((passed) => { farmer.path = pts; farmer.i = 0; farmer.passed = passed; });
-    await tell(D.lines.ending[0]);
-    await camBack(1500);
-    await tell(D.lines.ending[1]);
+    await talk(L.nEnd);
     film(false);
+    rest();
+    run(B.rabbit, 430);
+    await camTo(B.look[0], B.look[1], 1500, close(1.35));
+    await stepOut(salama, B.salama, { frames: [2, 3], flip: true });
+    bunny.look = salama;
+    await talk(L.sEnd);
+    perk(60000);
+    sound.chime();
+    sparkle(B.salama[1][0] - 30, B.salama[1][1] - 110, 22);
+    await talk(L.rPraise, 600);
+    bunny.up = 0;
+    bunny.look = null;
+    await stepIn(salama, B.salama[0], { frames: [2, 3] });
     setStep('free');
     busy = false;
     controls(true);
-    setLine(D.lines.cross);
-    /* the carpenter's truck goes home */
-    const grove = D.roads.find((r) => r.id === 'grove').pts;
-    send(truck, [[truck.x, truck.y], [truck.x + 170, 1420], [3130, 1432], ...grove, [D.spots.truckHome[0], D.spots.truckHome[1]]]);
+    camBack(1100);
+    /* the rabbit goes back to the bridge; the carpenter gets into his truck, and it goes home */
+    run(B.rabbit.slice().reverse().concat([C.routes.explore[C.routes.explore.length - 1]]), 380);
+    stepIn(carpenter, B.cab, { turn: false, speed: 130 }).then(() => {
+      const path = D.roads.find((r) => r.id === 'grove').pts;
+      send(truck, [[truck.x, truck.y], [truck.x + 170, 1420], [3130, 1432], ...path, [D.spots.truckHome[0], D.spots.truckHome[1]]]);
+    });
   }
 
   /* ---------- the start ---------- */
@@ -1166,8 +1543,8 @@
     api.game = game;
   });
   new Image().src = 'images/world/storm.webp';
-  sound.preload([...Object.values(D.voices).flatMap((v) => [v.sound, v.clip]), 'place-masjid', 'bismillah', 'alhamdulillah', 'well-done', 'mashaallah', 'build-word', 'count-1', 'count-2', 'count-3', 'count-4', 'count-5', 'sounds/thunder.mp3', 'sounds/rain.mp3',
-    ...['drive', 'seek', 'lead', 'build', 'cross'].map((k) => D.lines[k].clip), ...D.lines.story.map((l) => l.clip), ...D.lines.ending.map((l) => l.clip), D.word.clip]);
+  sound.preload([...Object.values(D.voices).flatMap((v) => [v.sound, v.clip]), ...Object.values(D.cast.lines).map((l) => l.clip), ...D.cast.story.map((l) => l.clip),
+    'count-1', 'count-2', 'count-3', 'count-4', 'count-5', 'sounds/thunder.mp3', 'sounds/rain.mp3']);
   if (typeof sound.noSwitch === 'function') sound.noSwitch();
   addEventListener('pagehide', keep);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); hush(); } });
@@ -1188,15 +1565,20 @@
   if (LOCAL) {
     Object.assign(api, {
       state: () => ({ step: save.step, boards: save.boards, car: [Math.round(car.x), Math.round(car.y), Math.round(car.h)], speed: Math.round(car.speed), truck: [Math.round(truck.x), Math.round(truck.y)], busy, building, controls: controlsOn, line: lineNow && lineNow.text, focus: { ...focus }, zoom: cam.zoom }),
-      pointer: () => pointer.on,
+      rabbit: () => ({ on: rabbit.on, at: [Math.round(rabbit.x), Math.round(rabbit.y)], mode: bunny.mode, arrived: bunny.arrived, along: Math.round(bunny.at), frame: Number(rabbit.sprite.frame.name) }),
+      cast: () => ({ salama: salama.on ? [Math.round(salama.x), Math.round(salama.y), salama.flip, Number(salama.sprite.frame.name)] : null, carpenter: carpenter.on ? [Math.round(carpenter.x), Math.round(carpenter.y), carpenter.flip] : null, frog: { home: things.frog.home, coming: Boolean(things.frog.coming), seen: things.frog.sprite.visible } }),
+      hand: () => hand.on,
+      talking: () => (nameEl.classList.contains('wd-off') ? (sayEl.classList.contains('wd-off') ? null : sayEl.textContent) : nameEl.textContent),
+      lead, rest, run,
       heard: () => ({ ...save.heard }),
       clearance: () => Math.round(clearance() * 10) / 10,
       least: (reset) => { const l = Math.round(api.tight * 10) / 10; if (reset) api.tight = Infinity; return l; },
+      brushed: () => Math.round(api.brush * 10) / 10,          // the least ground ever left between a car or a truck and the rabbit or the frog: never under zero
       gap: D.bodies.gap,
       where: () => api.tightAt || null,
       go: (x, y) => goTo(car, x, y),
       put: (x, y, h) => { car.x = x; car.y = y; if (h !== undefined) car.h = h; send(car, null); place(car); focus.x = x * U; focus.y = y * U; },
-      step: (name, boards = 0, at) => { dropped = true; localStorage.setItem(KEY, JSON.stringify({ v: 1, step: name, boards, car: at || null })); location.reload(); },
+      step: (name, boards = 0, at) => { dropped = true; localStorage.setItem(KEY, JSON.stringify({ v: 2, step: name, boards, car: at || null })); location.reload(); },
       way, groundAt, boards, things, D,
       layNext: () => { const b = boards.find((x) => x.board.n === save.boards); if (!b) return false; const [mx, my] = slotMiddle(b.board.k); lift(b); b.setPosition(mx * U, my * U); drop(b); return true; },
       scene: () => scene, car: () => car, truck: () => truck, cam: () => cam,

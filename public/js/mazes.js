@@ -18,8 +18,10 @@ const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 
 /* Opened inside the game world (world.html, in a frame: mazes.html?world=1&maze=122&line=...&clip=...), the page
    is one maze and nothing else: no list, no logo, no ✕ and no next maze; his red car stands at its start and
-   the carpenter's yard at its end, the line is the world's, and when the maze is done the page says so to the
-   world, which closes it. Fusha only, as the world is. */
+   the carpenter himself at its end, the line is the world's, and when the maze is done the page says so to the
+   world, which closes it. Fusha only, as the world is. Since 2026-12-18 the world's guide speaks there: with
+   `quiet=1` the page does not say the line as it opens (the guide has just said it; a tap on it says it
+   again), each dead end is told to the world, and the walls are green on sand, as the grove is. */
 const ASKED = new URLSearchParams(location.search);
 const IN_WORLD = ASKED.get('world') === '1' && window.parent !== window;
 let losses = 0;
@@ -44,7 +46,7 @@ const TEXT = {
 };
 
 /* The printed page's colors, then the child's line and the finished picture. */
-const WALL = '#1A1A1A';
+const WALL = IN_WORLD ? '#2C5A31' : '#1A1A1A'; // inside the game world the walls are the palm grove's green
 const GREEN = '#1B7F3B';
 const RED = '#C62828';
 const DISC = 0.13;
@@ -349,6 +351,7 @@ function check(out) {
    fades. The finger that drew it must lift before a line begins again. */
 function lose() {
   losses++;
+  if (IN_WORLD) window.parent.postMessage({ from: 'ashudd-activity-note', id: 'maze', lost: true }, location.origin); // the world's guide answers a dead end
   if (finger !== null) lift = finger;
   finger = null;
   beep('buzz');
@@ -924,7 +927,7 @@ function openMaze(number) {
   phase = 'draw';
   time = 0;
   layout();
-  speak(words.clip);
+  if (!(IN_WORLD && ASKED.get('quiet') === '1')) speak(words.clip); // the world has just said the line itself
   if (maze.picture) sound.preloadPrompts([maze.picture.clip]);
 }
 
@@ -1074,7 +1077,7 @@ fetch('mazes/mazes.json')
     if (IN_WORLD) {
       const one = data.mazes.find((m) => m.number === Number(ASKED.get('maze'))) || mazes[0];
       const line = { text: ASKED.get('line') || TEXT.draw.text, clip: ASKED.get('clip') || TEXT.draw.clip };
-      mazes = [{ ...one, picture: null, help: { ...line, from: { image: 'images/world/maze-car.webp', w: 150, h: 123 }, to: { image: 'images/world/maze-yard.webp', w: 240, h: 191 } } }];
+      mazes = [{ ...one, picture: null, help: { ...line, from: { image: 'images/world/maze-car.webp', w: 150, h: 123 }, to: { image: 'images/world/maze-carpenter.webp', w: 121, h: 168 } } }];
       sound.preload([line.clip]);
       openMaze(mazes[0].number);
       return;
