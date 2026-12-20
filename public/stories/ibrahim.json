@@ -300,7 +300,16 @@
     8.42,
     10.82
    ],
-   "timesNote": "Written by tools/cut-minshawi.js: when each word begins in the clip, then its end, from Quran.com's word times for the same recording (recitation 9), moved by 1.50 s, the shift that matches the two copies' loudness (r = 0.938)."
+   "timesNote": "Written by tools/cut-minshawi.js: when each word begins in the clip, then its end, from Quran.com's word times for the same recording (recitation 9), moved by 1.50 s, the shift that matches the two copies' loudness (r = 0.938).",
+   "mushaf": [
+    "قُلۡنَا",
+    "يَٰنَارُ",
+    "كُونِي",
+    "بَرۡدٗا",
+    "وَسَلَٰمًا",
+    "عَلَىٰٓ",
+    "إِبۡرَٰهِيمَ"
+   ]
   }
  ],
  "titleTimes": [

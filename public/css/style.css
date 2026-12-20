@@ -668,6 +668,7 @@ body:has(.menu-button[hidden]) .exit-button{right:10px}
 .book:active{transform:scale(.99)}
 .book.book-ibrahim{background:#8A4B2A}
 .book.book-adam{background:#2F4777}
+.book.book-musa{background:#1D5F80}
 .book-cover{position:absolute;inset:14px 30px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:6%;padding:10px;border:2px solid var(--gold);border-radius:8px}
 .book-cover img{display:block;width:100%;aspect-ratio:1216/896;object-fit:cover;border-radius:6px}
 .book-title{flex:1;display:flex;align-items:center;justify-content:center;color:#FBF4E8;font-weight:700;font-size:clamp(1.45rem,min(6.4vw,4.4svh),2.2rem);line-height:1.75;text-align:center}

@@ -7,7 +7,11 @@ so no Quran text in a story is ever typed by hand.
 A story page that is an ayah carries "quran": "<surah>:<ayah>" (and, typed by
 hand as the site's surah titles are, "surah"); this script writes its "words"
 and its "ayah" number in Arabic-Indic digits, and checks the words against the
-whole verse. Everything else in the file is left exactly as it is. The reader
+whole verse. A page may hold a run of ayat, "quran": "<surah>:<first>-<last>"
+(the Musa stories end on Ash-Shu'ara 26:61-68, on two pages): then "words"
+are the ayat's words one after another, and "ayahs" says where each ayah ends
+(how many words it and the ones before it hold) and its number, so the
+reader sets each number after its own ayah. Everything else in the file is left exactly as it is. The reader
 shows the words in the Mushaf font through mushafText() in app.js, which
 changes the display only. Standard library only.
 """
@@ -30,9 +34,10 @@ def verse(key):
     data = json.load(urllib.request.urlopen(request))['verse']
     # The verse's own text, split at its spaces, and checked word by word
     # against the API's word list. The word list writes U+06ED (a small low
-    # meem) after some tanween (بَرْدًۭا in 21:69) where the verse's text does
-    # not, nor does the site's other Quran text (18:82 on the home page): the
-    # verse's text is kept, and that is the only difference allowed.
+    # meem) after some tanween (بَرْدًۭا in 21:69), and U+06E2 (a small high
+    # meem) after others (خَيْرٍۢ in 28:24), where the verse's text does not,
+    # nor does the site's other Quran text (18:82 on the home page): the
+    # verse's text is kept, and those two marks are the only difference allowed.
     # A stop mark (U+06D6 to U+06DC), which the verse's text sets apart by a
     # space, stays with the word it follows, as the word list has it (7:27).
     words = []
@@ -44,7 +49,7 @@ def verse(key):
         else:
             words.append(token)
     listed = [w['text_uthmani'] for w in data['words'] if w['char_type_name'] == 'word']
-    assert [w.replace('ۭ', '') for w in listed] == words, key
+    assert [w.replace('ۭ', '').replace('ۢ', '') for w in listed] == words, key
     return words
 
 
@@ -58,12 +63,25 @@ def main():
             key = page.get('quran')
             if not key:
                 continue
-            words = verse(key)
-            ayah = key.split(':')[1].translate(DIGITS)
-            if page.get('words') != words or page.get('ayah') != ayah:
-                page['words'] = words
-                page['ayah'] = ayah
-                changed = True
+            surah, ayat = key.split(':')
+            first, _, last = ayat.partition('-')
+            if last:
+                words, ayahs = [], []
+                for n in range(int(first), int(last) + 1):
+                    words += verse('%s:%d' % (surah, n))
+                    ayahs.append({'n': str(n).translate(DIGITS), 'to': len(words)})
+                if page.get('words') != words or page.get('ayahs') != ayahs or 'ayah' in page:
+                    page['words'] = words
+                    page['ayahs'] = ayahs
+                    page.pop('ayah', None)
+                    changed = True
+            else:
+                words = verse(key)
+                ayah = first.translate(DIGITS)
+                if page.get('words') != words or page.get('ayah') != ayah:
+                    page['words'] = words
+                    page['ayah'] = ayah
+                    changed = True
             print(os.path.basename(path), key, ' '.join(words))
         if changed:
             with io.open(path, 'w', encoding='utf-8', newline='\n') as f:

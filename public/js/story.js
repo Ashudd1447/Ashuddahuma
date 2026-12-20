@@ -24,7 +24,8 @@
    by tools/make-story-quran.py from the Quran.com API, are shown in the
    Mushaf font with the ayah's number and the surah's name under it, and are
    timed as the reciter times an ayah (recite.js). Its clip is a reciter's,
-   not the parents'.
+   not the parents'. A page may hold a run of ayat ("quran": "26:61-63"),
+   each number after its own ayah ("ayahs").
 
    Opened from the journey's shelf (story.html?s=<id>&from=journey), the
    story's end, its logo and its ✕ lead back to the journey. */
@@ -68,18 +69,27 @@ const story = (() => {
          shown goes through mushafText(). */
       const line = document.createElement('span');
       line.className = 'ayah-line quran';
-      words = p.words.map((w) => {
+      /* A page may hold a run of ayat ("ayahs": where each ends and its
+         number): each number stands after its own ayah. */
+      const ends = p.ayahs || [{n: p.ayah, to: p.words.length}];
+      const number = (n) => {
+        const no = document.createElement('span');
+        no.className = 'ayah-no';
+        no.textContent = mushafText(n);
+        return no;
+      };
+      const shown = mushafWords(p);
+      words = p.words.map((w, i) => {
         const span = document.createElement('span');
         span.className = 'w';
-        span.textContent = mushafText(w);
+        span.textContent = shown[i];
         span.dataset.word = w;
-        line.append(span, ' ');
+        /* A number keeps to its ayah's last word: a space that does not break. */
+        const end = ends.find((e) => e.to === i + 1);
+        line.append(span, end ? '\u00a0' : ' ');
+        if (end) line.append(number(end.n), i + 1 < p.words.length ? ' ' : '');
         return span;
       });
-      const number = document.createElement('span');
-      number.className = 'ayah-no';
-      number.textContent = mushafText(p.ayah);
-      line.append(number);
       const surah = document.createElement('span');
       surah.className = 'ayah-surah quran';
       surah.textContent = mushafText(p.surah || '');

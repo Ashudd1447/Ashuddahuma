@@ -42,7 +42,7 @@ function renderOverview() {
     const item = document.createElement('li');
     item.className = 'ayah-item';
     item.dataset.n = ayah.number;
-    item.innerHTML = `<span class="play-mark">${PLAY}</span><span class="ayah-text">${mushafText(ayah.text)}</span> <span class="ayah-no">${mushafText(ayah.end)}</span>`;
+    item.innerHTML = `<span class="play-mark">${PLAY}</span><span class="ayah-text">${mushafWords(ayah).join(' ')}</span> <span class="ayah-no">${mushafText(ayah.end)}</span>`;
     item.addEventListener('click', () => {
       if (mode === 'ayah') recite(ayah.number);
     });
@@ -55,7 +55,7 @@ function select(number) {
   const ayah = surah.ayat[number - 1];
   for (const item of $('ayat').children) item.classList.toggle('on', Number(item.dataset.n) === number);
   $('focus').innerHTML =
-    ayah.words.map((word, i) => `<span class="word-lit" data-i="${i}">${mushafText(word)}</span>`).join(' ') +
+    mushafWords(ayah).map((word, i) => `<span class="word-lit" data-i="${i}">${word}</span>`).join(' ') +
     ` <span class="ayah-no">${mushafText(ayah.end)}</span>`;
   const item = $('ayat').children[number - 1];
   if (item && item.scrollIntoView) item.scrollIntoView({ block: 'nearest' });

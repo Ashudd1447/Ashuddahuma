@@ -748,7 +748,7 @@
   function showAyah() {
     fetch('quran/rahman-9.json').then((r) => r.json()).then((data) => {
       const ayah = $('ayah');
-      ayah.textContent = `${mushafText(data.words.join(' '))} `;
+      ayah.textContent = `${mushafWords(data).join(' ')} `;
       const number = document.createElement('span');
       number.className = 'ayah-no';
       number.textContent = mushafText(data.ayah);

@@ -2,8 +2,12 @@
    whole surah on Wikimedia Commons (public domain in Egypt: recorded before
    1969), and writes when each of its words begins into the story page that
    shows it. The ayat so far (AYAT): Al-Anbiya 21:69, the last page of the
-   story of Ibrahim, and Al-A'raf 7:27, the last page of the story of Adam.
-   Each goes into public/audio/minshawi-<surah>-<ayah>.wav (22,050 Hz mono,
+   story of Ibrahim, Al-A'raf 7:27, the last page of the story of Adam, and
+   for the three stories of Musa (drafts, 2026-12-19) Al-Qasas 28:7 and 28:24
+   and Ash-Shu'ara 26:61-68, which is two pages, a run of ayat each (26:61-63
+   and 26:64-68: one cut from the first word of the run to the last, the
+   breaths between the ayat in it). Each goes into
+   public/audio/minshawi-<surah>-<ayah or run>.wav (22,050 Hz mono,
    30 ms fades, his voice as loud as the father's own story pages, so the last
    page does not jump out after the page before: see SPEECH).
 
@@ -43,10 +47,17 @@ const { open } = require('./browser.js');
 const AYAT = {
   '21:69': { commons: 'https://upload.wikimedia.org/wikipedia/commons/c/c9/Sura_Minshawi_21.ogg', story: 'ibrahim' },
   '7:27': { commons: 'https://upload.wikimedia.org/wikipedia/commons/2/25/Sura_Minshawi_7.ogg', story: 'adam' },
+  '28:7': { commons: 'https://upload.wikimedia.org/wikipedia/commons/a/a9/Sura_Minshawi_28.ogg', story: 'musa-baby' },
+  '28:24': { commons: 'https://upload.wikimedia.org/wikipedia/commons/a/a9/Sura_Minshawi_28.ogg', story: 'musa-madyan' },
+  '26:61-63': { commons: 'https://upload.wikimedia.org/wikipedia/commons/5/58/Sura_Minshawi_26.ogg', story: 'musa-sea' },
+  '26:64-68': { commons: 'https://upload.wikimedia.org/wikipedia/commons/5/58/Sura_Minshawi_26.ogg', story: 'musa-sea' },
 };
 const KEY = process.argv[2];
 if (!AYAT[KEY]) { console.error('Which ayah? One of: ' + Object.keys(AYAT).join(', ')); process.exit(1); }
 const [SURAH, AYAH] = KEY.split(':');
+const [FIRST, LAST] = AYAH.split('-').map(Number).concat(Number(AYAH.split('-')[0])).slice(0, 2);
+const KEYS = []; // the ayat of the cut, one or a run
+for (let n = FIRST; n <= LAST; n++) KEYS.push(`${SURAH}:${n}`);
 const COMMONS = AYAT[KEY].commons;
 const QDC = `https://api.qurancdn.com/api/qdc/audio/reciters/9/audio_files?chapter=${SURAH}&segments=true`;
 const STORY = path.join(__dirname, '..', 'public', 'stories', AYAT[KEY].story + '.json');
@@ -54,10 +65,17 @@ const TARGET = path.join(__dirname, '..', 'public', 'audio', `minshawi-${SURAH}-
 const RATE = 22050;
 const STEP = 0.01; // s, the loudness frames
 const AROUND = 8; // s of the ayat on either side that are compared too
-const REACH = 20; // s: how far apart the two copies are looked for
+const REACH = Number(process.env.REACH) || 20; // s: how far apart the two copies are looked for (REACH=60 in the environment for a copy that starts differently)
 const BEFORE = 0.25; // s of room kept before the voice
 const AFTER = 0.5; // s kept after it, for the echo
 const QUIET = -30; // dB under the stretch's peak: below it is silence
+/* The voice itself stands well above the room: the start and the end of the
+   cut are found by VOICE, and a breath inside the run is a stretch under
+   BREATH. Al-Qasas on Commons has a room of hiss and echo at about -28 dB,
+   above QUIET, so a first cut of 28:7 began half a second before his voice
+   and ran on into the first word of 28:8 (2026-12-19). */
+const VOICE = -20;
+const BREATH = -24;
 /* The level of the voice: the mean loudness of its voiced 50 ms frames (those
    within 20 dB of the loudest), in dB below full scale. The father's own
    recordings of the two stories sit at -33 to -36 (Ibrahim's fifteen at -33.4
@@ -151,8 +169,15 @@ const decibels = (env) => {
 (async () => {
   const files = await (await fetch(QDC, { headers: { Accept: 'application/json' } })).json();
   const file = files.audio_files[0];
-  const verse = file.verse_timings.find((v) => v.verse_key === KEY);
-  const segments = verse.segments.filter((s) => s.length === 3);
+  const segments = [];
+  for (const key of KEYS) {
+    const verse = file.verse_timings.find((v) => v.verse_key === key);
+    segments.push(...verse.segments.filter((s) => s.length === 3));
+  }
+  /* where the next ayah begins in Quran.com's copy, if there is one: the cut
+     must end before it */
+  const after = file.verse_timings.find((v) => v.verse_key === `${SURAH}:${LAST + 1}`);
+  const nextStart = after && after.segments.length ? after.segments.find((s) => s.length === 3)[1] / 1000 : null;
   const words = segments.map((s) => s[1] / 1000); // the start of each word in Quran.com's copy
   const lastEnd = segments[segments.length - 1][2] / 1000;
   const story = JSON.parse(fs.readFileSync(STORY, 'utf8'));
@@ -193,23 +218,71 @@ const decibels = (env) => {
     const r = sab / Math.sqrt(saa * sbb);
     if (r > best.r) best = { r, lag };
   }
-  const lag = best.lag * STEP;
-  if (best.r < 0.9) throw new Error(`the two copies do not match (r = ${best.r.toFixed(3)})`);
+  /* The two copies need not run at quite the same speed: in Ash-Shu'ara the
+     Commons copy gains half a second a minute on Quran.com's, so the shift
+     slides from 1.08 s to 0.91 s across 26:61-63 and no single shift fits
+     the whole stretch (r = 0.86). So the shift is also measured in windows of
+     WINDOW seconds, half a window apart, and a straight line is fitted to the
+     windows that match well (r of 0.9 or more): a word's time in the Commons
+     copy is its time in Quran.com's moved by the line at that moment. Where
+     the windows are too few, the single shift stands. */
+  const WINDOW = 6;
+  const span = Math.round(WINDOW / STEP);
+  const windows = [];
+  for (let w0 = 0; w0 + span <= n; w0 += span / 2) {
+    let b = { r: -2, lag: 0 };
+    for (let l = -base; l <= base; l++) {
+      let ma = 0, mb = 0;
+      for (let i = w0; i < w0 + span; i++) { ma += ours[base + i + l]; mb += theirs[base + i]; }
+      ma /= span; mb /= span;
+      let sab = 0, saa = 0, sbb = 0;
+      for (let i = w0; i < w0 + span; i++) {
+        const a = ours[base + i + l] - ma, c = theirs[base + i] - mb;
+        sab += a * c; saa += a * a; sbb += c * c;
+      }
+      const r = sab / Math.sqrt(saa * sbb);
+      if (r > b.r) b = { r, lag: l };
+    }
+    windows.push({ t: from + (w0 + span / 2) * STEP, lag: b.lag * STEP, r: b.r });
+  }
+  const good = windows.filter((w) => w.r >= 0.9);
+  let shift = () => best.lag * STEP;
+  let how = `${(best.lag * STEP).toFixed(2)} s (r = ${best.r.toFixed(3)})`;
+  if (good.length >= 4) {
+    const mt = good.reduce((a, w) => a + w.t, 0) / good.length;
+    const ml = good.reduce((a, w) => a + w.lag, 0) / good.length;
+    const slope = good.reduce((a, w) => a + (w.t - mt) * (w.lag - ml), 0) / good.reduce((a, w) => a + (w.t - mt) ** 2, 0);
+    const worst = Math.max(...good.map((w) => Math.abs(ml + slope * (w.t - mt) - w.lag)));
+    if (worst > 0.08) throw new Error(`the windows' shifts do not lie on a line (${worst.toFixed(2)} s off)`);
+    shift = (t) => ml + slope * (t - mt);
+    how = `${shift(words[0]).toFixed(2)} s at the first word to ${shift(lastEnd).toFixed(2)} s at the last (${good.length} of ${windows.length} windows of ${WINDOW} s with r of 0.9 or more, none more than ${worst.toFixed(2)} s off the line)`;
+  } else if (best.r < 0.9) throw new Error(`the two copies do not match (r = ${best.r.toFixed(3)} at a shift of ${(best.lag * STEP).toFixed(2)} s, and only ${good.length} windows match)`);
+  const lag = shift(words[0]);
+  const ourTime = (t) => t + shift(t); // a moment of Quran.com's copy in the Commons copy
 
   /* The voice in the Commons copy: where it rises out of the silence before
-     the ayah (five frames above QUIET), and where it last stands above it. */
+     the ayah (five frames above VOICE), and where it last stands above it,
+     before the next ayah begins. */
   const at = (t) => ours[Math.round((t - (from - REACH)) / STEP)];
   const onsetAfter = (t, until) => {
-    for (; t < until; t += STEP) if ([0, 1, 2, 3, 4].every((k) => at(t + k * STEP) > QUIET)) return t;
+    // a rise out of quiet: 0.1 s under VOICE, then five frames above it (so a
+    // search that begins inside the ayah before cannot start the cut there)
+    for (; t < until; t += STEP) {
+      if ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every((k) => at(t - k * STEP) <= VOICE) && [0, 1, 2, 3, 4].every((k) => at(t + k * STEP) > VOICE)) return t;
+    }
     return null;
   };
-  const onset = onsetAfter(words[0] + lag - 0.3, words[1] + lag);
+  const onset = onsetAfter(ourTime(words[0]) - 0.3, ourTime(words[1]));
   let offset = null;
-  for (let t = lastEnd + lag + 0.5; t > lastEnd + lag - 1; t -= STEP) {
-    if (at(t) > QUIET) { offset = t; break; }
+  const limit = nextStart === null ? ourTime(lastEnd) + 1.5 : Math.min(ourTime(lastEnd) + 1.5, ourTime(nextStart) - 0.05);
+  for (let t = limit; t > ourTime(lastEnd) - 1.5; t -= STEP) {
+    if (at(t) > VOICE) { offset = t; break; }
   }
   if (onset === null || offset === null) throw new Error('the voice was not found');
-  const cut = [onset - BEFORE, offset + AFTER];
+  /* the echo after the voice, but nothing of the next ayah */
+  let end = offset + AFTER;
+  for (let t = offset + 0.1; t < offset + AFTER; t += STEP) if (at(t) > VOICE) { end = t - 0.05; break; }
+  const cut = [onset - BEFORE, end];
   say('taking the cut');
 
   const x = await take(page, 'ours', cut);
@@ -237,13 +310,13 @@ const decibels = (env) => {
   const moved = [];
   const breaths = []; // [from, to) of each silence of 0.3 s or more inside the ayah
   for (let t = onset, since = null; t <= offset; t += STEP) {
-    if (at(t) <= QUIET) { if (since === null) since = t; continue; }
+    if (at(t) <= BREATH) { if (since === null) since = t; continue; }
     if (since !== null && t - since >= 0.3) breaths.push([since, t]);
     since = null;
   }
   const starts = words.slice(1).map((t, i) => {
-    const mine = t + lag;
-    const next = i + 2 < words.length ? words[i + 2] + lag : lastEnd + lag;
+    const mine = ourTime(t);
+    const next = i + 2 < words.length ? ourTime(words[i + 2]) : ourTime(lastEnd);
     const breath = breaths.find(([a, b]) => a > mine - 0.3 && b < next);
     if (!breath) return mine;
     moved.push(`${i + 2}: +${(breath[1] - mine).toFixed(2)} s`);
@@ -251,11 +324,11 @@ const decibels = (env) => {
   });
   const times = [round(BEFORE), ...starts.map((t) => round(t - cut[0])), round(x.length / RATE)];
   ayah.times = times;
-  ayah.timesNote = `Written by tools/cut-minshawi.js: when each word begins in the clip, then its end, from Quran.com's word times for the same recording (recitation 9), moved by ${lag.toFixed(2)} s, the shift that matches the two copies' loudness (r = ${best.r.toFixed(3)})${moved.length ? '; a word that follows a breath begins where his voice rises again' : ''}.`;
+  ayah.timesNote = `Written by tools/cut-minshawi.js: when each word begins in the clip, then its end, from Quran.com's word times for the same recording (recitation 9), moved by the shift that matches the two copies' loudness, ${how}${moved.length ? '; a word that follows a breath begins where his voice rises again' : ''}.`;
   fs.writeFileSync(STORY, JSON.stringify(story, null, 1) + '\n');
 
   console.log(`Commons copy: its first ${loaded.seconds.toFixed(0)} s decoded (${Math.round(loaded.share * 100)}% of the file), ${loaded.channels} channel(s)`);
-  console.log(`lag ${lag.toFixed(2)} s (r ${best.r.toFixed(3)}); voice ${onset.toFixed(2)} to ${offset.toFixed(2)} s; cut ${cut[0].toFixed(2)} to ${cut[1].toFixed(2)} s`);
+  console.log(`shift ${how}; voice ${onset.toFixed(2)} to ${offset.toFixed(2)} s; cut ${cut[0].toFixed(2)} to ${cut[1].toFixed(2)} s`);
   console.log('wrote', TARGET, (x.length / RATE).toFixed(2), 's, gain', (20 * Math.log10(gain)).toFixed(1), 'dB');
   if (moved.length) console.log('words moved past a breath:', moved.join(', '));
   console.log('times', times.join(' '));

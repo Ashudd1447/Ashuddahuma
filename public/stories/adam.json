@@ -379,7 +379,39 @@
     38.99,
     40.94
    ],
-   "timesNote": "Written by tools/cut-minshawi.js: when each word begins in the clip, then its end, from Quran.com's word times for the same recording (recitation 9), moved by 5.11 s, the shift that matches the two copies' loudness (r = 0.977); a word that follows a breath begins where his voice rises again."
+   "timesNote": "Written by tools/cut-minshawi.js: when each word begins in the clip, then its end, from Quran.com's word times for the same recording (recitation 9), moved by 5.11 s, the shift that matches the two copies' loudness (r = 0.977); a word that follows a breath begins where his voice rises again.",
+   "mushaf": [
+    "يَٰبَنِيٓ",
+    "ءَادَمَ",
+    "لَا",
+    "يَفۡتِنَنَّكُمُ",
+    "ٱلشَّيۡطَٰنُ",
+    "كَمَآ",
+    "أَخۡرَجَ",
+    "أَبَوَيۡكُم",
+    "مِّنَ",
+    "ٱلۡجَنَّةِ",
+    "يَنزِعُ",
+    "عَنۡهُمَا",
+    "لِبَاسَهُمَا",
+    "لِيُرِيَهُمَا",
+    "سَوۡءَٰتِهِمَآۚ",
+    "إِنَّهُۥ",
+    "يَرَىٰكُمۡ",
+    "هُوَ",
+    "وَقَبِيلُهُۥ",
+    "مِنۡ",
+    "حَيۡثُ",
+    "لَا",
+    "تَرَوۡنَهُمۡۗ",
+    "إِنَّا",
+    "جَعَلۡنَا",
+    "ٱلشَّيَٰطِينَ",
+    "أَوۡلِيَآءَ",
+    "لِلَّذِينَ",
+    "لَا",
+    "يُؤۡمِنُونَ"
+   ]
   }
  ],
  "titleTimes": [

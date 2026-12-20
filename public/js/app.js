@@ -2,14 +2,45 @@
    draws the sukoon on U+06E1 and the silent-letter circle on U+0652, so the
    two are swapped for display only, never in the stored text. Its digits
    already sit inside the ayah ornament, so the end-of-ayah sign U+06DD is
-   dropped before them. */
+   dropped before them.
+   The lam-alif is drawn crossed, as the Madinah Mushaf prints it, only when the
+   letters come as the font's makers spell them (their QPC text): Quran.com
+   writes a tatweel and a hamza between a lam and an alif (ٱلْـَٔاخِرَةِ, لَـَٔايَةً)
+   where QPC writes the alif carrying the hamza and a madd (ٱلۡأٓخِرَةِ, لَأٓيَةٗ),
+   and the font joins kaf, lam and alif into a shape of its own in كَلَّا unless
+   a tatweel follows the kaf, as QPC writes it (كـَلَّا). The father saw both in
+   26:62-67 (2026-12-19). `node tools/check-lam-alif.js` proves these rules on
+   every ayah of the Quran against the QPC text. In the code points: a lam (U+0644)
+   and its marks, a tatweel (U+0640), a hamza above (U+0654) with a fatha (U+064E)
+   and an alif (U+0627) become an alif with a hamza above (U+0623) and a madd
+   (U+0653); a kaf (U+0643) before a fatha, a lam, a shadda (U+0651) with a
+   fatha and an alif gets a tatweel. And where a tanween meets a ب (iqlab) the Mushaf
+   prints one vowel under its small meem, as QPC writes it (كُلَّۢا); Quran.com writes
+   the tanween (كُلًّۢا), which the font draws doubled, and in 7:46 as its own joined
+   kaf-lam-alif: a tanween (U+064B to U+064D) before a small meem (U+06E2, U+06ED),
+   a shadda between or not, becomes its single vowel (U+064E to U+0650). */
 function mushafText(text) {
   return text
     .replace(/۝(?=[٠-٩])/g, '')
-    .replace(/[ْ۟]/g, (mark) => (mark === 'ْ' ? 'ۡ' : 'ْ'));
+    .replace(/[ْ۟]/g, (mark) => (mark === 'ْ' ? 'ۡ' : 'ْ'))
+    .replace(/(ل\p{Mn}*)ـ(?:َٔ|َٔ)ا/gu, '$1أٓ')
+    .replace(/ك(?=َل(?:َّ|َّ)[اآ])/g, 'كـ')
+    .replace(/[ًٌٍ](?=ّ?[ۭۢ])/g, (t) => ({ 'ً': 'َ', 'ٌ': 'ُ', 'ٍ': 'ِ' })[t]);
 }
 
-for (const element of document.querySelectorAll('.quran')) {
+/* Pure Quran is shown exactly as the Madinah Mushaf prints it (the father,
+   2026-12-19): a piece's "mushaf" words, the font makers' own text of the
+   Mushaf (QPC Hafs), written beside its Uthmani "words" by
+   tools/make-mushaf-text.py, at the same places, so the timing, which reads
+   "words", lights the right word. A piece without them falls back to its
+   Uthmani words through mushafText(). Such text never goes through
+   mushafText() itself, nor does a page's own `.quran.mushaf` text (18:82 and
+   the basmala on the home page); surah titles, typed by hand, still do. */
+function mushafWords(piece) {
+  return Array.isArray(piece.mushaf) && piece.mushaf.length === piece.words.length ? piece.mushaf : piece.words.map(mushafText);
+}
+
+for (const element of document.querySelectorAll('.quran:not(.mushaf)')) {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) node.data = mushafText(node.data);
 }

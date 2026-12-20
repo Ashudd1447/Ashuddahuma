@@ -77,7 +77,7 @@ function write(saying) {
   if (saying.quran) {
     const line = document.createElement('p');
     line.className = 'quran';
-    line.textContent = `${mushafText(saying.quran.text)} `;
+    line.textContent = `${mushafWords(saying.quran).join(' ')} `;
     const number = document.createElement('span');
     number.className = 'ayah-no';
     number.textContent = mushafText(saying.quran.end);

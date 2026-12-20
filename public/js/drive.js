@@ -1650,10 +1650,11 @@ function buildDua() {
     for (let n = 0; n < (part.times || 1); n++) {
       const group = document.createElement('span');
       group.className = 'dua-said';
+      const shown = part.quran ? mushafWords(part) : part.words;
       part.words.forEach((word, i) => {
         const span = document.createElement('span');
         span.className = 'word-lit';
-        span.textContent = part.quran ? mushafText(word) : word;
+        span.textContent = shown[i];
         group.append(span, i < part.words.length - 1 ? ' ' : '');
         // The timing follows the Quran's spelling, where the silent alif that opens
         // a word is a wasla; a plain one would be counted as a long vowel.
