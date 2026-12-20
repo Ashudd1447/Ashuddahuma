@@ -277,6 +277,17 @@
     if (mine === nameTurn) show(el, false);
     await wait(after);
   }
+  /* سَلَمَة calls the child by name, asking for his help, before an activity where the child acts: the scene's own
+     line first, then the call, then what to do (the father, 2026-12-20). Whether he may, and which of the lines,
+     is js/child.js's to say (an admin switch, off until turned on on the device); at most once a sitting for each
+     activity, so the call stays rare. */
+  const helped = [];
+  async function help(what) {
+    if (helped.some((h) => h.what === what) || typeof child === 'undefined') return;
+    const line = child.help();
+    helped.push({ what, clip: line ? line.clip : null });
+    if (line) await talk(line);
+  }
   const film = (on) => { if (on) root.dataset.film = '1'; else delete root.dataset.film; show(hornEl, !on && controlsOn); };
   /* what is written large beside the talk: the letter the rabbit names with his name, the word on the sign */
   const card = (html) => { if (html) { cardEl.innerHTML = html; show(cardEl, true); } else show(cardEl, false); };
@@ -1220,6 +1231,7 @@
     if (!bunny.arrived) rest(D.cast.routes.seek[D.cast.routes.seek.length - 1]);
     perk(60000);
     await talk(L.rGrove);
+    await help('maze');
     bunny.up = 0;
     rest();
     run(G.into, 430);
@@ -1357,6 +1369,7 @@
       sound.thud();
     }
     await wait(300);
+    await help('build');
     busy = false;
     setLine(D.lines.build);
     next();
@@ -1544,7 +1557,8 @@
   });
   new Image().src = 'images/world/storm.webp';
   sound.preload([...Object.values(D.voices).flatMap((v) => [v.sound, v.clip]), ...Object.values(D.cast.lines).map((l) => l.clip), ...D.cast.story.map((l) => l.clip),
-    'count-1', 'count-2', 'count-3', 'count-4', 'count-5', 'sounds/thunder.mp3', 'sounds/rain.mp3']);
+    'count-1', 'count-2', 'count-3', 'count-4', 'count-5', 'sounds/thunder.mp3', 'sounds/rain.mp3',
+    ...(typeof child !== 'undefined' && child.calls() ? child.clips() : [])]);
   if (typeof sound.noSwitch === 'function') sound.noSwitch();
   addEventListener('pagehide', keep);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); hush(); } });
@@ -1568,6 +1582,7 @@
       rabbit: () => ({ on: rabbit.on, at: [Math.round(rabbit.x), Math.round(rabbit.y)], mode: bunny.mode, arrived: bunny.arrived, along: Math.round(bunny.at), frame: Number(rabbit.sprite.frame.name) }),
       cast: () => ({ salama: salama.on ? [Math.round(salama.x), Math.round(salama.y), salama.flip, Number(salama.sprite.frame.name)] : null, carpenter: carpenter.on ? [Math.round(carpenter.x), Math.round(carpenter.y), carpenter.flip] : null, frog: { home: things.frog.home, coming: Boolean(things.frog.coming), seen: things.frog.sprite.visible } }),
       hand: () => hand.on,
+      helped: () => helped.map((h) => ({ ...h })),             // the calls by name so far this sitting: { what, clip } (clip null: the switch was off)
       talking: () => (nameEl.classList.contains('wd-off') ? (sayEl.classList.contains('wd-off') ? null : sayEl.textContent) : nameEl.textContent),
       lead, rest, run,
       heard: () => ({ ...save.heard }),

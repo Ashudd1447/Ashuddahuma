@@ -3,7 +3,7 @@
    if anything throws, a step does not come, a line of the talk is not asked
    for, or the bridge is not still whole after the page is opened again:
 
-     node tools/test-world.js [--size 1280x800] [--shots folder] [--fast] [--base http://localhost:5000]
+     node tools/test-world.js [--size 1280x800] [--shots folder] [--fast] [--calls] [--base http://localhost:5000]
 
    Without --size it plays at 1280x800 (a tablet held sideways), 1024x768 and
    390x780 (a phone held upright). The local site must be running (firebase
@@ -25,7 +25,10 @@
    left by its ✕ opens again when the rabbit is touched; two solid bodies
    never come nearer than the gap between them; the five sections fill the
    whole gap; the first screen offers the beginning again when an adventure
-   is kept. A run is whole only when its last line, "world: ... ok", is
+   is kept; Salama calls the child by name (js/child.js) only where the
+   switch is on (--calls turns it on for the run): before the maze, then
+   before the boards, the two lines taking turns, and not again when the
+   maze opens a second time. A run is whole only when its last line, "world: ... ok", is
    printed. Nobody hears anything in it: it proves that each recording is
    asked for, not how it sounds. */
 const path = require('path');
@@ -37,11 +40,15 @@ const base = flag('--base') || 'http://localhost:5000';
 const shots = flag('--shots');
 const only = flag('--size');
 const fast = args.includes('--fast');
+const calls = args.includes('--calls');
 const SIZES = only ? [only.split('x').map(Number)] : [[1280, 800], [1024, 768], [390, 780]];
 
 async function play([width, height]) {
   const tag = `${width}x${height}`;
-  const page = await open(`${base}/world.html`, { width, height, touch: true });
+  /* the child's switch is set on the site before the world opens, as the admin page sets it */
+  const page = await open(`${base}/credits.html`, { width, height, touch: true });
+  await page.eval(`localStorage.setItem('child', JSON.stringify({ v: 1, id: 'musa', calls: ${calls}, turn: 0 })); 1`);
+  await page.goto(`${base}/world.html`);
   let n = 0, checks = 0;
   const shot = async (name) => { if (shots) await page.shot(path.join(shots, `${tag}-${String(++n).padStart(2, '0')}-${name}.png`)); };
   const G = (code) => page.eval(`(() => { const g = window.worldGame; return ${code}; })()`);
@@ -134,7 +141,9 @@ async function play([width, height]) {
     await page.until(mazeOpen, 40000);
     await page.wait(fast ? 300 : 1100);
     await shot('maze');
-    await heard(['world-r-grove'], 'the grove');
+    await heard(calls ? ['world-r-grove', 'world-s-help-musa-1'] : ['world-r-grove'], 'the grove');
+    const callsBy = async () => (await said()).filter((c) => c.startsWith('world-s-help')).length;
+    check(await callsBy() === (calls ? 1 : 0), `Salama's call by name ${calls ? 'did not come once' : 'came with the switch off'} before the maze`);
     const inside = await page.eval(`(() => { const d = document.querySelector('#wd-act iframe').contentDocument; return { cls: d.documentElement.className, line: d.getElementById('line').textContent, list: d.getElementById('view-list').hidden, exit: getComputedStyle(d.querySelector('.exit-button') || d.body).display }; })()`);
     check(inside.cls.includes('in-world') && inside.list && inside.line.includes('النَّجَّار'), `the maze is not dressed for the world (${JSON.stringify(inside)})`);
     /* a dead end: the rabbit says to turn back, over the maze */
@@ -155,6 +164,7 @@ async function play([width, height]) {
     await page.until(mazeOpen, 40000);
     checks++;
     await page.wait(fast ? 300 : 900);
+    check(await callsBy() === (calls ? 1 : 0), 'Salama called the child again when the maze opened a second time');
     await page.eval(`document.querySelector('#wd-act iframe').contentWindow.mazeGame.solve()`);
 
     /* the yard: the rabbit, Salama's greeting, the carpenter's answer told by the narrator; then the truck follows */
@@ -179,7 +189,10 @@ async function play([width, height]) {
     const parked = await G('({ s: g.state(), c: g.cast(), r: g.rabbit() })');
     check(Math.hypot(parked.s.truck[0] - 2850, parked.s.truck[1] - 1312) < 40, `the truck did not park by the bridge (${parked.s.truck})`);
     check(parked.c.carpenter && parked.c.carpenter[2] === false && parked.s.line === 'ضَعِ الْأَلْوَاحَ فِي أَمَاكِنِهَا', `the carpenter is not at the bridge, or the line is not the narrator's (${JSON.stringify(parked)})`);
-    await heard(['world-n-build'], 'the building');
+    await heard(calls ? ['world-s-help-musa-2', 'world-n-build'] : ['world-n-build'], 'the building');
+    const helped = await G('g.helped()');
+    check(JSON.stringify(helped) === JSON.stringify(calls ? [{ what: 'maze', clip: 'world-s-help-musa-1' }, { what: 'build', clip: 'world-s-help-musa-2' }] : [{ what: 'maze', clip: null }, { what: 'build', clip: null }]),
+      `the calls by name are not as the switch says (${JSON.stringify(helped)})`);
     await page.wait(fast ? 100 : 600);
     await shot('build');
 
@@ -251,7 +264,7 @@ async function play([width, height]) {
     /* a recording is looked for as .m4a and then as .wav: it is missing when neither is there */
     const gone = [...new Set(page.missing.map((f) => f.replace(/\.(m4a|wav)$/, '')))].filter((name) => page.missing.includes(`${name}.m4a`) && page.missing.includes(`${name}.wav`)).sort();
     check(!gone.length, `recordings asked for and not there: ${gone.join(', ')}`);
-    console.log(`world: ${tag} ok, ${checks} checks${fast ? ' (fast: the moments in between were not looked at)' : ''}; brushed ${end.brushed}, least gap ${end.least}`);
+    console.log(`world: ${tag} ok, ${checks} checks${fast ? ' (fast: the moments in between were not looked at)' : ''}${calls ? ', Salama calling the child by name' : ''}; brushed ${end.brushed}, least gap ${end.least}`);
   } catch (error) {
     await shot('failed').catch(() => {});
     console.log('state at the failure:', JSON.stringify(await G('({ s: g.state(), r: g.rabbit(), c: g.cast(), t: g.talking() })').catch(() => null)), '| asked:', JSON.stringify(await said().catch(() => null)).slice(-400));

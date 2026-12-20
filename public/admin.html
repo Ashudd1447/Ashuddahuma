@@ -12,13 +12,19 @@
 <body>
 <main class="tool" hidden>
   <h1>Admin</h1>
-  <p>Kareem's tools. Nothing here changes the live site: the tools write files on this computer, which then go into the repo and get deployed.</p>
+  <p>Kareem's tools. Nothing here changes the live site: the tools write files on this computer, which then go into the repo and get deployed. The one switch below changes only what this device plays.</p>
   <ul class="links">
     <li><a href="record.html">Record audio</a><br><span class="note">Every clip the site plays, with the Egyptian version beside the Fusha one where both exist. Writes WAV files into <code>public/audio</code>.</span></li>
     <li><a href="timing.html">Check the word timing</a><br><span class="note">The words light up automatically from each recording; preview an ayah here and tap along only when the automatic timing is off. Writes <code>public/audio/&lt;surah&gt;.timings.json</code>.</span></li>
     <li><a href="sounds-pick.html">Choose the sounds</a><br><span class="note">The candidate recordings of each sound of the <b>الْأَصْوَاتُ</b> door, to play and keep one. Works on this computer only, where the candidates are.</span></li>
     <li><a href="strokes.html">Draw letter strokes</a><br><span class="note">The strokes the tracing lesson will check, drawn on the Naskh letters. Writes <code>public/tracing/strokes.json</code>.</span></li>
   </ul>
+  <section id="child-call">
+    <h2>Salama calls the child by name</h2>
+    <p class="note">In the game world, before an activity where the child must act, سَلَمَة asks him for help by name, the two lines taking turns. On this device only, and off until it is turned on here: turn it on on each device the child plays on. Once a sitting for each activity.</p>
+    <p class="row"><label><input type="checkbox" id="child-calls"> Salama calls <b lang="ar" dir="rtl" id="child-name"></b> by name on this device</label></p>
+    <ul id="child-lines" class="links"></ul>
+  </section>
   <section id="device-errors" hidden>
     <h2>Typing game problems on this device</h2>
     <p class="note">What went wrong when the typing game ran in this browser, newest last. Open this page on the device that had the problem and send Claude a screenshot.</p>
@@ -29,12 +35,41 @@
 </main>
 <script src="js/app.js"></script>
 <script src="js/account.js"></script>
+<script src="js/child.js"></script>
 <script src="js/admin.js"></script>
 <script>
 document.getElementById('out').addEventListener('click', () => {
   account.signOut();
   location.href = '/';
 });
+/* Salama's call by name (js/child.js): the switch for this device, and its lines to hear. */
+(() => {
+  const box = document.getElementById('child-calls');
+  document.getElementById('child-name').textContent = child.name();
+  box.checked = child.calls();
+  box.addEventListener('change', () => child.set({ calls: box.checked }));
+  const list = document.getElementById('child-lines');
+  let playing = null;
+  for (const { text, clip } of child.lines()) {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'quiet';
+    button.textContent = 'Play';
+    button.addEventListener('click', () => {
+      if (playing) playing.pause();
+      playing = new Audio(`audio/${clip}.m4a`);
+      playing.onerror = () => { playing = new Audio(`audio/${clip}.wav`); playing.play(); };
+      playing.play().catch(() => {});
+    });
+    const words = document.createElement('span');
+    words.lang = 'ar';
+    words.dir = 'rtl';
+    words.textContent = text;
+    item.append(button, ' ', words, ' ', Object.assign(document.createElement('span'), { className: 'note', textContent: `(${clip})` }));
+    list.append(item);
+  }
+})();
 /* The typing game writes down what went wrong on this device (js/typing.js, remember()). */
 (() => {
   let list = [];
