@@ -49,7 +49,7 @@ const story = (() => {
   let hintTimer = 0;
   const known = {}; // clip name: true when a recording exists, false when it does not
 
-  const page = (i) => (i === 0 ? {text: book.title, picture: book.picture, clip: book.clip, title: true} : book.pages[i - 1]);
+  const page = (i) => (i === 0 ? {text: book.title, picture: book.picture, clip: book.clip, title: true, times: book.titleTimes} : book.pages[i - 1]);
   const last = () => book.pages.length;
 
   /* The words as the timing reads them: the marks and letters only, and the
@@ -124,6 +124,14 @@ const story = (() => {
     el.again.setAttribute('aria-label', LABELS[state]);
   };
 
+  /* The words' times worked out from the recording (timing.autoWords). A page's own `times` come first: the
+     ayah pages carry Quran.com's, and every other page carries these, worked out once from its master
+     recording by tools/pin-story-times.js, because the site plays a compressed copy, and the estimate, which
+     sits close to a threshold on some pages, can come out otherwise from it (2026-12-19). */
+  const auto = (p, decoded) => (p.quran
+    ? timing.autoWords(words.map((w) => w.dataset.word), timing.envelope(decoded), {waqf: true, nameMadd: true})
+    : timing.autoWords(words.map((w) => forTiming(w.textContent)), timing.envelope(decoded), {waqf: true, breaks: breaks()}));
+
   /* Reads the page aloud, inking each word as it is spoken. */
   const read = () => {
     const mine = run;
@@ -160,11 +168,7 @@ const story = (() => {
          matched to a comma or a full stop before anywhere else. An ayah is
          timed as the reciter page times one: its own words, and the lam of
          the name of Allah held as the reciter holds it. */
-      const times = p.times && p.times.length === words.length + 1
-        ? p.times
-        : p.quran
-        ? timing.autoWords(words.map((w) => w.dataset.word), timing.envelope(decoded), {waqf: true, nameMadd: true})
-        : timing.autoWords(words.map((w) => forTiming(w.textContent)), timing.envelope(decoded), {waqf: true, breaks: breaks()});
+      const times = p.times && p.times.length === words.length + 1 ? p.times : auto(p, decoded);
       let ended = false;
       speaking = true;
       middle('pause');
@@ -276,7 +280,9 @@ const story = (() => {
   }).catch(() => { location.href = shelf; });
 
   /* For testing by hand on the family's own computer. */
-  const hook = {show: show, at: () => at, words: () => words.map((w) => w.classList.contains('ink')), heard: () => heard};
+  const hook = {show: show, at: () => at, words: () => words.map((w) => w.classList.contains('ink')), heard: () => heard,
+    /* the open page's automatic times, from its recording as this computer plays it (the master, on localhost) */
+    autoTimes: () => { const p = page(at); return sound.buffer(p.clip).then((d) => (d ? {clip: p.clip, quran: !!p.quran, times: auto(p, d), words: words.length} : null)); }};
   if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.storyBook = hook;
   return hook;
 })();

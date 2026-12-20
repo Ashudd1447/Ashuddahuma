@@ -277,12 +277,12 @@ const JOURNEY_PRAISE = {
 
 /* The names song (the father's own voice, from the IQRA app): its four lines of seven letters. */
 const JOURNEY_SONG = {
-  clip: 'song-names.wav', times: 'audio/song-names.timings.json',
+  clip: 'song-names', times: 'audio/song-names.timings.json',
   lines: [['ا', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ'], ['د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص'], ['ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق'], ['ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي']],
 };
 /* The sounds song (his voice too, from the IQRA app): every letter with its fatha, its damma and its kasra,
    a letter at a time, in the cards' order. */
-const JOURNEY_SOUNDS_SONG = { clip: 'song-sounds.wav', times: 'audio/song-sounds.timings.json' };
+const JOURNEY_SOUNDS_SONG = { clip: 'song-sounds', times: 'audio/song-sounds.timings.json' };
 
 const JOURNEY_PLACES = [
   /* home: the belt, the du'a of riding, and off he goes (the driving game, one ride) */

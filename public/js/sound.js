@@ -140,14 +140,23 @@ const sound = (() => {
 
   /* Fetch and decode once; concurrent callers share the promise. A clip that
      failed is forgotten so the next tap tries again. A name without an
-     extension is looked for as audio/<name>.m4a (phone recordings), then
-     audio/<name>.wav (the recording tool). */
+     extension is looked for in two forms: audio/<name>.m4a, the compressed
+     copy the site serves (tools/compress-audio.py makes it from the master;
+     the masters are not deployed), and audio/<name>.wav, the master the
+     recording tool writes. The site asks for the .m4a first. On this computer
+     (localhost) the master comes first, so a take recorded or cut again is
+     heard at once, before its copy is made again by prepare-deploy;
+     localStorage 'audio-prefer' = 'm4a' tries the copies here, as the site
+     plays them. */
+  const LOCAL_HOST = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const MASTER_FIRST = LOCAL_HOST && (() => { try { return localStorage.getItem('audio-prefer') !== 'm4a'; } catch { return true; } })();
   function load(name) {
     let promise = clips.get(name);
     if (!promise) {
+      const [one, two] = MASTER_FIRST ? ['wav', 'm4a'] : ['m4a', 'wav'];
       promise = name.includes('.')
         ? fetchClip(name)
-        : fetchClip(`${name}.m4a`).then((buffer) => buffer || fetchClip(`${name}.wav`));
+        : fetchClip(`${name}.${one}`).then((buffer) => buffer || fetchClip(`${name}.${two}`));
       promise.then((buffer) => { if (!buffer) clips.delete(name); });
       clips.set(name, promise);
     }

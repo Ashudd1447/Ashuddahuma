@@ -6,7 +6,10 @@
    ashudd-YYYY-MM-DDTHH:MMZ (UTC). That makes every device fetch the new
    offline copy, and the home page shows the version as a date and a time in
    the device's own time zone (the father asked for a date, not a number).
-0. Writes public/egyptian.json from the recording cards (node
+0. Compresses every recording that is new or changed (tools/compress-audio.py:
+   an AAC copy, public/audio/<name>.m4a, beside each WAV master, which is not
+   deployed) and points FILES at the copies; stops here if one cannot be made.
+   Then writes public/egyptian.json from the recording cards (node
    tools/list-egyptian.js), the Egyptian text the games show.
 2. Sizes the offline copy: every file in FILES, which each device saves to
    work in airplane mode. The father asked (2026-11-24) to be reminded when it
@@ -73,6 +76,14 @@ def egyptian():
         sys.exit(f'node tools/list-egyptian.js failed: {error}')
 
 
+def compress():
+    """Every recording reaches the site compressed: tools/compress-audio.py."""
+    run = subprocess.run([sys.executable, os.path.join(HERE, 'compress-audio.py')])
+    if run.returncode != 0:
+        sys.exit('The recordings could not all be compressed (above); nothing was stamped.')
+
+
 if __name__ == '__main__':
+    compress()
     egyptian()
     sys.exit(size(stamp()))
